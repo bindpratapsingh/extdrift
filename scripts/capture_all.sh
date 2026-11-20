@@ -67,7 +67,7 @@ while : ; do
 done
 
 echo; echo "== Train + show the model table (regenerates the model locally; do NOT push it) =="
-python -m engine.ml.bakeoff data/dataset/deltas.csv
+python -m engine.ml.bakeoff data/dataset/deltas.csv --holdout-extensions 0.1   # 10% of extensions stay unseen
 
 echo
 echo "=================================================================="

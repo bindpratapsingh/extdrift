@@ -19,12 +19,21 @@ Selection rule: highest mean PR-AUC, tie-broken by lower FPR. Winner + its metri
 feature importances (a light SHAP substitute) are saved under engine/ml/models/.
 
 Run:  python -m engine.ml.bakeoff data/dataset/deltas.csv
+      python -m engine.ml.bakeoff data/dataset/deltas.csv --holdout-extensions 0.1
+
+``--holdout-extensions F`` sets aside a fraction F of *extensions* (every pair of each one,
+chosen by a stable hash of ``ext_id``) before anything is fitted: model selection, CV and
+the saved model all use the rest, and the saved model is then scored once on the held-out
+pairs. The saved bundle records which pairs it was trained on, so a demo or report can say
+whether a given pair is an in-sample replay or a fair test.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
@@ -187,8 +196,24 @@ def _time_split_eval(name, model, X, y, order, df, use_smote=False):
     return _metrics(y[te], scores, threshold=(0.5 if name != "rules" else 0.5))
 
 
-def run_bakeoff(path="data/dataset/deltas.csv", save=True, use_smote=False):
-    df, X, y, groups, order = load_dataset(path)
+def holdout_mask(ext_ids, fraction: float) -> np.ndarray:
+    """True for pairs whose extension is held out. A stable hash of ``ext_id``, so the
+    same extensions are held out on every run and on every machine, and adding new data
+    never moves an extension from one side to the other."""
+    if fraction <= 0:
+        return np.zeros(len(ext_ids), dtype=bool)
+    cut = int(fraction * 10_000)
+    return np.array([int(hashlib.sha1(str(e).encode("utf-8")).hexdigest()[:8], 16) % 10_000 < cut
+                     for e in ext_ids])
+
+
+def run_bakeoff(path="data/dataset/deltas.csv", save=True, use_smote=False,
+                holdout_extensions: float = 0.0):
+    df_all, X_all, y_all, groups_all, _ = load_dataset(path)
+    held = holdout_mask(groups_all, holdout_extensions)
+    df = df_all[~held].reset_index(drop=True)
+    X, y, groups = X_all[~held], y_all[~held], groups_all[~held]
+    order = np.argsort(df["collected_at"].fillna("").to_numpy(), kind="stable")
     models = _build_models()
     results = {}
 
@@ -217,9 +242,17 @@ def run_bakeoff(path="data/dataset/deltas.csv", save=True, use_smote=False):
     if winner not in ("rules",):
         importances = _feature_importance(winner, models[winner], X, y, use_smote=use_smote)
         if save:
-            _save_winner(winner, models[winner], X, y, results, importances, use_smote=use_smote)
+            holdout = None
+            if held.any():
+                holdout = {"fraction": holdout_extensions,
+                           "pair_ids": df_all.loc[held, "pair_id"].astype(str).tolist(),
+                           "X": X_all[held], "y": y_all[held]}
+            _save_winner(winner, models[winner], X, y, results, importances, use_smote=use_smote,
+                         train_pair_ids=df["pair_id"].astype(str).tolist(), dataset=str(path),
+                         holdout=holdout)
 
     summary = {"dataset": str(path), "rows": len(y), "positives": int(y.sum()),
+               "held_out_rows": int(held.sum()),
                "extensions": int(len(np.unique(groups))), "winner": winner,
                "smote": bool(use_smote),
                "results": results, "winner_importances": importances}
@@ -237,13 +270,32 @@ def _feature_importance(name, model, X, y, top=12, use_smote=False):
     return [{"feature": FEATURES[i], "importance": round(float(imp[i]), 4)} for i in idx]
 
 
-def _save_winner(name, model, X, y, results, importances, use_smote=False):
+def _save_winner(name, model, X, y, results, importances, use_smote=False,
+                 train_pair_ids=None, dataset=None, holdout=None):
+    """Fit the winner on the training rows and save it with the facts needed to use it
+    honestly: when it was trained, on what, which pairs it saw, and (if a held-out set was
+    kept) how it scores on pairs it never saw."""
     import joblib
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     m = _fit(model, X, y, use_smote)
-    joblib.dump({"name": name, "features": FEATURES, "model": m}, MODELS_DIR / "winner.joblib")
+    meta = {"trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "dataset": dataset, "rows": int(len(y)), "positives": int(y.sum()),
+            "train_pair_ids": list(train_pair_ids or [])}
+    holdout_metrics = None
+    if holdout is not None:
+        holdout_metrics = _metrics(holdout["y"], _proba(m, holdout["X"])) \
+            if len(set(holdout["y"])) == 2 else None
+        meta["holdout"] = {"fraction": holdout["fraction"], "pair_ids": holdout["pair_ids"],
+                           "metrics": holdout_metrics}
+    joblib.dump({"name": name, "features": FEATURES, "model": m, "meta": meta},
+                MODELS_DIR / "winner.joblib")
     (MODELS_DIR / "metrics.json").write_text(
-        json.dumps({"winner": name, "results": results, "importances": importances}, indent=2),
+        json.dumps({"winner": name, "results": results, "importances": importances,
+                    "trained_at": meta["trained_at"], "rows": meta["rows"],
+                    "holdout": ({"fraction": holdout["fraction"],
+                                 "rows": len(holdout["pair_ids"]),
+                                 "metrics": holdout_metrics} if holdout else None)},
+                   indent=2),
         encoding="utf-8")
 
 
@@ -302,11 +354,15 @@ def main(argv=None):
     ap.add_argument("dataset", nargs="?", default="data/dataset/deltas.csv")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--no-save", action="store_true")
+    ap.add_argument("--holdout-extensions", type=float, default=0.0, metavar="FRACTION",
+                    help="set aside this fraction of extensions (all their pairs) before any "
+                         "fitting, and score the saved model on them once (default: 0)")
     ap.add_argument("--smote", action="store_true",
                     help="oversample the minority class with SMOTE (train folds only) "
                          "instead of relying on class_weight")
     args = ap.parse_args(argv)
-    summary = run_bakeoff(args.dataset, save=not args.no_save, use_smote=args.smote)
+    summary = run_bakeoff(args.dataset, save=not args.no_save, use_smote=args.smote,
+                          holdout_extensions=args.holdout_extensions)
     if args.json:
         print(json.dumps(summary, indent=2))
     else:

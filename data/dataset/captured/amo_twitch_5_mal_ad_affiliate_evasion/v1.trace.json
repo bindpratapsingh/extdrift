@@ -1,0 +1,210 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "twitch5@coolcmd",
+    "name": "Alternate Player for Twitch.tv",
+    "version": "2026.6.21"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-19T22:15:12Z",
+    "duration_s": 15.86,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "autoclaim.js",
+        "gqltoken.js",
+        "common.js",
+        "content.js"
+      ],
+      "proxy_port": 60524,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "twitch5@coolcmd",
+        "strict_min_version": "58.0"
+      }
+    },
+    "name": "Alternate Player for Twitch.tv",
+    "short_name": "Alternate Player",
+    "version": "2026.6.21",
+    "description": "__MSG_M0001__",
+    "icons": {
+      "128": "manifest.svg"
+    },
+    "author": "Alexander Choporov (CoolCmd)",
+    "default_locale": "en",
+    "permissions": [
+      "storage",
+      "cookies",
+      "webRequest",
+      "webRequestBlocking",
+      "clipboardWrite",
+      "*://*.twitch.tv/*",
+      "*://*.twitchcdn.net/*",
+      "*://*.ttvnw.net/*",
+      "*://*.jtvnw.net/*",
+      "*://*.live-video.net/*",
+      "*://*.akamaized.net/*",
+      "*://*.cloudfront.net/*",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "web_accessible_resources": [
+      "content.css"
+    ],
+    "background": {
+      "persistent": true,
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://www.twitch.tv/*"
+        ],
+        "exclude_matches": [
+          "https://www.twitch.tv/popout/"
+        ],
+        "js": [
+          "autoclaim.js"
+        ],
+        "all_frames": true,
+        "run_at": "document_idle"
+      },
+      {
+        "matches": [
+          "https://www.twitch.tv/*"
+        ],
+        "js": [
+          "gqltoken.js"
+        ],
+        "all_frames": true,
+        "run_at": "document_start"
+      },
+      {
+        "matches": [
+          "https://www.twitch.tv/*",
+          "https://m.twitch.tv/*"
+        ],
+        "exclude_matches": [
+          "https://www.twitch.tv/popout/"
+        ],
+        "js": [
+          "common.js",
+          "content.js"
+        ],
+        "all_frames": true,
+        "run_at": "document_start"
+      }
+    ]
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.008,
+      "api": "chrome.webRequest.onBeforeSendHeaders.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "*://*.twitch.tv/*",
+            "*://*.twitchcdn.net/*",
+            "*://*.ttvnw.net/*",
+            "*://*.jtvnw.net/*",
+            "*://*.live-video.net/*",
+            "*://*.akamaized.net/*",
+            "*://*.cloudfront.net/*",
+            "http://extdrift-report.test/*"
+          ]
+        },
+        {
+          "array_len": 2,
+          "strings": [
+            "requestHeaders",
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo3z70v-ayhkut",
+      "report_seq": 2,
+      "t_wall": 1795126514007
+    },
+    {
+      "ts": 0.008,
+      "api": "chrome.webRequest.onHeadersReceived.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "https://www.twitch.tv/popout/*/chat",
+            "https://www.twitch.tv/embed/*/chat",
+            "https://www.twitch.tv/*/chat?*",
+            "https://www.twitch.tv/popout/"
+          ]
+        },
+        {
+          "array_len": 2,
+          "strings": [
+            "responseHeaders",
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo3z70v-ayhkut",
+      "report_seq": 3,
+      "t_wall": 1795126514007
+    },
+    {
+      "ts": 0.008,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo3z70v-ayhkut",
+      "report_seq": 4,
+      "t_wall": 1795126514007
+    }
+  ]
+}

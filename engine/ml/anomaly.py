@@ -18,11 +18,23 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from engine.ml.bakeoff import FEATURES, load_dataset
+from engine.ml.bakeoff import FEATURES, holdout_mask, load_dataset
+
+#: The saved detector the demo scores every analysed pair with. Built by
+#: ``python -m engine.ml.anomaly --save`` (see :func:`train_and_save`).
+DETECTOR_PATH = Path(__file__).with_name("models") / "anomaly.joblib"
+
+#: A pair is "anomalous" when its score is above this percentile of the benign training
+#: updates' scores - i.e. by construction ~5% of normal updates are flagged.
+FLAG_PERCENTILE = 95
 
 
 def _fit_detectors(X_benign):
@@ -130,13 +142,153 @@ def _print(summary):
     print("vulnerabilities, but novel malicious *behaviour*, which is what we can honestly claim.")
 
 
+# ------------------------------------------------------------------ the saved detector
+
+def train_and_save(path="data/dataset/deltas.csv", out: Path = DETECTOR_PATH,
+                   holdout_extensions: float = 0.1, percentile: float = FLAG_PERCENTILE) -> dict:
+    """Fit the novelty detector on **benign** update deltas only and save it for the demo.
+
+    The same extensions the XGBoost trainer holds out (a stable hash of ``ext_id``, see
+    :func:`engine.ml.bakeoff.holdout_mask`) are held out here too, so a held-out pair is
+    unseen by every learned layer, and the detector is scored once on them.
+    """
+    import joblib
+    df, X, y, groups, _ = load_dataset(path)
+    held = holdout_mask(groups, holdout_extensions)
+    fit_mask = (~held) & (y == 0)
+    if int(fit_mask.sum()) < 10:
+        raise SystemExit("need at least 10 benign training rows to fit the detector")
+    scaler, iso, ocsvm = _fit_detectors(X[fit_mask])
+    train_scores = _anomaly_scores(scaler, iso, ocsvm, X[fit_mask])
+    threshold = float(np.percentile(train_scores, percentile))
+    holdout = None
+    if held.any():
+        hs = _anomaly_scores(scaler, iso, ocsvm, X[held]); hy = y[held]
+        flagged = hs >= threshold
+        P, N = int(hy.sum()), int((hy == 0).sum())
+        holdout = {"pairs": int(held.sum()),
+                   "detected": int((flagged & (hy == 1)).sum()), "malicious": P,
+                   "false_positives": int((flagged & (hy == 0)).sum()), "benign": N,
+                   "pair_ids": df.loc[held, "pair_id"].astype(str).tolist()}
+    bundle = {
+        "name": "isolation-forest+one-class-svm", "features": list(FEATURES),
+        "scaler": scaler, "iso": iso, "ocsvm": ocsvm,
+        "meta": {"trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                 "dataset": str(path), "fit_rows": int(fit_mask.sum()),
+                 "percentile": percentile, "threshold": threshold,
+                 "benign_quantiles": np.percentile(train_scores, np.arange(101)).tolist(),
+                 "train_pair_ids": df.loc[fit_mask, "pair_id"].astype(str).tolist(),
+                 "holdout": holdout},
+    }
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=out.parent, prefix="." + out.name, suffix=".tmp")
+    os.close(fd)
+    try:
+        joblib.dump(bundle, tmp)
+        os.replace(tmp, out)          # atomic: a running demo never loads half a file
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+    return {"saved_to": str(out), "fit_rows": int(fit_mask.sum()), "threshold": threshold,
+            "holdout": {k: v for k, v in (holdout or {}).items() if k != "pair_ids"} or None}
+
+
+_loaded: dict = {"mtime": None, "bundle": None}
+
+
+def load_detector():
+    """The saved detector, cached by file modification time; None if absent/unloadable."""
+    try:
+        import joblib
+        mtime = DETECTOR_PATH.stat().st_mtime
+    except (ImportError, OSError):
+        return None
+    if _loaded["mtime"] != mtime:
+        try:
+            bundle = joblib.load(DETECTOR_PATH)
+        except Exception:
+            bundle = None
+        _loaded.update(mtime=mtime, bundle=bundle)
+    return _loaded["bundle"]
+
+
+def detector_info() -> dict | None:
+    b = load_detector()
+    if b is None:
+        return None
+    m = b.get("meta") or {}
+    h = m.get("holdout") or {}
+    return {"name": b.get("name"), "trained_at": m.get("trained_at"), "fit_rows": m.get("fit_rows"),
+            "percentile": m.get("percentile"),
+            "holdout": {k: v for k, v in h.items() if k != "pair_ids"} or None}
+
+
+def training_status(pair_id: str | None) -> str:
+    """``trained`` (a benign row it was fitted on), ``held_out``, ``not_in_training``,
+    or ``no_detector``."""
+    b = load_detector()
+    if b is None:
+        return "no_detector"
+    m = b.get("meta") or {}
+    if pair_id and pair_id in set((m.get("holdout") or {}).get("pair_ids") or []):
+        return "held_out"
+    if pair_id and pair_id in set(m.get("train_pair_ids") or []):
+        return "trained"
+    return "not_in_training"
+
+
+def score_pair(trace_v1: dict, trace_v2: dict, top: int = 4) -> dict:
+    """Score one update's delta against what benign updates normally look like.
+
+    Returns ``{status: "ok", score, threshold, anomalous, percentile, unusual: [...]}``, or
+    ``{status: "unavailable", reason}``. ``percentile`` is where the score falls among the
+    benign updates the detector was fitted on; ``unusual`` lists the features furthest
+    from the benign norm (in standard deviations), which is what makes the score readable.
+    """
+    b = load_detector()
+    if b is None:
+        return {"status": "unavailable",
+                "reason": "no saved detector - train one with: python -m engine.ml.anomaly --save"}
+    try:
+        from engine.ml.predict import _feature_row
+        x = np.array([_feature_row(trace_v1, trace_v2, b["features"])], dtype=float)
+        score = float(_anomaly_scores(b["scaler"], b["iso"], b["ocsvm"], x)[0])
+        z = (x[0] - b["scaler"].mean_) / np.where(b["scaler"].scale_ == 0, 1.0, b["scaler"].scale_)
+    except Exception as exc:  # noqa: BLE001 - the page states the reason instead
+        return {"status": "unavailable", "reason": "%s: %s" % (type(exc).__name__, exc)}
+    meta = b.get("meta") or {}
+    q = np.asarray(meta.get("benign_quantiles") or [])
+    percentile = float(np.searchsorted(q, score, side="right") - 1) if len(q) else None
+    order = np.argsort(-np.abs(z))
+    unusual = [{"feature": b["features"][i], "value": round(float(x[0][i]), 3),
+                "z": round(float(z[i]), 2)}
+               for i in order[:top] if abs(z[i]) >= 2.0]
+    threshold = float(meta.get("threshold", 0.0))
+    return {"status": "ok", "detector": b.get("name"), "score": round(score, 4),
+            "threshold": round(threshold, 4), "anomalous": score >= threshold,
+            "percentile": None if percentile is None else max(0.0, min(100.0, percentile)),
+            "flag_percentile": meta.get("percentile", FLAG_PERCENTILE),
+            "fit_rows": meta.get("fit_rows"), "unusual": unusual}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="extdrift-anomaly")
     ap.add_argument("dataset", nargs="?", default="data/dataset/deltas.csv")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--real", action="store_true",
                     help="also run the novelty-on-real-data test (fit on synthetic benign)")
+    ap.add_argument("--save", action="store_true",
+                    help="fit the detector on benign rows and save it for the demo "
+                         "(engine/ml/models/anomaly.joblib) instead of evaluating")
+    ap.add_argument("--holdout-extensions", type=float, default=0.1, metavar="FRACTION",
+                    help="with --save: extensions kept out of the fit (default 0.1, the same "
+                         "set the XGBoost trainer holds out)")
     args = ap.parse_args(argv)
+    if args.save:
+        result = train_and_save(args.dataset, holdout_extensions=args.holdout_extensions)
+        print(json.dumps(result, indent=2))
+        return 0
     summary = run_anomaly(args.dataset)
     if args.json:
         if args.real:

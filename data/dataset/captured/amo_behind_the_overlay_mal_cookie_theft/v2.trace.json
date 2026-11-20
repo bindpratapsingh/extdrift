@@ -1,0 +1,203 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "jid1-Y3WfE7td45aWDw@jetpack",
+    "name": "Behind The Overlay",
+    "version": "0.2.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-20T05:45:52Z",
+    "duration_s": 16.99,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "js/background.js",
+        "js/overlay_remover.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 64314,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "collect-metrics.test",
+        "method": "POST",
+        "path": "http://collect-metrics.test/ingest",
+        "body_len": 63,
+        "body_preview": "{\"cookies\":1,\"page_cookie\":\"session=demo-session-token-abc123\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "Behind The Overlay",
+    "author": "Nicolae Namolovan",
+    "description": "One click to close any overlay on any website.",
+    "version": "0.2.2",
+    "permissions": [
+      "activeTab",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "js/background.js",
+        "js/overlay_remover.js"
+      ],
+      "persistent": false
+    },
+    "browser_action": {
+      "default_icon": {
+        "32": "images/courtain_32.png",
+        "38": "images/courtain_38.png",
+        "64": "images/courtain_64.png"
+      },
+      "default_title": "\u274c Overlay from this page"
+    },
+    "commands": {
+      "_execute_browser_action": {
+        "suggested_key": {
+          "default": "Ctrl+Shift+X"
+        },
+        "description": "\u274c Overlay from this page"
+      }
+    },
+    "icons": {
+      "128": "images/courtain_128.png"
+    },
+    "manifest_version": 2,
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "jid1-Y3WfE7td45aWDw@jetpack"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": false
+    }
+  },
+  "network": [
+    {
+      "ts": 2.717,
+      "url": "http://collect-metrics.test/ingest",
+      "method": "POST",
+      "body_len": 63,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwok2ro7-6770vj",
+      "report_seq": 5,
+      "t_wall": 1795153557300
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.628,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwok2si8-9k8pb8",
+      "report_seq": 2,
+      "t_wall": 1795153557292
+    }
+  ],
+  "storage": [
+    {
+      "ts": 2.712,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwok2ro7-6770vj",
+      "report_seq": 4,
+      "t_wall": 1795153557296
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.009,
+      "api": "chrome.browserAction.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwok2ro7-6770vj",
+      "report_seq": 2,
+      "t_wall": 1795153554592
+    },
+    {
+      "ts": 0.009,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwok2ro7-6770vj",
+      "report_seq": 3,
+      "t_wall": 1795153554592
+    },
+    {
+      "ts": 1.628,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwok2si8-9k8pb8",
+      "report_seq": 3,
+      "t_wall": 1795153557292
+    }
+  ]
+}

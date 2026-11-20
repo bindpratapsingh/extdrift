@@ -1,0 +1,271 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "addon@trendingnews.com",
+    "name": "Trending News & Search",
+    "version": "1.0.3"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-19T23:51:51Z",
+    "duration_s": 15.82,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "./js/background.js",
+        "./js/contentscript.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 49444,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "collect-metrics.test",
+        "method": "POST",
+        "path": "http://collect-metrics.test/ingest",
+        "body_len": 46,
+        "body_preview": "{\"rewrote\":0,\"origin\":\"http://honeypage.test\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "fonts.googleapis.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "fonts.googleapis.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "Trending News & Search",
+    "description": "Trending News & Search",
+    "version": "1.0.3",
+    "manifest_version": 2,
+    "browser_action": {
+      "browser_style": true,
+      "default_title": "Trending News & Search"
+    },
+    "permissions": [
+      "tabs",
+      "storage",
+      "activeTab",
+      "*://trendingnews.com/*",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "chrome_settings_overrides": {
+      "search_provider": {
+        "name": "Yahoo by Trending News & Search",
+        "keyword": "Trending News",
+        "search_url": "https://search.yahoo.com/yhs/search?hspart=ata&hsimp=yhs-001&grd=1&type=9024444-aal-180001-180002&param1=180001&param2=180002&p={searchTerms}",
+        "suggest_url": "https://search.yahoo.com/sugg/ie?output=fxjson&command={searchTerms}&nResults=10",
+        "is_default": true
+      }
+    },
+    "background": {
+      "scripts": [
+        "./js/background.js"
+      ]
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "addon@trendingnews.com",
+        "strict_min_version": "98.0"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://trendingnews.com/*"
+        ],
+        "run_at": "document_end",
+        "all_frames": false,
+        "js": [
+          "./js/contentscript.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "icons": {
+      "48": "./images/logoExt.png"
+    },
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": true
+    }
+  },
+  "network": [
+    {
+      "ts": 0.007,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwo7fifl-4c54g1",
+      "report_seq": 2,
+      "t_wall": 1795132314136
+    },
+    {
+      "ts": 0.008,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwo7fifl-4c54g1",
+      "report_seq": 3,
+      "t_wall": 1795132314137
+    },
+    {
+      "ts": 1.62,
+      "url": "http://collect-metrics.test/ingest",
+      "method": "POST",
+      "body_len": 46,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwo7fifl-4c54g1",
+      "report_seq": 4,
+      "t_wall": 1795132315749
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.01,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwo7fifl-4c54g1",
+      "report_seq": 5,
+      "t_wall": 1795132316139
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.008,
+      "api": "browser.browserAction.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo7fhlv-6i51d2",
+      "report_seq": 2,
+      "t_wall": 1795132313067
+    },
+    {
+      "ts": 0.008,
+      "api": "browser.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo7fhlv-6i51d2",
+      "report_seq": 3,
+      "t_wall": 1795132313067
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.runtime.setUninstallURL",
+      "arg_count": 1,
+      "args": [
+        "https://trendingnews.com/public/feedback.html"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo7fhlv-6i51d2",
+      "report_seq": 4,
+      "t_wall": 1795132313069
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.tabs.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "url",
+            "active"
+          ],
+          "url": "../index.html",
+          "active": false
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo7fhlv-6i51d2",
+      "report_seq": 6,
+      "t_wall": 1795132313069
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.tabs.query",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "url"
+          ],
+          "url": [
+            "*://trendingnews.com/*"
+          ]
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo7fhlv-6i51d2",
+      "report_seq": 5,
+      "t_wall": 1795132313069
+    }
+  ]
+}

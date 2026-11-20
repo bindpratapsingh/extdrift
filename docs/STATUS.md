@@ -48,6 +48,8 @@ benign corpus, and the written deliverables. See §6.
 | Report rendering (text + JSON verdict) | ✅ | `engine/report/render.py` |
 | End-to-end runner + CLI | ✅ | `engine/runner.py`, `engine/cli.py` |
 | Local web front end (upload two versions, watch the run, see the verdict) | ✅ | `demo/server.py`, `demo/analysis.py`, `demo/ui/` — three bundled sample pairs covering MALICIOUS / BENIGN / NO CHANGE |
+| Demo: the whole dataset in one neutral table (3,840 pairs + extras), live re-run or recorded replay, label revealed after the verdict | ✅ | `demo/catalogue.py`, `demo/server.py`, `demo/ui/`; `tests/test_demo_server.py` |
+| Model records its training set; `--holdout-extensions` keeps whole extensions unseen | ✅ | `engine/ml/bakeoff.py`, `engine/ml/predict.py` (`model_info`, `training_status`) |
 
 ## 1b. Built — Docker analysis pipeline
 
@@ -82,6 +84,7 @@ benign corpus, and the written deliverables. See §6.
 | Component | Status | Where |
 |---|:--:|---|
 | Firefox AMO collector + popularity crawl | ✅ | `engine/collector/amo.py` |
+| Real-data scale-up driver (+~2,000 new AMO extensions; paged crawl, resumable, checkpointed) | 🟡 | `experiments/scale_amo_capture.py`, `scripts/capture_scale.sh`, `scripts/scale_stage.sh` — built + tested; the Mac run is in progress (`docs/MAC_SCALE_2000.md`) |
 | Chrome Web Store collector (current CRX) + delisting probe | ✅ | `engine/collector/chrome.py` |
 | crx4chrome historical resolver (best-effort) | 🟡 | `engine/collector/chrome.py` — works for popular, patchy for obscure |
 | extensiondeltas corpus adapter (download + discriminative APIs) | ✅ | `engine/collector/extensiondeltas.py` |
@@ -176,6 +179,67 @@ model → report & presentation.
 ---
 
 ## 7. Changelog (newest first)
+
+- **2026-11-20 (c)** — **XGBoost is the deployed model.** New `scripts/train_xgboost.py`:
+  10% of extensions held out, CV grouped by extension, threshold chosen for FPR ≤ 1% (0.817),
+  atomic save to `engine/ml/models/winner.joblib` with training-set metadata (the previous RF
+  is in `backup-20261120-133210/`). Held-out: accuracy 0.951, precision 0.991, recall 0.939
+  (2 FP / 14 FN of 325). `predict.py` now applies the model's own threshold. The website
+  shows it as the second score; the verdict is still the rules' (policy for the model as a
+  fallback in `docs/XGBOOST_MODEL.md` §4). 3 new tests → **255 passed / 38 skipped**.
+
+- **2026-11-20 (b)** — **Demo shows the whole dataset; model training set is tracked.**
+  Setup view replaced by one searchable, paginated table of all 3,840 dataset pairs (2,840
+  captured + 1,000 synthetic) plus 37 pairs on disk not yet in the dataset. It shows only
+  provenance (real / real + injected by us / synthetic / built-in sample), never a label;
+  the label, family, verdict agreement and the model's training status are revealed after
+  the verdict (also in the HTML report). Rows run **live** (same browser + scenario as
+  recorded; injected versions rebuilt per run from the real release) or **replay** the
+  recorded/regenerated traces through the same diff, rules and model. The previous
+  guided/real/injected/explorer groups are gone. **Fixes:** client-supplied run/upload ids
+  were used unsanitised as directory names (path traversal in `/api/upload` and
+  `/api/analyse`); re-analysing reused the previous run's directory; a malformed
+  `cursor`/`Content-Length` raised a 500; overlapping polls could double-render; the model
+  was re-read from disk on every prediction. **Model:** `bakeoff --holdout-extensions F`
+  holds whole extensions out by a stable hash and the saved bundle records its training
+  pairs. Retrained on the current 3,840 rows with 10% held out (old model kept in
+  `engine/ml/models/backup-2026-11-19/`): RF wins; CV PR-AUC 0.998; held-out 325 pairs
+  → accuracy 0.966, precision 0.991, recall 0.961, 2 FP / 9 FN. **Caveat found:** the
+  "temporal" split is not temporal any more — all 2,838 AMO rows have an empty
+  `collected_at`, so the split is AMO-train / synthetic-test (PR-AUC drops to ~0.73).
+  11 demo tests → **252 passed / 38 skipped**.
+
+- **2026-11-20** — **Demo: the scraped extensions are analysable in the web front end.** New
+  "dataset explorer" group lists every real extension on the machine (original corpus + every
+  finished scale-up download, discovered at runtime from `data/real/amo_scale/downloads/*/pair.json`),
+  searchable and filterable, each with its dataset coverage. Per extension: the genuine update,
+  or any of the 7 dataset attack variants, injected per run with `engine.weaponiser.weaponise`
+  into `out/demo-ui/<run>/injected/` (new `inject:` ref, allow-listed like the others). New
+  sandbox-browser choice: Chromium (default, unchanged) or **Firefox** with the dataset scenario
+  `honeypage-harvest` — Chromium recorded no extension activity at all for an MV2 AMO add-on.
+  Verified end to end: guided demos unchanged in Chromium (MALICIOUS / BENIGN); DeArrow genuine
+  update BENIGN, DeArrow + cookie_theft and + history_exfil+evasion MALICIOUS with the leak
+  proven by the collector; an MV3 extension + credential_theft MALICIOUS, matching its
+  dataset row. **Fixes:** a later duplicate `pick()` in `app.js` silently replaced the one
+  that knew about weaponised pairs; 27 of 78 real-corpus pairs shared a slug with another
+  pair, so their refs collided and choosing an older pair ran the newest one (now
+  `slug@v1__v2`); the egress log no longer reports a host as "contacted" when the Firefox
+  proxy refused it. 7 new tests → **248 passed / 38 skipped**.
+
+- **2026-11-19** — **Real-data scale-up to ~2,000 more extensions (tooling).** Audit: the Mac
+  run of `capture_all.sh 100 10` produced 53 real extensions / 397 real rows (not 100), because
+  `amo_top_slugs` reads only AMO page 1 (`page_size<=50`); left unchanged so `capture_all.sh`
+  behaves as before. New `experiments/scale_amo_capture.py` pages the AMO popularity list
+  (up to page 600), excludes all 54 already-captured / original-pool slugs, and captures each new
+  extension with the identical 8-folder recipe (benign + 4 families + 3 evasion), same scenario,
+  same `label.json`/`source` (plus a `"collection": "amo-scale"` ownership marker). Per-capture
+  subprocess with timeout, atomic folder publish (never overwrites), ledger
+  `data/real/amo_scale/state.json`, atomic never-shrink `deltas.csv` checkpoints every CHUNK,
+  orderly Ctrl-C pause/resume, circuit breaker, optional parallel workers (timings verified
+  unchanged at 2–3 workers). New downloads use `<slug>/{v1,v2}` so a Gecko-id-less extension gets
+  the same fallback `ext_id` on its benign and weaponised rows. Wrapper `scripts/capture_scale.sh`,
+  safe stager `scripts/scale_stage.sh` (avoids ARG_MAX at ~16k folders, skips incomplete/>50 MB),
+  runbook `docs/MAC_SCALE_2000.md`, 8 new tests → **241 passed / 38 skipped**.
 
 - **2026-11-07** — **P1 weaponiser parity (steps 1 + 2).**
   **(1) Two new families.** Registered the real-grounded payload families that were drafted but

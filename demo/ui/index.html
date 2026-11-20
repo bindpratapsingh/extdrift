@@ -23,46 +23,45 @@
 
   <section id="view-setup">
     <div class="step">
-      <h2><span class="sec">1</span> Choose what to analyse</h2>
+      <h2><span class="sec">1</span> Choose a pair to analyse</h2>
       <p class="step-note">extdrift compares <b>two versions of the same extension</b> &mdash; the
-        release already installed and trusted (N) and the update about to replace it (N+1). It runs
-        both in a sealed, offline sandbox and scores what changed. Pick a pair to begin.</p>
+        release already installed (N) and the update about to replace it (N+1) &mdash; by running
+        both in a sealed, offline sandbox and scoring what changed. Every pair in our dataset is
+        listed below. Nothing here says whether an update is safe: the analysis decides, and the
+        dataset's own label is shown only after the verdict.</p>
 
-      <div class="pick-group">
-        <div class="pick-head">
-          <h3>Start here &middot; guided demos</h3>
-          <p>Prepared examples on a small built-in extension &mdash; one for each result the tool can
-            return. Best if you are seeing this for the first time.</p>
-        </div>
-        <div class="guided-cards" id="lo-guided"></div>
+      <div class="ds-summary" id="ds-summary"></div>
+
+      <div class="ds-bar">
+        <input type="search" id="ds-search" placeholder="Search by extension name…" aria-label="Search pairs" autocomplete="off">
+        <select id="ds-kind" aria-label="Filter by who wrote version N+1"></select>
+        <label class="ds-check"><input type="checkbox" id="ds-live"> can run live</label>
+        <span class="ds-count" id="ds-count"></span>
       </div>
 
-      <details class="pick-group collapsible" id="grp-real" hidden>
-        <summary>
-          <div class="pick-head">
-            <h3>Real published extensions <span class="count" id="count-real"></span></h3>
-            <p>Genuine updates downloaded from the add-on store (uBlock Origin, Dark Reader, &hellip;).
-              These are safe &mdash; watch the tool confirm that on real code.
-              <span class="expand-hint">Click to choose one.</span></p>
-          </div>
-        </summary>
-        <div class="loadout-chips" id="lo-real"></div>
-      </details>
+      <div class="ds-table-wrap">
+        <table class="ds-table" id="ds-table">
+          <thead><tr><th class="num">#</th><th>Extension</th><th>Version N</th><th>Version N+1</th>
+            <th>Who wrote version N+1</th><th>How it can run</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="ds-pager" id="ds-pager"></div>
 
-      <details class="pick-group collapsible attack" id="grp-weap" hidden>
-        <summary>
-          <div class="pick-head">
-            <h3>Real extension + injected attack <span class="count" id="count-weap"></span></h3>
-            <p>A real extension whose update has one <b>known attack added</b> &mdash; it steals the
-              browser's cookie jar and uploads it. This is the threat extdrift exists to catch; watch
-              it get flagged. <span class="expand-hint">Click to choose one.</span></p>
-          </div>
-        </summary>
-        <div class="loadout-chips" id="lo-weap"></div>
-      </details>
+      <div class="ds-picked" id="ds-picked" hidden>
+        <div class="pv" id="pv-v1"></div>
+        <div class="pv-arrow" aria-hidden="true">update<br>&#8594;</div>
+        <div class="pv" id="pv-v2"></div>
+        <div class="modes" id="modes" role="radiogroup" aria-label="How to analyse">
+          <label id="mode-live-l"><input type="radio" name="mode" value="live">
+            <span><b>Run both versions live</b> in the sandbox <span class="mode-sub" id="mode-live-sub"></span></span></label>
+          <label id="mode-replay-l"><input type="radio" name="mode" value="replay">
+            <span><b>Replay the recorded capture</b> from the dataset <span class="mode-sub">instant: the diff, rules and model run now on the behaviour recorded when the dataset was built</span></span></label>
+        </div>
+      </div>
 
-      <details class="manual">
-        <summary>Advanced: choose or upload each version by hand</summary>
+      <details class="manual" id="manual">
+        <summary>Advanced: analyse your own packages</summary>
         <div class="slots">
           <div class="slot" id="slot-v1" data-slot="v1">
             <div class="slot-head"><span class="slot-tag">Version N</span><span class="slot-sub">installed</span></div>
@@ -84,12 +83,17 @@
             </div>
           </div>
         </div>
+        <div class="engine" id="engine" role="radiogroup" aria-label="Sandbox browser">
+          <span class="engine-label">Sandbox browser</span>
+          <label><input type="radio" name="browser" value="chromium" checked> Chromium</label>
+          <label><input type="radio" name="browser" value="firefox"> Firefox</label>
+          <span class="engine-note" id="engine-note"></span>
+        </div>
       </details>
 
       <div class="actions">
-        <button id="run" type="button">Analyse this update &rarr;</button>
-        <p class="actions-note">Both versions run in the same sealed, offline sandbox under one
-          scripted session, against identical local pages. About 35 seconds.</p>
+        <button id="run" type="button" disabled>Analyse this update &rarr;</button>
+        <p class="actions-note" id="actions-note">Choose a pair above.</p>
       </div>
     </div>
   </section>
@@ -154,16 +158,40 @@
         </div>
         <dl class="verdict-scores" id="verdict-scores"></dl>
       </div>
+      <p class="decided" id="decided" hidden></p>
+
+      <div class="layers">
+        <section class="layer" id="layer-rules">
+          <h3><span class="layer-n">1</span> Rule-based scoring <span class="layer-role">decides first</span></h3>
+          <p class="layer-sum" id="rules-summary"></p>
+          <div class="why">
+            <h4>Indicators behind the rules score</h4>
+            <ul id="why-rules" class="rules"></ul>
+            <p class="no-rules" id="no-rules" hidden>No heuristic fired. Nothing in the change
+              matched a known-dangerous pattern.</p>
+          </div>
+        </section>
+
+        <section class="layer" id="layer-anomaly">
+          <h3><span class="layer-n">2</span> Anomaly detection <span class="layer-role">reported, does not decide</span></h3>
+          <div id="anomaly-body"></div>
+        </section>
+
+        <section class="layer" id="layer-ml">
+          <h3><span class="layer-n">3</span> ML model &middot; XGBoost <span class="layer-role">secondary scorer</span></h3>
+          <div id="ml-body"></div>
+        </section>
+      </div>
+      <div class="truth" id="truth" hidden>
+        <h3>What the dataset says about this pair</h3>
+        <p class="truth-label" id="truth-label"></p>
+        <p class="truth-agree" id="truth-agree"></p>
+        <p class="truth-model" id="truth-model"></p>
+        <p class="truth-model" id="truth-anomaly"></p>
+      </div>
       <div class="briefing" id="briefing" hidden>
         <h3>What the update is doing</h3>
         <ul id="briefing-doing"></ul>
-      </div>
-
-      <div class="why">
-        <h3>Indicators behind the verdict</h3>
-        <ul id="why-rules" class="rules"></ul>
-        <p class="no-rules" id="no-rules" hidden>No heuristic fired. Nothing in the change
-          matched a known-dangerous pattern.</p>
       </div>
 
       <div class="report-actions" id="report-actions" hidden>

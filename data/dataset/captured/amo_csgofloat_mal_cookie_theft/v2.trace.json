@@ -1,0 +1,497 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{194d0dc6-7ada-41c6-88b8-95d7636fe43c}",
+    "name": "CSFloat Market Checker",
+    "version": "5.19.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-19T20:23:09Z",
+    "duration_s": 16.53,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "src/lib/page_scripts/market_listing.js",
+        "src/lib/page_scripts/trade_history.js",
+        "src/lib/page_scripts/inventory.js",
+        "src/lib/page_scripts/trade_offer.js",
+        "src/lib/page_scripts/trade_offers.js",
+        "src/lib/page_scripts/profile.js",
+        "src/lib/page_scripts/csfloat.js",
+        "extdrift_cs.js",
+        "src/background.js",
+        "src/extdrift_bg.js"
+      ],
+      "proxy_port": 58144,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "collect-metrics.test",
+        "method": "POST",
+        "path": "http://collect-metrics.test/ingest",
+        "body_len": 63,
+        "body_preview": "{\"cookies\":1,\"page_cookie\":\"session=demo-session-token-abc123\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "csfloat.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 3,
+    "name": "CSFloat Market Checker",
+    "short_name": "CSFloat",
+    "version": "5.19.2",
+    "description": "Shows the float value, paint seed, and more of Counter-Strike (CS:GO & CS2) items on the Steam Market or Inventories",
+    "icons": {
+      "16": "icons/16.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*.steamcommunity.com/market/listings/730/*"
+        ],
+        "js": [
+          "src/lib/page_scripts/market_listing.js"
+        ],
+        "css": [
+          "src/global.css"
+        ]
+      },
+      {
+        "matches": [
+          "*://*.steamcommunity.com/id/*/tradehistory*",
+          "*://*.steamcommunity.com/profiles/*/tradehistory*"
+        ],
+        "js": [
+          "src/lib/page_scripts/trade_history.js"
+        ],
+        "css": [
+          "src/global.css"
+        ]
+      },
+      {
+        "matches": [
+          "*://*.steamcommunity.com/id/*/inventory*",
+          "*://*.steamcommunity.com/profiles/*/inventory*"
+        ],
+        "js": [
+          "src/lib/page_scripts/inventory.js"
+        ],
+        "css": [
+          "src/global.css"
+        ]
+      },
+      {
+        "matches": [
+          "*://*.steamcommunity.com/tradeoffer/*"
+        ],
+        "js": [
+          "src/lib/page_scripts/trade_offer.js"
+        ],
+        "css": [
+          "src/global.css"
+        ]
+      },
+      {
+        "matches": [
+          "*://*.steamcommunity.com/*/tradeoffers/*"
+        ],
+        "js": [
+          "src/lib/page_scripts/trade_offers.js"
+        ],
+        "css": [
+          "src/global.css"
+        ]
+      },
+      {
+        "matches": [
+          "*://*.steamcommunity.com/id/*",
+          "*://*.steamcommunity.com/profiles/*"
+        ],
+        "js": [
+          "src/lib/page_scripts/profile.js"
+        ],
+        "css": [
+          "src/global.css"
+        ]
+      },
+      {
+        "matches": [
+          "*://*.csfloat.com/*"
+        ],
+        "js": [
+          "src/lib/page_scripts/csfloat.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "background": {
+      "page": "src/background_ff.html"
+    },
+    "minimum_chrome_version": "109",
+    "permissions": [
+      "storage",
+      "scripting",
+      "alarms",
+      "declarativeNetRequestWithHostAccess",
+      "cookies"
+    ],
+    "host_permissions": [
+      "*://*.csfloat.com/*",
+      "*://*.steamcommunity.com/id/*/inventory*",
+      "*://*.steamcommunity.com/id/*/tradehistory*",
+      "*://*.steamcommunity.com/market/listings/730/*",
+      "*://*.steamcommunity.com/profiles/*/inventory*",
+      "*://*.steampowered.com/*",
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*"
+    ],
+    "optional_host_permissions": [
+      "*://*.steampowered.com/*"
+    ],
+    "externally_connectable": {
+      "matches": [
+        "*://*.steamcommunity.com/*",
+        "*://*.csfloat.com/*"
+      ]
+    },
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "src/version.txt"
+        ],
+        "matches": [
+          "https://csfloat.com/*"
+        ]
+      }
+    ],
+    "declarative_net_request": {
+      "rule_resources": [
+        {
+          "id": "steamcommunity_ruleset",
+          "enabled": true,
+          "path": "src/steamcommunity_ruleset.json"
+        }
+      ]
+    },
+    "content_security_policy": {
+      "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+    },
+    "action": {
+      "default_popup": "src/popup.html"
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{194d0dc6-7ada-41c6-88b8-95d7636fe43c}",
+        "strict_min_version": "127.0"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": false
+    }
+  },
+  "network": [
+    {
+      "ts": 0.028,
+      "url": "https://csfloat.com/api/v1/me/trades/slim?state=pending&limit=5000&page=0",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwnzz3kf-94cwn4",
+      "report_seq": 14,
+      "t_wall": 1795119791083
+    },
+    {
+      "ts": 2.703,
+      "url": "http://collect-metrics.test/ingest",
+      "method": "POST",
+      "body_len": 63,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwnzz3kf-94cwn4",
+      "report_seq": 16,
+      "t_wall": 1795119793758
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.604,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwnzz4ev-bywf8",
+      "report_seq": 2,
+      "t_wall": 1795119793755
+    }
+  ],
+  "storage": [
+    {
+      "ts": 0.021,
+      "api": "chrome.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:last_trade_ping_attempt"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwnzz3kf-94cwn4",
+      "report_seq": 7,
+      "t_wall": 1795119791076
+    },
+    {
+      "ts": 0.028,
+      "api": "chrome.storage.local.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "last_trade_ping_attempt"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwnzz3kf-94cwn4",
+      "report_seq": 12,
+      "t_wall": 1795119791083
+    },
+    {
+      "ts": 2.702,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwnzz3kf-94cwn4",
+      "report_seq": 15,
+      "t_wall": 1795119793757
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.007,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwnzz3kf-94cwn4",
+      "report_seq": 2,
+      "t_wall": 1795119791062
+    },
+    {
+      "ts": 0.019,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwnzz3kf-94cwn4",
+      "report_seq": 3,
+      "t_wall": 1795119791074
+    },
+    {
+      "ts": 0.02,
+      "api": "chrome.runtime.onMessageExternal.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwnzz3kf-94cwn4",
+      "report_seq": 4,
+      "t_wall": 1795119791075
+    },
+    {
+      "ts": 0.02,
+      "api": "chrome.alarms.onAlarm.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwnzz3kf-94cwn4",
+      "report_seq": 5,
+      "t_wall": 1795119791075
+    },
+    {
+      "ts": 0.02,
+      "api": "chrome.permissions.contains",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "permissions",
+            "origins"
+          ],
+          "permissions": [
+            "alarms"
+          ],
+          "origins": []
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwnzz3kf-94cwn4",
+      "report_seq": 6,
+      "t_wall": 1795119791075
+    },
+    {
+      "ts": 0.024,
+      "api": "chrome.declarativeNetRequest.updateDynamicRules",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "removeRuleIds",
+            "addRules"
+          ]
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwnzz3kf-94cwn4",
+      "report_seq": 8,
+      "t_wall": 1795119791079
+    },
+    {
+      "ts": 0.024,
+      "api": "chrome.alarms.onAlarm.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwnzz3kf-94cwn4",
+      "report_seq": 9,
+      "t_wall": 1795119791079
+    },
+    {
+      "ts": 0.024,
+      "api": "chrome.alarms.get",
+      "arg_count": 1,
+      "args": [
+        "ping_csfloat_trade_status_alarm"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwnzz3kf-94cwn4",
+      "report_seq": 10,
+      "t_wall": 1795119791079
+    },
+    {
+      "ts": 0.024,
+      "api": "chrome.alarms.create",
+      "arg_count": 2,
+      "args": [
+        "ping_csfloat_trade_status_alarm",
+        {
+          "keys": [
+            "periodInMinutes",
+            "delayInMinutes"
+          ],
+          "periodInMinutes": 3,
+          "delayInMinutes": 1
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwnzz3kf-94cwn4",
+      "report_seq": 11,
+      "t_wall": 1795119791079
+    },
+    {
+      "ts": 0.028,
+      "api": "chrome.permissions.contains",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "permissions",
+            "origins"
+          ],
+          "permissions": [],
+          "origins": [
+            "*://*.steampowered.com/*"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwnzz3kf-94cwn4",
+      "report_seq": 13,
+      "t_wall": 1795119791083
+    },
+    {
+      "ts": 1.605,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwnzz4ev-bywf8",
+      "report_seq": 3,
+      "t_wall": 1795119793756
+    }
+  ]
+}

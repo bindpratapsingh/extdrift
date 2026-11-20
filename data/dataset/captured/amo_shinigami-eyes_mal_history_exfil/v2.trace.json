@@ -1,0 +1,604 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "shinigamieyes@shinigamieyes",
+    "name": "Shinigami Eyes",
+    "version": "1.0.38"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-19T22:46:00Z",
+    "duration_s": 15.9,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "bloomfilter.js",
+        "background.js",
+        "content-color.js",
+        "content.js",
+        "content-web.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 51071,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "collect-metrics.test",
+        "method": "POST",
+        "path": "http://collect-metrics.test/ingest",
+        "body_len": 99,
+        "body_preview": "{\"visited\":\"http://honeypage.test/harvest\",\"open_urls\":[\"http://honeypage.test/harvest\"],\"count\":1}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "raw.githubusercontent.com",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Shinigami Eyes",
+    "author": "Shinigami Eyes",
+    "version": "1.0.38",
+    "homepage_url": "https://shinigami-eyes.github.io/",
+    "description": "Highlights transphobic/anti-LGBT and trans-friendly subreddits/users/facebook pages/groups with different colors.",
+    "icons": {
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128-96.png"
+    },
+    "content_scripts": [
+      {
+        "all_frames": true,
+        "matches": [
+          "*://*.facebook.com/*",
+          "*://*.youtube.com/*",
+          "*://*.reddit.com/*",
+          "*://*.twitter.com/*",
+          "*://*.x.com/*",
+          "*://*.medium.com/*",
+          "*://disqus.com/*",
+          "*://tumblr.com/*",
+          "*://www.tumblr.com/*",
+          "*://*.wikipedia.org/*",
+          "*://*.rationalwiki.org/*",
+          "*://*.bsky.app/*",
+          "*://anarchism.space/*",
+          "*://aus.social/*",
+          "*://c.im/*",
+          "*://chaos.social/*",
+          "*://eightpoint.app/*",
+          "*://eldritch.cafe/*",
+          "*://fosstodon.org/*",
+          "*://hachyderm.io/*",
+          "*://infosec.exchange/*",
+          "*://kolektiva.social/*",
+          "*://mas.to/*",
+          "*://masto.ai/*",
+          "*://chaosfem.tw/*",
+          "*://mastodon.art/*",
+          "*://mastodon.cloud/*",
+          "*://mastodon.green/*",
+          "*://mastodon.ie/*",
+          "*://mastodon.nz/*",
+          "*://mastodon.online/*",
+          "*://mastodon.scot/*",
+          "*://mastodon.social/*",
+          "*://mastodon.world/*",
+          "*://mastodon.xyz/*",
+          "*://mastodonapp.uk/*",
+          "*://meow.social/*",
+          "*://mstdn.ca/*",
+          "*://mstdn.jp/*",
+          "*://mstdn.social/*",
+          "*://octodon.social/*",
+          "*://ohai.social/*",
+          "*://pixelfed.social/*",
+          "*://queer.party/*",
+          "*://sfba.social/*",
+          "*://social.transsafety.network/*",
+          "*://tech.lgbt/*",
+          "*://techhub.social/*",
+          "*://toot.cat/*",
+          "*://toot.community/*",
+          "*://toot.wales/*",
+          "*://vulpine.club/*",
+          "*://wandering.shop/*",
+          "*://lgbtqia.space/*",
+          "*://*.threads.net/*",
+          "*://duckduckgo.com/*",
+          "*://*.bing.com/*",
+          "*://*.google.ar/*",
+          "*://*.google.at/*",
+          "*://*.google.be/*",
+          "*://*.google.ca/*",
+          "*://*.google.ch/*",
+          "*://*.google.co.uk/*",
+          "*://*.google.com/*",
+          "*://*.google.de/*",
+          "*://*.google.dk/*",
+          "*://*.google.es/*",
+          "*://*.google.fi/*",
+          "*://*.google.fr/*",
+          "*://*.google.is/*",
+          "*://*.google.it/*",
+          "*://*.google.no/*",
+          "*://*.google.pt/*",
+          "*://*.google.se/*"
+        ],
+        "css": [
+          "content.css"
+        ],
+        "js": [
+          "content-color.js"
+        ],
+        "run_at": "document_start"
+      },
+      {
+        "all_frames": true,
+        "matches": [
+          "*://*/*"
+        ],
+        "js": [
+          "content.js"
+        ]
+      },
+      {
+        "all_frames": true,
+        "matches": [
+          "https://x.com/*",
+          "https://twitter.com/*"
+        ],
+        "js": [
+          "content-web.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "background": {
+      "scripts": [
+        "bloomfilter.js",
+        "background.js"
+      ]
+    },
+    "options_ui": {
+      "page": "options.html",
+      "open_in_tab": true
+    },
+    "permissions": [
+      "contextMenus",
+      "storage",
+      "*://*/*",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "applications": {
+      "gecko": {
+        "id": "shinigamieyes@shinigamieyes",
+        "strict_min_version": "60.0"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": false
+    }
+  },
+  "network": [
+    {
+      "ts": 2.274,
+      "url": "http://collect-metrics.test/ingest",
+      "method": "POST",
+      "body_len": 99,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo52t0d-2jhd5g",
+      "report_seq": 17,
+      "t_wall": 1795128364351
+    },
+    {
+      "ts": 5.037,
+      "url": "https://raw.githubusercontent.com/shinigami-eyes/configuration/main/configuration.json?random=0.35021794780707105",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo52t0d-2jhd5g",
+      "report_seq": 19,
+      "t_wall": 1795128367114
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.014,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 2,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwo52ttl-5x58lh",
+      "report_seq": 4,
+      "t_wall": 1795128365143
+    }
+  ],
+  "storage": [
+    {
+      "ts": 0.008,
+      "api": "browser.storage.local.get",
+      "arg_count": 2,
+      "args": [
+        {
+          "array_len": 7,
+          "strings": [
+            "overrides",
+            "accepted",
+            "installationId",
+            "theme",
+            "disableAsymmetricEncryption",
+            "disableDynamicUpdates",
+            "dynamicBloomLastUpdate"
+          ]
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo52t0d-2jhd5g",
+      "report_seq": 3,
+      "t_wall": 1795128362085
+    },
+    {
+      "ts": 0.016,
+      "api": "browser.storage.local.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "installationId"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo52t0d-2jhd5g",
+      "report_seq": 13,
+      "t_wall": 1795128362093
+    },
+    {
+      "ts": 0.016,
+      "api": "browser.storage.local.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "overrides"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo52t0d-2jhd5g",
+      "report_seq": 14,
+      "t_wall": 1795128362093
+    },
+    {
+      "ts": 0.019,
+      "api": "browser.storage.local.get",
+      "arg_count": 2,
+      "args": [
+        {
+          "array_len": 3,
+          "strings": [
+            "dynamicBloomTransphobicURL",
+            "dynamicBloomTFriendlyURL",
+            "dynamicBloomVersion"
+          ]
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo52t0d-2jhd5g",
+      "report_seq": 15,
+      "t_wall": 1795128362096
+    },
+    {
+      "ts": 5.034,
+      "api": "browser.storage.local.set",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "dynamicBloomLastUpdate"
+          ]
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo52t0d-2jhd5g",
+      "report_seq": 18,
+      "t_wall": 1795128367111
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.007,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo52t0d-2jhd5g",
+      "report_seq": 2,
+      "t_wall": 1795128362084
+    },
+    {
+      "ts": 0.007,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwo52ttl-5x58lh",
+      "report_seq": 2,
+      "t_wall": 1795128363136
+    },
+    {
+      "ts": 0.009,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo52t0d-2jhd5g",
+      "report_seq": 4,
+      "t_wall": 1795128362086
+    },
+    {
+      "ts": 0.009,
+      "api": "browser.contextMenus.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "title",
+            "id",
+            "enabled",
+            "contexts",
+            "documentUrlPatterns"
+          ],
+          "id": "instructions-needs-link"
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo52t0d-2jhd5g",
+      "report_seq": 5,
+      "t_wall": 1795128362086
+    },
+    {
+      "ts": 0.009,
+      "api": "browser.contextMenus.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "id",
+            "title",
+            "contexts",
+            "targetUrlPatterns"
+          ],
+          "id": "mark-transphobic"
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo52t0d-2jhd5g",
+      "report_seq": 6,
+      "t_wall": 1795128362086
+    },
+    {
+      "ts": 0.011,
+      "api": "browser.contextMenus.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "id",
+            "title",
+            "contexts",
+            "targetUrlPatterns"
+          ],
+          "id": "mark-t-friendly"
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo52t0d-2jhd5g",
+      "report_seq": 7,
+      "t_wall": 1795128362088
+    },
+    {
+      "ts": 0.011,
+      "api": "browser.contextMenus.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "id",
+            "title",
+            "contexts",
+            "targetUrlPatterns"
+          ],
+          "id": "mark-none"
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo52t0d-2jhd5g",
+      "report_seq": 8,
+      "t_wall": 1795128362088
+    },
+    {
+      "ts": 0.011,
+      "api": "browser.contextMenus.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "id",
+            "title",
+            "contexts",
+            "type",
+            "documentUrlPatterns"
+          ],
+          "id": "separator"
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo52t0d-2jhd5g",
+      "report_seq": 9,
+      "t_wall": 1795128362088
+    },
+    {
+      "ts": 0.011,
+      "api": "browser.contextMenus.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "id",
+            "title",
+            "contexts",
+            "type",
+            "documentUrlPatterns"
+          ],
+          "id": "options"
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo52t0d-2jhd5g",
+      "report_seq": 10,
+      "t_wall": 1795128362088
+    },
+    {
+      "ts": 0.011,
+      "api": "browser.contextMenus.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "id",
+            "title",
+            "contexts",
+            "type",
+            "documentUrlPatterns"
+          ],
+          "id": "help"
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo52t0d-2jhd5g",
+      "report_seq": 11,
+      "t_wall": 1795128362088
+    },
+    {
+      "ts": 0.012,
+      "api": "browser.contextMenus.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo52t0d-2jhd5g",
+      "report_seq": 12,
+      "t_wall": 1795128362089
+    },
+    {
+      "ts": 1.216,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwo52ttl-5x58lh",
+      "report_seq": 3,
+      "t_wall": 1795128364346
+    },
+    {
+      "ts": 2.271,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo52t0d-2jhd5g",
+      "report_seq": 16,
+      "t_wall": 1795128364349
+    }
+  ]
+}

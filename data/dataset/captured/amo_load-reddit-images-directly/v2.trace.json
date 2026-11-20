@@ -1,0 +1,219 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{4c421bb7-c1de-4dc6-80c7-ce8625e34d24}",
+    "name": "Load Reddit Images Directly",
+    "version": "1.9"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-19T23:58:25Z",
+    "duration_s": 15.79,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "content.js"
+      ],
+      "proxy_port": 51040,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Load Reddit Images Directly",
+    "version": "1.9",
+    "description": "Loads reddit images directly instead of referring to the HTML page containing the image.",
+    "permissions": [
+      "activeTab",
+      "storage",
+      "webRequest",
+      "webRequestBlocking",
+      "*://i.redd.it/*",
+      "*://external-preview.redd.it/*",
+      "*://preview.redd.it/*",
+      "*://cf.preview.redd.it/*",
+      "*://www.reddit.com/*",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "background.js"
+      ],
+      "persistent": false
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://www.reddit.com/r/*"
+        ],
+        "js": [
+          "content.js"
+        ],
+        "run_at": "document_end"
+      }
+    ],
+    "browser_action": {
+      "default_popup": "popup.html"
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{4c421bb7-c1de-4dc6-80c7-ce8625e34d24}"
+      }
+    }
+  },
+  "network": [],
+  "dom": [],
+  "storage": [
+    {
+      "ts": 0.007,
+      "api": "browser.storage.local.get",
+      "arg_count": 2,
+      "args": [
+        "key:redirectToOriginalImage",
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo7nx9h-eybblc",
+      "report_seq": 2,
+      "t_wall": 1795132706605
+    },
+    {
+      "ts": 0.009,
+      "api": "browser.storage.local.get",
+      "arg_count": 2,
+      "args": [
+        "key:useOldAccept",
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo7nx9h-eybblc",
+      "report_seq": 3,
+      "t_wall": 1795132706606
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.009,
+      "api": "browser.storage.onChanged.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo7nx9h-eybblc",
+      "report_seq": 4,
+      "t_wall": 1795132706606
+    },
+    {
+      "ts": 0.009,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "*://www.reddit.com/media*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo7nx9h-eybblc",
+      "report_seq": 5,
+      "t_wall": 1795132706606
+    },
+    {
+      "ts": 0.009,
+      "api": "browser.webRequest.onBeforeSendHeaders.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "*://i.redd.it/*",
+            "*://external-preview.redd.it/*",
+            "*://preview.redd.it/*",
+            "*://cf.preview.redd.it/*"
+          ]
+        },
+        {
+          "array_len": 2,
+          "strings": [
+            "blocking",
+            "requestHeaders"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo7nx9h-eybblc",
+      "report_seq": 7,
+      "t_wall": 1795132706606
+    },
+    {
+      "ts": 0.009,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "*://preview.redd.it/*",
+            "*://cf.preview.redd.it/*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo7nx9h-eybblc",
+      "report_seq": 6,
+      "t_wall": 1795132706606
+    }
+  ]
+}

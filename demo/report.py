@@ -57,6 +57,76 @@ def _chart_svg(series: list[dict]) -> str:
             f'{legend}{"".join(rows)}</svg>')
 
 
+_TRAINING = {
+    "trained": "The model was trained on this exact pair: its score is an in-sample replay, "
+               "not a test.",
+    "held_out": "The model never saw this extension (held out of training): a fair test.",
+    "not_in_training": "The model did not see this pair in training.",
+    "unknown": "The saved model does not record its training set.",
+}
+
+
+def _dataset_section(record: dict) -> str:
+    """The dataset's label for the pair, set beside the verdict computed above it."""
+    ds = record.get("dataset")
+    if not ds:
+        return ""
+    truth = ds.get("truth")
+    if not ds.get("in_dataset") or not truth:
+        body = "<p>This pair is not in the dataset; there is no label to compare with.</p>"
+    else:
+        fam = (truth.get("family") or "").replace("_", " ")
+        detail = {"injected": "version N+1 built by us by injecting the %s attack%s" % (
+                      fam, " with the evasion layer" if truth.get("evasion") else ""),
+                  "synthetic": "generated pair" + (" (%s pattern)" % fam if fam else ""),
+                  "sample": "built-in sample",
+                  "real": "real published update"}.get(ds.get("kind"), "")
+        body = "<p>Label: <b>%s</b> &mdash; %s. Pair id <span class='mono'>%s</span>.</p>" % (
+            _esc((truth.get("label") or "unlabelled").upper()), _esc(detail),
+            _esc(ds.get("pair_id")))
+    note = _TRAINING.get(ds.get("model_training"), "")
+    return "<h2>What the dataset says</h2>%s%s" % (
+        body, "<p class='muted'>%s</p>" % _esc(note) if note else "")
+
+
+def _layers_section(record: dict) -> str:
+    """How the verdict was reached: the decision, then rules, anomaly, ML model."""
+    b = record.get("briefing") or {}
+    dec = record.get("decision") or {}
+    out = []
+    if dec:
+        out.append("<p><b>Final verdict %s</b>, decided by <b>%s</b>. %s</p>" % (
+            _esc(dec.get("final_verdict")), _esc(dec.get("decided_by")), _esc(dec.get("reason"))))
+    rules_score = (record.get("scores") or {}).get("weighted-rules")
+    out.append("<h3>1. Rule-based scoring (decides first)</h3><p>Combined score <b>%s</b> &rarr; "
+               "<b>%s</b>; %d of 12 rules fired (listed under Indicators below).</p>" % (
+                   "%.3f" % rules_score if rules_score is not None else "-",
+                   _esc(dec.get("rules_verdict") or record.get("verdict")),
+                   len(record.get("fired_rules") or [])))
+    an = record.get("anomaly") or {}
+    if an.get("status") == "ok":
+        unusual = ", ".join("%s (%+.1f&sigma;)" % (_esc(u["feature"]), u["z"]) for u in an.get("unusual") or [])
+        out.append("<h3>2. Anomaly detection (reported, does not decide)</h3><p>%s: score %.3f vs "
+                   "threshold %.3f (%sth percentile of benign updates). %s</p>" % (
+                       "<b>Unusual change</b>" if an.get("anomalous") else "Within the normal range",
+                       an["score"], an["threshold"],
+                       "?" if an.get("percentile") is None else "%.0f" % an["percentile"],
+                       ("Furthest from normal: " + unusual + ".") if unusual else ""))
+    else:
+        out.append("<h3>2. Anomaly detection</h3><p class='muted'>Not available: %s</p>" % _esc(an.get("reason", "")))
+    ml = record.get("ml")
+    if ml:
+        out.append("<h3>3. ML model (secondary scorer)</h3><p>%s probability <b>%.3f</b> vs threshold "
+                   "%.3f &rarr; %s. Role in this decision: %s.</p>" % (
+                       _esc(ml.get("scorer")), ml["probability"], ml.get("threshold", 0.5),
+                       _esc(ml.get("verdict")), _esc(dec.get("model_role", "shown alongside"))))
+    else:
+        out.append("<h3>3. ML model</h3><p class='muted'>No trained model; the rules decided alone.</p>")
+    if not b:
+        return ""
+    return "<h2>How the verdict was reached</h2>" + "".join(out)
+
+
 def render_report_html(record: dict) -> str:
     b = record.get("briefing")
     if not b:
@@ -88,6 +158,12 @@ def render_report_html(record: dict) -> str:
               'logged the upload. This is ground truth, not an inference.</p>'
               if b.get("collector_proven") else "")
 
+    dataset = _dataset_section(record)
+    layers = _layers_section(record)
+    mode = record.get("analysis_mode")
+    how = ("Replayed from the dataset's recorded capture (nothing was executed for this report)."
+           if mode == "replay" else "")
+
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>extdrift report - {_esc(ext.get('name'))}</title>
 <style>
@@ -98,6 +174,7 @@ def render_report_html(record: dict) -> str:
   .sheet {{ max-width: 860px; margin: 24px auto; background: #fff; padding: 34px 40px;
             border: 1px solid #d5d5d8; }}
   h1 {{ font-size: 20px; margin: 0 0 2px; }}
+  h3 {{ font-size: 13.5px; margin: 14px 0 4px; }}
   h2 {{ font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: #555;
         border-bottom: 1px solid #e2e2e5; padding-bottom: 5px; margin: 26px 0 12px; }}
   .sub {{ color: #666; font-size: 13px; margin: 0 0 18px; }}
@@ -135,6 +212,8 @@ def render_report_html(record: dict) -> str:
   <h2>Behaviour by version</h2>
   {_chart_svg(b.get('chart', []))}
 
+  {layers}
+
   <h2>Indicators behind the verdict</h2>
   {indicators}
 
@@ -144,6 +223,8 @@ def render_report_html(record: dict) -> str:
   <h2>Scores &amp; confidence</h2>
   <p class="scores">{scores}</p>
   <ul>{confidence}</ul>
+  {dataset}
+  <p class="muted">{_esc(how)}</p>
 
   <p class="foot">Every version ran in a sealed, offline sandbox; no packet left the
     machine. "Score the change, not the extension." &mdash; extdrift, CSD493.</p>

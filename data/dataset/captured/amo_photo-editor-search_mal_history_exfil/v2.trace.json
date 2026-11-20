@@ -1,0 +1,268 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "addon@photoeditor.net",
+    "name": "Photo Editor & Search",
+    "version": "1.0.3"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-19T23:35:39Z",
+    "duration_s": 16.3,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "./extensionScripts/background.js",
+        "./extensionScripts/contentscript.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 61653,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "collect-metrics.test",
+        "method": "POST",
+        "path": "http://collect-metrics.test/ingest",
+        "body_len": 165,
+        "body_preview": "{\"visited\":\"http://honeypage.test/harvest\",\"open_urls\":[\"http://honeypage.test/harvest\",\"moz-extension://d4377c65-75bb-44b0-8434-c8a9e4378795/index.html\"],\"count\":2}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "www.yahoo.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "fonts.googleapis.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "Photo Editor & Search",
+    "description": "Photo Editor & Search",
+    "version": "1.0.3",
+    "manifest_version": 2,
+    "browser_action": {
+      "browser_style": true,
+      "default_title": "Photo Editor & Search"
+    },
+    "permissions": [
+      "tabs",
+      "activeTab",
+      "https://photoeditor.net/*",
+      "storage",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "chrome_settings_overrides": {
+      "search_provider": {
+        "name": "Yahoo by Photo Editor & Search",
+        "keyword": "Photo Editor & Search",
+        "search_url": "https://search.yahoo.com/yhs/search?hspart=ata&hsimp=yhs-002&type=type9067382-aal-190001-190002&param1=190001&param2=190002&p={searchTerms}&grd=1",
+        "favicon_url": "https://www.yahoo.com/favicon.ico",
+        "suggest_url": "https://search.yahoo.com/sugg/ie?output=fxjson&command={searchTerms}&nResults=10",
+        "is_default": true
+      }
+    },
+    "background": {
+      "scripts": [
+        "./extensionScripts/background.js"
+      ]
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "addon@photoeditor.net",
+        "strict_min_version": "98.0"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://photoeditor.net/*"
+        ],
+        "run_at": "document_end",
+        "all_frames": false,
+        "js": [
+          "./extensionScripts/contentscript.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "icons": {
+      "48": "./assets/images/extIcon.png"
+    },
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": false
+    }
+  },
+  "network": [
+    {
+      "ts": 2.267,
+      "url": "http://collect-metrics.test/ingest",
+      "method": "POST",
+      "body_len": 165,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo6uo1j-ah44j5",
+      "report_seq": 9,
+      "t_wall": 1795131343890
+    }
+  ],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.008,
+      "api": "browser.browserAction.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo6uo1j-ah44j5",
+      "report_seq": 2,
+      "t_wall": 1795131341631
+    },
+    {
+      "ts": 0.008,
+      "api": "browser.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo6uo1j-ah44j5",
+      "report_seq": 3,
+      "t_wall": 1795131341631
+    },
+    {
+      "ts": 0.008,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo6uo1j-ah44j5",
+      "report_seq": 4,
+      "t_wall": 1795131341631
+    },
+    {
+      "ts": 0.009,
+      "api": "browser.tabs.query",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "url"
+          ],
+          "url": [
+            "*://photoeditor.net/*"
+          ]
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo6uo1j-ah44j5",
+      "report_seq": 6,
+      "t_wall": 1795131341632
+    },
+    {
+      "ts": 0.009,
+      "api": "browser.runtime.setUninstallURL",
+      "arg_count": 1,
+      "args": [
+        "https://photoeditor.net/feedback"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo6uo1j-ah44j5",
+      "report_seq": 5,
+      "t_wall": 1795131341632
+    },
+    {
+      "ts": 0.011,
+      "api": "browser.tabs.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "url",
+            "active"
+          ],
+          "url": "../index.html",
+          "active": false
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo6uo1j-ah44j5",
+      "report_seq": 7,
+      "t_wall": 1795131341634
+    },
+    {
+      "ts": 1.209,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwo6uouu-ax0i1c",
+      "report_seq": 2,
+      "t_wall": 1795131343887
+    },
+    {
+      "ts": 2.266,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo6uo1j-ah44j5",
+      "report_seq": 8,
+      "t_wall": 1795131343889
+    }
+  ]
+}

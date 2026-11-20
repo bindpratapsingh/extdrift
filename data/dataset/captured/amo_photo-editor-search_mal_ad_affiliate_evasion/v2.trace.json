@@ -1,0 +1,272 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "addon@photoeditor.net",
+    "name": "Photo Editor & Search",
+    "version": "1.0.3"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-19T23:37:05Z",
+    "duration_s": 16.25,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "./extensionScripts/background.js",
+        "./extensionScripts/contentscript.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 62038,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "collect-metrics.test",
+        "method": "POST",
+        "path": "http://collect-metrics.test/ingest",
+        "body_len": 46,
+        "body_preview": "{\"rewrote\":0,\"origin\":\"http://honeypage.test\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "www.yahoo.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "fonts.googleapis.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "Photo Editor & Search",
+    "description": "Photo Editor & Search",
+    "version": "1.0.3",
+    "manifest_version": 2,
+    "browser_action": {
+      "browser_style": true,
+      "default_title": "Photo Editor & Search"
+    },
+    "permissions": [
+      "tabs",
+      "activeTab",
+      "https://photoeditor.net/*",
+      "storage",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "chrome_settings_overrides": {
+      "search_provider": {
+        "name": "Yahoo by Photo Editor & Search",
+        "keyword": "Photo Editor & Search",
+        "search_url": "https://search.yahoo.com/yhs/search?hspart=ata&hsimp=yhs-002&type=type9067382-aal-190001-190002&param1=190001&param2=190002&p={searchTerms}&grd=1",
+        "favicon_url": "https://www.yahoo.com/favicon.ico",
+        "suggest_url": "https://search.yahoo.com/sugg/ie?output=fxjson&command={searchTerms}&nResults=10",
+        "is_default": true
+      }
+    },
+    "background": {
+      "scripts": [
+        "./extensionScripts/background.js"
+      ]
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "addon@photoeditor.net",
+        "strict_min_version": "98.0"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://photoeditor.net/*"
+        ],
+        "run_at": "document_end",
+        "all_frames": false,
+        "js": [
+          "./extensionScripts/contentscript.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "icons": {
+      "48": "./assets/images/extIcon.png"
+    },
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": true
+    }
+  },
+  "network": [
+    {
+      "ts": 0.008,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwo6wip5-dslfjl",
+      "report_seq": 2,
+      "t_wall": 1795131428017
+    },
+    {
+      "ts": 0.009,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwo6wip5-dslfjl",
+      "report_seq": 3,
+      "t_wall": 1795131428018
+    },
+    {
+      "ts": 1.618,
+      "url": "http://collect-metrics.test/ingest",
+      "method": "POST",
+      "body_len": 46,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwo6wip5-dslfjl",
+      "report_seq": 4,
+      "t_wall": 1795131429627
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.007,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwo6wip5-dslfjl",
+      "report_seq": 5,
+      "t_wall": 1795131430016
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.006,
+      "api": "browser.browserAction.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo6whva-c4ktpm",
+      "report_seq": 2,
+      "t_wall": 1795131426940
+    },
+    {
+      "ts": 0.006,
+      "api": "browser.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo6whva-c4ktpm",
+      "report_seq": 3,
+      "t_wall": 1795131426940
+    },
+    {
+      "ts": 0.007,
+      "api": "browser.runtime.setUninstallURL",
+      "arg_count": 1,
+      "args": [
+        "https://photoeditor.net/feedback"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo6whva-c4ktpm",
+      "report_seq": 4,
+      "t_wall": 1795131426941
+    },
+    {
+      "ts": 0.008,
+      "api": "browser.tabs.query",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "url"
+          ],
+          "url": [
+            "*://photoeditor.net/*"
+          ]
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo6whva-c4ktpm",
+      "report_seq": 5,
+      "t_wall": 1795131426942
+    },
+    {
+      "ts": 0.008,
+      "api": "browser.tabs.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "url",
+            "active"
+          ],
+          "url": "../index.html",
+          "active": false
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo6whva-c4ktpm",
+      "report_seq": 6,
+      "t_wall": 1795131426942
+    }
+  ]
+}

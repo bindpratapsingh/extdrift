@@ -155,3 +155,6 @@ git push -u origin mac-captures
 
 Questions the code can't answer: `docs/PROJECT_REPORT.md` is the full write-up, `docs/STATUS.md`
 is the live status. — Bind
+
+> **Next job (after this one):** scaling to ~2,000 *more* extensions past this top set is in
+> [MAC_SCALE_2000.md](MAC_SCALE_2000.md) — `bash scripts/capture_scale.sh 2000 10 3`.

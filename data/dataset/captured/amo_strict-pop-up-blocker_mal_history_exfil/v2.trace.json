@@ -1,0 +1,209 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "jid1-P34HaABBBpOerQ@jetpack",
+    "name": "Strict Pop-up Blocker",
+    "version": "0.7resigned1.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-20T00:25:15Z",
+    "duration_s": 18.51,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "scripts/background.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 56576,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "collect-metrics.test",
+        "method": "POST",
+        "path": "http://collect-metrics.test/ingest",
+        "body_len": 99,
+        "body_preview": "{\"visited\":\"http://honeypage.test/harvest\",\"open_urls\":[\"http://honeypage.test/harvest\"],\"count\":1}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Strict Pop-up Blocker",
+    "version": "0.7resigned1.1",
+    "author": "Nikos Asimakis",
+    "description": "Quickly toggle between blocking all pop-up windows and allowing some pop-up",
+    "applications": {
+      "gecko": {
+        "id": "jid1-P34HaABBBpOerQ@jetpack"
+      }
+    },
+    "icons": {
+      "32": "icons/popupblocked.png"
+    },
+    "background": {
+      "scripts": [
+        "scripts/background.js"
+      ]
+    },
+    "permissions": [
+      "browserSettings",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "browser_action": {
+      "default_icon": "icons/popupallowed.png",
+      "default_title": "Strict pop-up blocker"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": false
+    }
+  },
+  "network": [
+    {
+      "ts": 2.437,
+      "url": "http://collect-metrics.test/ingest",
+      "method": "POST",
+      "body_len": 99,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo8mhey-4oxzeo",
+      "report_seq": 7,
+      "t_wall": 1795134321455
+    }
+  ],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.039,
+      "api": "browser.browserAction.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo8mhey-4oxzeo",
+      "report_seq": 2,
+      "t_wall": 1795134319057
+    },
+    {
+      "ts": 0.04,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo8mhey-4oxzeo",
+      "report_seq": 3,
+      "t_wall": 1795134319058
+    },
+    {
+      "ts": 0.072,
+      "api": "browser.browserAction.setIcon",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "path"
+          ],
+          "path": "icons/popupallowed.png"
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo8mhey-4oxzeo",
+      "report_seq": 4,
+      "t_wall": 1795134319090
+    },
+    {
+      "ts": 0.073,
+      "api": "browser.browserAction.setTitle",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "title"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo8mhey-4oxzeo",
+      "report_seq": 5,
+      "t_wall": 1795134319091
+    },
+    {
+      "ts": 1.226,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwo8micg-1scd43",
+      "report_seq": 2,
+      "t_wall": 1795134321450
+    },
+    {
+      "ts": 2.435,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo8mhey-4oxzeo",
+      "report_seq": 6,
+      "t_wall": 1795134321453
+    }
+  ]
+}

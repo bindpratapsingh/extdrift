@@ -1,0 +1,285 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{60493d8c-aec8-448e-a247-5d2cfa047d69}",
+    "name": "Ambient light for YouTube\u2122",
+    "version": "2.38.18"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-19T22:04:11Z",
+    "duration_s": 15.87,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "scripts/background.js",
+        "scripts/content.js",
+        "scripts/live-chat.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 57638,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "collect-metrics.test",
+        "method": "POST",
+        "path": "http://collect-metrics.test/ingest",
+        "body_len": 63,
+        "body_preview": "{\"cookies\":1,\"page_cookie\":\"session=demo-session-token-abc123\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Ambient light for YouTube\u2122",
+    "description": "Immerse yourself in YouTube\u2122 videos with ambient light!",
+    "version": "2.38.18",
+    "homepage_url": "https://github.com/WesselKroos/youtube-ambilight",
+    "author": "Wessel Kroos",
+    "icons": {
+      "16": "images/icon-16.png",
+      "32": "images/icon-32.png",
+      "128": "images/icon-128.png"
+    },
+    "minimum_chrome_version": "80",
+    "browser_specific_settings": {
+      "gecko": {
+        "strict_min_version": "74.0",
+        "id": "{60493d8c-aec8-448e-a247-5d2cfa047d69}"
+      }
+    },
+    "browser_action": {
+      "default_icon": {
+        "16": "images/icon-16.png",
+        "24": "images/icon-24.png",
+        "32": "images/icon-32.png"
+      },
+      "default_popup": "options.html"
+    },
+    "background": {
+      "scripts": [
+        "scripts/background.js"
+      ],
+      "persistent": false
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://www.youtube.com/*"
+        ],
+        "exclude_matches": [
+          "https://www.youtube.com/live_chat*",
+          "https://www.youtube.com/embed/*"
+        ],
+        "js": [
+          "scripts/content.js"
+        ],
+        "run_at": "document_start"
+      },
+      {
+        "matches": [
+          "https://www.youtube.com/embed/*"
+        ],
+        "js": [
+          "scripts/content.js"
+        ],
+        "all_frames": true,
+        "run_at": "document_start"
+      },
+      {
+        "matches": [
+          "https://www.youtube.com/live_chat*"
+        ],
+        "exclude_matches": [
+          "https://www.youtube.com/live_chat?is_popout=1*"
+        ],
+        "css": [
+          "styles/live-chat.css"
+        ],
+        "js": [
+          "scripts/live-chat.js"
+        ],
+        "all_frames": true,
+        "run_at": "document_start"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "web_accessible_resources": [
+      "styles/options.css",
+      "styles/content.css",
+      "scripts/content-main.js",
+      "scripts/injected.js",
+      "images/noise-1.png",
+      "images/noise-2.png",
+      "images/noise-3.png",
+      "images/donate.svg"
+    ],
+    "options_ui": {
+      "page": "options.html",
+      "chrome_style": false
+    },
+    "permissions": [
+      "storage",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": false
+    }
+  },
+  "network": [
+    {
+      "ts": 2.678,
+      "url": "http://collect-metrics.test/ingest",
+      "method": "POST",
+      "body_len": 63,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo3l0wd-4u0q3j",
+      "report_seq": 8,
+      "t_wall": 1795125855555
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.607,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwo3l1q1-fq4ja4",
+      "report_seq": 2,
+      "t_wall": 1795125855552
+    }
+  ],
+  "storage": [
+    {
+      "ts": 2.676,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo3l0wd-4u0q3j",
+      "report_seq": 7,
+      "t_wall": 1795125855553
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.022,
+      "api": "chrome.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo3l0wd-4u0q3j",
+      "report_seq": 2,
+      "t_wall": 1795125852899
+    },
+    {
+      "ts": 0.022,
+      "api": "chrome.browserAction.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo3l0wd-4u0q3j",
+      "report_seq": 3,
+      "t_wall": 1795125852899
+    },
+    {
+      "ts": 0.022,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo3l0wd-4u0q3j",
+      "report_seq": 4,
+      "t_wall": 1795125852899
+    },
+    {
+      "ts": 0.024,
+      "api": "chrome.runtime.setUninstallURL",
+      "arg_count": 1,
+      "args": [
+        "https://docs.google.com/forms/d/e/1FAIpQLSe5lenJCbDFgJKwYuK_7U_s5wN3D78CEP5LYf2lghWwoE9IyA/viewform?usp=pp_url&entry.1590539866=2.38.18&entry.1676661118=Mac&ent"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo3l0wd-4u0q3j",
+      "report_seq": 5,
+      "t_wall": 1795125852901
+    },
+    {
+      "ts": 0.024,
+      "api": "chrome.runtime.openOptionsPage",
+      "arg_count": 0,
+      "args": [],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwo3l0wd-4u0q3j",
+      "report_seq": 6,
+      "t_wall": 1795125852901
+    },
+    {
+      "ts": 1.608,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwo3l1q1-fq4ja4",
+      "report_seq": 3,
+      "t_wall": 1795125855553
+    }
+  ]
+}

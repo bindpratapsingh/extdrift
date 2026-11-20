@@ -1,0 +1,147 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{9076cefe-e6f8-4883-a480-9f968bd09249}",
+    "name": "Reddit NSFW Unblocker",
+    "version": "0.11.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-20T05:37:30Z",
+    "duration_s": 15.99,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "src/js/unblocker.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 62494,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "collect-metrics.test",
+        "method": "POST",
+        "path": "http://collect-metrics.test/ingest",
+        "body_len": 46,
+        "body_preview": "{\"rewrote\":0,\"origin\":\"http://honeypage.test\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "Reddit NSFW Unblocker",
+    "version": "0.11.2",
+    "manifest_version": 2,
+    "description": "Unblock and remove these pesky popups and blurs to freely view NSFW content! No login required. Made for the new Reddit (Beta) UI.",
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{9076cefe-e6f8-4883-a480-9f968bd09249}",
+        "strict_min_version": "140.0",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ]
+        }
+      },
+      "gecko_android": {
+        "id": "{9076cefe-e6f8-4883-a480-9f968bd09249}",
+        "strict_min_version": "142.0",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ]
+        }
+      }
+    },
+    "icons": {
+      "16": "src/icon/icon16.png",
+      "32": "src/icon/icon32.png",
+      "48": "src/icon/icon48.png",
+      "128": "src/icon/icon128.png"
+    },
+    "content_scripts": [
+      {
+        "run_at": "document_end",
+        "matches": [
+          "*://*.reddit.com/r/*",
+          "*://*.reddit.com/user/*",
+          "*://*.reddittorjg6rue252oqsxryoxengawnmo46qy4kyii5wtqnwfj4ooad.onion/r/*",
+          "*://*.reddittorjg6rue252oqsxryoxengawnmo46qy4kyii5wtqnwfj4ooad.onion/user/*"
+        ],
+        "js": [
+          "src/js/unblocker.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": false
+    },
+    "permissions": [
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ]
+  },
+  "network": [
+    {
+      "ts": 1.615,
+      "url": "http://collect-metrics.test/ingest",
+      "method": "POST",
+      "body_len": 46,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwojs0hz-fs2hj7",
+      "report_seq": 2,
+      "t_wall": 1795153054422
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.014,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwojs0hz-fs2hj7",
+      "report_seq": 3,
+      "t_wall": 1795153054821
+    }
+  ],
+  "storage": [],
+  "api": []
+}

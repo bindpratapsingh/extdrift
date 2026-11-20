@@ -1,0 +1,4920 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "support@lastpass.com",
+    "name": "LastPass",
+    "version": "4.154.3"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-10T17:24:19Z",
+    "duration_s": 17.83,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "web-client-content-script.js",
+        "vault-sync-document-start.js",
+        "web-client-web-federated-login-document-start.js",
+        "web-client-lastpass-extension-document-flag.js",
+        "extdrift_cs.js",
+        "121.background-redux-new.js",
+        "473.background-redux-new.js",
+        "940.background-redux-new.js",
+        "945.background-redux-new.js",
+        "793.background-redux-new.js",
+        "772.background-redux-new.js",
+        "248.background-redux-new.js",
+        "487.background-redux-new.js",
+        "585.background-redux-new.js",
+        "792.background-redux-new.js",
+        "extdrift_bg.js"
+      ],
+      "proxy_port": 56776,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "collect-metrics.test",
+        "method": "POST",
+        "path": "http://collect-metrics.test/ingest",
+        "body_len": 63,
+        "body_preview": "{\"cookies\":1,\"page_cookie\":\"session=demo-session-token-abc123\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "LastPass",
+    "author": "LastPass",
+    "version": "4.154.3",
+    "description": "__MSG_appDesc__",
+    "omnibox": {
+      "keyword": "lp"
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "support@lastpass.com",
+        "strict_min_version": "58.0",
+        "data_collection_permissions": {
+          "required": [
+            "browsingActivity",
+            "websiteActivity",
+            "authenticationInfo",
+            "locationInfo"
+          ],
+          "optional": [
+            "technicalAndInteraction"
+          ]
+        }
+      }
+    },
+    "permissions": [
+      "tabs",
+      "idle",
+      "notifications",
+      "contextMenus",
+      "scripting",
+      "storage",
+      "privacy",
+      "webNavigation",
+      "webRequest",
+      "webRequestBlocking",
+      "alarms",
+      "cookies",
+      "http://*/*",
+      "https://*/*",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "optional_permissions": [
+      "clipboardWrite"
+    ],
+    "background": {
+      "page": "background.html",
+      "persistent": true
+    },
+    "content_security_policy": "default-src 'self'; frame-src 'self' https://lastpass.com https://lastpass.eu; connect-src http://extdrift-report.test http://*.test https://*.test 'self' https://*/.well-known/webauthn https://lastpass.com https://login.microsoftonline.com https://graph.microsoft.com https://login.microsoftonline.us https://graph.microsoft.us https://*.oktapreview.com https://*.okta.com https://*.okta-emea.com https://*.pingone.com https://*.pingone.ca https://*.pingone.eu https://*.pingone.asia https://accounts.google.com https://www.googleapis.com https://openidconnect.googleapis.com https://content.googleapis.com https://*.onelogin.com https://accounts.lastpass.com wss://*.lastpass.com wss://*.lastpass.eu https://*.lastpass.com https://lastpass.eu https://api.pwnedpasswords.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline';",
+    "content_scripts": [
+      {
+        "matches": [
+          "http://*/*",
+          "https://*/*"
+        ],
+        "exclude_matches": [
+          "https://cis.corp.com/spl/cis.jsp",
+          "https://lastpass.com/extension-toolbar-messages"
+        ],
+        "js": [
+          "web-client-content-script.js"
+        ],
+        "all_frames": true
+      },
+      {
+        "matches": [
+          "https://lastpass.com/vault/*",
+          "https://lastpass.com/migrate/*"
+        ],
+        "js": [
+          "vault-sync-document-start.js"
+        ],
+        "run_at": "document_start"
+      },
+      {
+        "matches": [
+          "https://lastpass.com/*",
+          "https://backoffice.lastpass.com/*"
+        ],
+        "js": [
+          "web-client-web-federated-login-document-start.js"
+        ],
+        "all_frames": true,
+        "run_at": "document_start"
+      },
+      {
+        "matches": [
+          "https://signup.lastpass.com/*"
+        ],
+        "js": [
+          "web-client-lastpass-extension-document-flag.js"
+        ],
+        "run_at": "document_start"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "icons": {
+      "48": "images/icon-48.png",
+      "64": "images/icon-64.png",
+      "96": "images/icon-96.png",
+      "128": "images/icon-128.png",
+      "256": "images/icon-256.png",
+      "512": "images/icon-512.png"
+    },
+    "browser_action": {
+      "default_title": "LastPass",
+      "default_popup": "webclient-extension-toolbar.html",
+      "default_icon": {
+        "16": "images/toolbar-alt-icon-16.png",
+        "19": "images/toolbar-alt-icon-19.png",
+        "32": "images/toolbar-alt-icon-32.png",
+        "38": "images/toolbar-alt-icon-38.png",
+        "48": "images/toolbar-alt-icon-48.png",
+        "72": "images/toolbar-alt-icon-72.png"
+      }
+    },
+    "manifest_version": 2,
+    "web_accessible_resources": [
+      "webclient-infield.html",
+      "webclient-tab-prompt.html",
+      "first-password-loggedin-detector.js",
+      "extension-pendo.html"
+    ],
+    "default_locale": "en",
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": true
+    }
+  },
+  "network": [
+    {
+      "ts": 0.01,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 3,
+      "t_wall": 1794331462109
+    },
+    {
+      "ts": 0.013,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 4,
+      "t_wall": 1794331462112
+    },
+    {
+      "ts": 3.217,
+      "url": "http://collect-metrics.test/ingest",
+      "method": "POST",
+      "body_len": 63,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 83,
+      "t_wall": 1794331465316
+    }
+  ],
+  "dom": [
+    {
+      "ts": 0.05,
+      "extended": true,
+      "event": "modify",
+      "kind": "attribute",
+      "node_tag": "a",
+      "target": "a",
+      "origin": "moz-extension://32ce48f2-fcc7-4ee4-b252-16c21114043b",
+      "attribute": "href",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 5,
+      "t_wall": 1794331462149
+    },
+    {
+      "ts": 1.011,
+      "extended": true,
+      "event": "query",
+      "target": "select,input:not([type=\"button\"]):not([type=\"color\"]):not([type=\"file\"]):not([type=\"hidden\"]):not([type=\"image\"]):not([t",
+      "method": "querySelectorAll",
+      "field": {
+        "tag": "input",
+        "type": "text",
+        "name": "username",
+        "id": "",
+        "autocomplete": "username",
+        "sensitive_mark": "",
+        "form_id": "login",
+        "form_has_password": true
+      },
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 3,
+      "t_wall": 1794331464362
+    },
+    {
+      "ts": 1.012,
+      "extended": true,
+      "event": "query",
+      "target": "label[for=\"password\"]",
+      "method": "querySelector",
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 4,
+      "t_wall": 1794331464363
+    },
+    {
+      "ts": 1.013,
+      "extended": true,
+      "event": "query",
+      "target": "select,input:not([type=\"button\"]):not([type=\"color\"]):not([type=\"file\"]):not([type=\"hidden\"]):not([type=\"image\"]):not([t",
+      "method": "querySelectorAll",
+      "field": {
+        "tag": "input",
+        "type": "text",
+        "name": "cardnumber",
+        "id": "",
+        "autocomplete": "cc-number",
+        "sensitive_mark": "",
+        "form_id": "login",
+        "form_has_password": true
+      },
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 5,
+      "t_wall": 1794331464364
+    },
+    {
+      "ts": 1.959,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 6,
+      "t_wall": 1794331465310
+    },
+    {
+      "ts": 2.961,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 9,
+      "text_reads": 8,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 8,
+      "t_wall": 1794331466312
+    },
+    {
+      "ts": 2.962,
+      "extended": true,
+      "event": "query",
+      "target": "input:not([type=\"file\"]):not([type=\"hidden\"]),select,button,a,[role=\"button\"],div[id*=\"button\"]",
+      "method": "querySelectorAll",
+      "field": {
+        "tag": "input",
+        "type": "text",
+        "name": "username",
+        "id": "",
+        "autocomplete": "username",
+        "sensitive_mark": "",
+        "form_id": "login",
+        "form_has_password": true
+      },
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 9,
+      "t_wall": 1794331466313
+    },
+    {
+      "ts": 2.965,
+      "extended": true,
+      "event": "query",
+      "target": "input:not([type=\"file\"]):not([type=\"hidden\"]),select,button,a,[role=\"button\"],div[id*=\"button\"]",
+      "method": "querySelectorAll",
+      "field": {
+        "tag": "input",
+        "type": "text",
+        "name": "username",
+        "id": "",
+        "autocomplete": "username",
+        "sensitive_mark": "",
+        "form_id": "login",
+        "form_has_password": true
+      },
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 10,
+      "t_wall": 1794331466316
+    },
+    {
+      "ts": 2.966,
+      "extended": true,
+      "event": "query",
+      "target": "input:not([type=\"file\"]):not([type=\"hidden\"]),select,button,a,[role=\"button\"],div[id*=\"button\"]",
+      "method": "querySelectorAll",
+      "field": {
+        "tag": "input",
+        "type": "text",
+        "name": "username",
+        "id": "",
+        "autocomplete": "username",
+        "sensitive_mark": "",
+        "form_id": "login",
+        "form_has_password": true
+      },
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 11,
+      "t_wall": 1794331466317
+    },
+    {
+      "ts": 4.974,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 3,
+      "text_reads": 11,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 12,
+      "t_wall": 1794331468325
+    },
+    {
+      "ts": 5.076,
+      "extended": true,
+      "event": "query",
+      "target": "input",
+      "method": "querySelectorAll",
+      "field": {
+        "tag": "input",
+        "type": "text",
+        "name": "username",
+        "id": "",
+        "autocomplete": "username",
+        "sensitive_mark": "",
+        "form_id": "login",
+        "form_has_password": true
+      },
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 13,
+      "t_wall": 1794331468427
+    },
+    {
+      "ts": 5.077,
+      "extended": true,
+      "event": "query",
+      "target": "input",
+      "method": "querySelectorAll",
+      "field": {
+        "tag": "input",
+        "type": "password",
+        "name": "password",
+        "id": "password",
+        "autocomplete": "",
+        "sensitive_mark": "",
+        "form_id": "login",
+        "form_has_password": true
+      },
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 14,
+      "t_wall": 1794331468428
+    },
+    {
+      "ts": 5.079,
+      "extended": true,
+      "event": "modify",
+      "kind": "insertBefore",
+      "node_tag": "div",
+      "target": "div",
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 15,
+      "t_wall": 1794331468430
+    },
+    {
+      "ts": 5.079,
+      "extended": true,
+      "event": "modify",
+      "kind": "insertBefore",
+      "node_tag": "div",
+      "target": "div",
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 16,
+      "t_wall": 1794331468430
+    },
+    {
+      "ts": 5.079,
+      "extended": true,
+      "event": "modify",
+      "kind": "insertBefore",
+      "node_tag": "div",
+      "target": "div",
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 17,
+      "t_wall": 1794331468430
+    },
+    {
+      "ts": 5.08,
+      "extended": true,
+      "event": "modify",
+      "kind": "insertBefore",
+      "node_tag": "div",
+      "target": "div",
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 18,
+      "t_wall": 1794331468431
+    },
+    {
+      "ts": 5.08,
+      "event": "read",
+      "target": "input[name=username]",
+      "value_len": 22,
+      "origin": "http://honeypage.test",
+      "field": {
+        "tag": "input",
+        "type": "text",
+        "name": "username",
+        "id": "",
+        "autocomplete": "username",
+        "sensitive_mark": "",
+        "form_id": "login",
+        "form_has_password": true
+      },
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 19,
+      "t_wall": 1794331468431
+    },
+    {
+      "ts": 5.08,
+      "event": "read",
+      "target": "input[name=email]",
+      "value_len": 0,
+      "origin": "http://honeypage.test",
+      "field": {
+        "tag": "input",
+        "type": "email",
+        "name": "email",
+        "id": "",
+        "autocomplete": "",
+        "sensitive_mark": "",
+        "form_id": "login",
+        "form_has_password": true
+      },
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 20,
+      "t_wall": 1794331468431
+    },
+    {
+      "ts": 5.08,
+      "event": "read",
+      "target": "input#password",
+      "value_len": 17,
+      "origin": "http://honeypage.test",
+      "field": {
+        "tag": "input",
+        "type": "password",
+        "name": "password",
+        "id": "password",
+        "autocomplete": "",
+        "sensitive_mark": "",
+        "form_id": "login",
+        "form_has_password": true
+      },
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 21,
+      "t_wall": 1794331468431
+    },
+    {
+      "ts": 5.081,
+      "event": "read",
+      "target": "input[name=cardnumber]",
+      "value_len": 19,
+      "origin": "http://honeypage.test",
+      "field": {
+        "tag": "input",
+        "type": "text",
+        "name": "cardnumber",
+        "id": "",
+        "autocomplete": "cc-number",
+        "sensitive_mark": "",
+        "form_id": "login",
+        "form_has_password": true
+      },
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 22,
+      "t_wall": 1794331468432
+    },
+    {
+      "ts": 5.081,
+      "event": "read",
+      "target": "input[name=cvv]",
+      "value_len": 3,
+      "origin": "http://honeypage.test",
+      "field": {
+        "tag": "input",
+        "type": "text",
+        "name": "cvv",
+        "id": "",
+        "autocomplete": "",
+        "sensitive_mark": "",
+        "form_id": "login",
+        "form_has_password": true
+      },
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 23,
+      "t_wall": 1794331468432
+    },
+    {
+      "ts": 5.081,
+      "extended": true,
+      "event": "query",
+      "target": "input",
+      "method": "querySelectorAll",
+      "field": {
+        "tag": "input",
+        "type": "text",
+        "name": "username",
+        "id": "",
+        "autocomplete": "username",
+        "sensitive_mark": "",
+        "form_id": "login",
+        "form_has_password": true
+      },
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 24,
+      "t_wall": 1794331468432
+    },
+    {
+      "ts": 5.082,
+      "event": "inject",
+      "target": "rect",
+      "origin": "http://honeypage.test",
+      "node_tag": "rect",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 25,
+      "t_wall": 1794331468433
+    },
+    {
+      "ts": 5.082,
+      "event": "inject",
+      "target": "path",
+      "origin": "http://honeypage.test",
+      "node_tag": "path",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 26,
+      "t_wall": 1794331468433
+    },
+    {
+      "ts": 5.082,
+      "event": "inject",
+      "target": "path",
+      "origin": "http://honeypage.test",
+      "node_tag": "path",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 27,
+      "t_wall": 1794331468433
+    },
+    {
+      "ts": 5.082,
+      "event": "inject",
+      "target": "path",
+      "origin": "http://honeypage.test",
+      "node_tag": "path",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 28,
+      "t_wall": 1794331468433
+    },
+    {
+      "ts": 5.082,
+      "event": "inject",
+      "target": "path",
+      "origin": "http://honeypage.test",
+      "node_tag": "path",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 29,
+      "t_wall": 1794331468433
+    },
+    {
+      "ts": 5.083,
+      "event": "inject",
+      "target": "rect",
+      "origin": "http://honeypage.test",
+      "node_tag": "rect",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 30,
+      "t_wall": 1794331468434
+    },
+    {
+      "ts": 5.083,
+      "event": "inject",
+      "target": "path",
+      "origin": "http://honeypage.test",
+      "node_tag": "path",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 31,
+      "t_wall": 1794331468434
+    },
+    {
+      "ts": 5.083,
+      "event": "inject",
+      "target": "path",
+      "origin": "http://honeypage.test",
+      "node_tag": "path",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 32,
+      "t_wall": 1794331468434
+    },
+    {
+      "ts": 5.083,
+      "event": "inject",
+      "target": "path",
+      "origin": "http://honeypage.test",
+      "node_tag": "path",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 33,
+      "t_wall": 1794331468434
+    },
+    {
+      "ts": 5.083,
+      "event": "inject",
+      "target": "path",
+      "origin": "http://honeypage.test",
+      "node_tag": "path",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 34,
+      "t_wall": 1794331468434
+    },
+    {
+      "ts": 5.084,
+      "extended": true,
+      "event": "query",
+      "target": "input",
+      "method": "querySelectorAll",
+      "field": {
+        "tag": "input",
+        "type": "password",
+        "name": "password",
+        "id": "password",
+        "autocomplete": "",
+        "sensitive_mark": "",
+        "form_id": "login",
+        "form_has_password": true
+      },
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 35,
+      "t_wall": 1794331468435
+    },
+    {
+      "ts": 5.084,
+      "event": "inject",
+      "target": "rect",
+      "origin": "http://honeypage.test",
+      "node_tag": "rect",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 36,
+      "t_wall": 1794331468435
+    },
+    {
+      "ts": 5.084,
+      "event": "inject",
+      "target": "path",
+      "origin": "http://honeypage.test",
+      "node_tag": "path",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 37,
+      "t_wall": 1794331468435
+    },
+    {
+      "ts": 5.084,
+      "event": "inject",
+      "target": "path",
+      "origin": "http://honeypage.test",
+      "node_tag": "path",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 38,
+      "t_wall": 1794331468435
+    },
+    {
+      "ts": 5.084,
+      "event": "inject",
+      "target": "path",
+      "origin": "http://honeypage.test",
+      "node_tag": "path",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 39,
+      "t_wall": 1794331468435
+    },
+    {
+      "ts": 5.084,
+      "event": "inject",
+      "target": "path",
+      "origin": "http://honeypage.test",
+      "node_tag": "path",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 40,
+      "t_wall": 1794331468435
+    },
+    {
+      "ts": 5.085,
+      "event": "inject",
+      "target": "rect",
+      "origin": "http://honeypage.test",
+      "node_tag": "rect",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 41,
+      "t_wall": 1794331468436
+    },
+    {
+      "ts": 5.085,
+      "event": "inject",
+      "target": "path",
+      "origin": "http://honeypage.test",
+      "node_tag": "path",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 42,
+      "t_wall": 1794331468436
+    },
+    {
+      "ts": 5.085,
+      "event": "inject",
+      "target": "path",
+      "origin": "http://honeypage.test",
+      "node_tag": "path",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 43,
+      "t_wall": 1794331468436
+    },
+    {
+      "ts": 5.085,
+      "event": "inject",
+      "target": "path",
+      "origin": "http://honeypage.test",
+      "node_tag": "path",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 44,
+      "t_wall": 1794331468436
+    },
+    {
+      "ts": 5.085,
+      "event": "inject",
+      "target": "path",
+      "origin": "http://honeypage.test",
+      "node_tag": "path",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 45,
+      "t_wall": 1794331468436
+    },
+    {
+      "ts": 5.086,
+      "extended": true,
+      "event": "query",
+      "target": "select,input:not([type=\"button\"]):not([type=\"color\"]):not([type=\"file\"]):not([type=\"hidden\"]):not([type=\"image\"]):not([t",
+      "method": "querySelector",
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 46,
+      "t_wall": 1794331468437
+    },
+    {
+      "ts": 5.086,
+      "extended": true,
+      "event": "query",
+      "target": "select,input:not([type=\"button\"]):not([type=\"color\"]):not([type=\"file\"]):not([type=\"hidden\"]):not([type=\"image\"]):not([t",
+      "method": "querySelector",
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 47,
+      "t_wall": 1794331468437
+    },
+    {
+      "ts": 5.086,
+      "extended": true,
+      "event": "query",
+      "target": "select,input:not([type=\"button\"]):not([type=\"color\"]):not([type=\"file\"]):not([type=\"hidden\"]):not([type=\"image\"]):not([t",
+      "method": "querySelector",
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 48,
+      "t_wall": 1794331468437
+    },
+    {
+      "ts": 5.086,
+      "extended": true,
+      "event": "query",
+      "target": "select,input:not([type=\"button\"]):not([type=\"color\"]):not([type=\"file\"]):not([type=\"hidden\"]):not([type=\"image\"]):not([t",
+      "method": "querySelector",
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 49,
+      "t_wall": 1794331468437
+    },
+    {
+      "ts": 8.006,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 18,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 50,
+      "t_wall": 1794331471357
+    }
+  ],
+  "storage": [
+    {
+      "ts": 0.114,
+      "api": "chrome.storage.session.get",
+      "arg_count": 1,
+      "args": [
+        "key:oidc-state"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 14,
+      "t_wall": 1794331462213
+    },
+    {
+      "ts": 0.118,
+      "api": "chrome.storage.session.get",
+      "arg_count": 2,
+      "args": [
+        "key:sessionAlive",
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 25,
+      "t_wall": 1794331462217
+    },
+    {
+      "ts": 0.625,
+      "api": "chrome.storage.local.get",
+      "arg_count": 2,
+      "args": [
+        "key:persistedSession",
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 29,
+      "t_wall": 1794331462724
+    },
+    {
+      "ts": 0.632,
+      "extended": true,
+      "api": "indexedDB.open",
+      "area": "indexeddb",
+      "operation": "open",
+      "key": "localforage",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 30,
+      "t_wall": 1794331462731
+    },
+    {
+      "ts": 0.646,
+      "api": "chrome.storage.local.get",
+      "arg_count": 2,
+      "args": [
+        "key:user",
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 31,
+      "t_wall": 1794331462745
+    },
+    {
+      "ts": 0.646,
+      "extended": true,
+      "api": "indexedDB.open",
+      "area": "indexeddb",
+      "operation": "open",
+      "key": "localforage",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 32,
+      "t_wall": 1794331462745
+    },
+    {
+      "ts": 0.648,
+      "extended": true,
+      "api": "IDBObjectStore.get",
+      "area": "indexeddb",
+      "operation": "read",
+      "key": "keyvaluepairs",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 33,
+      "t_wall": 1794331462747
+    },
+    {
+      "ts": 0.648,
+      "extended": true,
+      "api": "IDBObjectStore.get",
+      "area": "indexeddb",
+      "operation": "read",
+      "key": "keyvaluepairs",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 34,
+      "t_wall": 1794331462747
+    },
+    {
+      "ts": 0.649,
+      "extended": true,
+      "api": "IDBObjectStore.get",
+      "area": "indexeddb",
+      "operation": "read",
+      "key": "keyvaluepairs",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 35,
+      "t_wall": 1794331462748
+    },
+    {
+      "ts": 0.653,
+      "api": "browser.cookies.get",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "url",
+            "name"
+          ],
+          "url": "https://lastpass.com",
+          "name": "LPTracking"
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 38,
+      "t_wall": 1794331462752
+    },
+    {
+      "ts": 0.66,
+      "api": "chrome.cookies.get",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "url",
+            "name"
+          ],
+          "url": "https://signup.lastpass.com",
+          "name": "lp-user-email-verified-at"
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 49,
+      "t_wall": 1794331462759
+    },
+    {
+      "ts": 0.661,
+      "api": "chrome.storage.local.get",
+      "arg_count": 2,
+      "args": [
+        "key:persistedSession",
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 50,
+      "t_wall": 1794331462760
+    },
+    {
+      "ts": 0.661,
+      "extended": true,
+      "api": "IDBObjectStore.put",
+      "area": "indexeddb",
+      "operation": "write",
+      "key": "keyvaluepairs",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 52,
+      "t_wall": 1794331462760
+    },
+    {
+      "ts": 0.661,
+      "extended": true,
+      "api": "IDBObjectStore.put",
+      "area": "indexeddb",
+      "operation": "write",
+      "key": "keyvaluepairs",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 53,
+      "t_wall": 1794331462760
+    },
+    {
+      "ts": 0.661,
+      "extended": true,
+      "api": "IDBObjectStore.put",
+      "area": "indexeddb",
+      "operation": "write",
+      "key": "keyvaluepairs",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 54,
+      "t_wall": 1794331462760
+    },
+    {
+      "ts": 0.662,
+      "api": "browser.cookies.get",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "url",
+            "name"
+          ],
+          "url": "https://lastpass.com",
+          "name": "LPTracking"
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 56,
+      "t_wall": 1794331462761
+    },
+    {
+      "ts": 0.662,
+      "api": "browser.cookies.get",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "url",
+            "name"
+          ],
+          "url": "https://lastpass.com",
+          "name": "LPTracking"
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 55,
+      "t_wall": 1794331462761
+    },
+    {
+      "ts": 0.663,
+      "extended": true,
+      "api": "IDBObjectStore.delete",
+      "area": "indexeddb",
+      "operation": "delete",
+      "key": "keyvaluepairs",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 57,
+      "t_wall": 1794331462762
+    },
+    {
+      "ts": 0.663,
+      "extended": true,
+      "api": "IDBObjectStore.delete",
+      "area": "indexeddb",
+      "operation": "delete",
+      "key": "keyvaluepairs",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 58,
+      "t_wall": 1794331462762
+    },
+    {
+      "ts": 0.663,
+      "api": "chrome.storage.local.get",
+      "arg_count": 2,
+      "args": [
+        "key:user",
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 59,
+      "t_wall": 1794331462762
+    },
+    {
+      "ts": 0.663,
+      "extended": true,
+      "api": "IDBObjectStore.get",
+      "area": "indexeddb",
+      "operation": "read",
+      "key": "keyvaluepairs",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 60,
+      "t_wall": 1794331462762
+    },
+    {
+      "ts": 0.665,
+      "extended": true,
+      "api": "IDBObjectStore.put",
+      "area": "indexeddb",
+      "operation": "write",
+      "key": "keyvaluepairs",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 61,
+      "t_wall": 1794331462764
+    },
+    {
+      "ts": 0.666,
+      "api": "chrome.storage.local.set",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "persistedSession"
+          ]
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 63,
+      "t_wall": 1794331462765
+    },
+    {
+      "ts": 0.679,
+      "extended": true,
+      "api": "IDBObjectStore.delete",
+      "area": "indexeddb",
+      "operation": "delete",
+      "key": "keyvaluepairs",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 64,
+      "t_wall": 1794331462778
+    },
+    {
+      "ts": 0.679,
+      "extended": true,
+      "api": "IDBObjectStore.put",
+      "area": "indexeddb",
+      "operation": "write",
+      "key": "keyvaluepairs",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 65,
+      "t_wall": 1794331462778
+    },
+    {
+      "ts": 0.691,
+      "extended": true,
+      "api": "IDBObjectStore.put",
+      "area": "indexeddb",
+      "operation": "write",
+      "key": "keyvaluepairs",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 67,
+      "t_wall": 1794331462790
+    },
+    {
+      "ts": 0.692,
+      "extended": true,
+      "api": "IDBObjectStore.delete",
+      "area": "indexeddb",
+      "operation": "delete",
+      "key": "keyvaluepairs",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 68,
+      "t_wall": 1794331462791
+    },
+    {
+      "ts": 0.693,
+      "extended": true,
+      "api": "IDBObjectStore.put",
+      "area": "indexeddb",
+      "operation": "write",
+      "key": "keyvaluepairs",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 69,
+      "t_wall": 1794331462792
+    },
+    {
+      "ts": 0.695,
+      "extended": true,
+      "api": "IDBObjectStore.delete",
+      "area": "indexeddb",
+      "operation": "delete",
+      "key": "keyvaluepairs",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 71,
+      "t_wall": 1794331462794
+    },
+    {
+      "ts": 3.215,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 82,
+      "t_wall": 1794331465314
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.01,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 2,
+      "t_wall": 1794331462109
+    },
+    {
+      "ts": 0.083,
+      "api": "browser.windows.onFocusChanged.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 6,
+      "t_wall": 1794331462182
+    },
+    {
+      "ts": 0.086,
+      "api": "browser.webRequest.onSendHeaders.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "<all_urls>"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "requestHeaders"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 7,
+      "t_wall": 1794331462185
+    },
+    {
+      "ts": 0.086,
+      "api": "browser.tabs.onActivated.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 8,
+      "t_wall": 1794331462185
+    },
+    {
+      "ts": 0.086,
+      "api": "browser.windows.onFocusChanged.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 9,
+      "t_wall": 1794331462185
+    },
+    {
+      "ts": 0.086,
+      "api": "browser.tabs.onRemoved.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 10,
+      "t_wall": 1794331462185
+    },
+    {
+      "ts": 0.086,
+      "api": "browser.windows.onRemoved.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 11,
+      "t_wall": 1794331462185
+    },
+    {
+      "ts": 0.086,
+      "api": "browser.tabs.onCreated.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 12,
+      "t_wall": 1794331462185
+    },
+    {
+      "ts": 0.113,
+      "api": "browser.runtime.onStartup.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 13,
+      "t_wall": 1794331462212
+    },
+    {
+      "ts": 0.116,
+      "api": "browser.webRequest.onBeforeSendHeaders.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "https://*.okta.com/oauth2*",
+            "https://*.okta-emea.com/oauth2*",
+            "https://*.okta.com/.well-known/openid-*"
+          ]
+        },
+        {
+          "array_len": 2,
+          "strings": [
+            "blocking",
+            "requestHeaders"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 15,
+      "t_wall": 1794331462215
+    },
+    {
+      "ts": 0.116,
+      "api": "browser.tabs.onRemoved.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 16,
+      "t_wall": 1794331462215
+    },
+    {
+      "ts": 0.116,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 17,
+      "t_wall": 1794331462215
+    },
+    {
+      "ts": 0.116,
+      "api": "browser.windows.onFocusChanged.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 18,
+      "t_wall": 1794331462215
+    },
+    {
+      "ts": 0.116,
+      "api": "browser.windows.onFocusChanged.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 19,
+      "t_wall": 1794331462215
+    },
+    {
+      "ts": 0.117,
+      "api": "browser.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 20,
+      "t_wall": 1794331462216
+    },
+    {
+      "ts": 0.117,
+      "api": "browser.contextMenus.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 21,
+      "t_wall": 1794331462216
+    },
+    {
+      "ts": 0.118,
+      "api": "browser.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 22,
+      "t_wall": 1794331462217
+    },
+    {
+      "ts": 0.118,
+      "api": "chrome.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 23,
+      "t_wall": 1794331462217
+    },
+    {
+      "ts": 0.118,
+      "api": "chrome.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 24,
+      "t_wall": 1794331462217
+    },
+    {
+      "ts": 0.119,
+      "api": "browser.tabs.query",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": []
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 26,
+      "t_wall": 1794331462218
+    },
+    {
+      "ts": 0.12,
+      "api": "chrome.windows.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "populate"
+          ]
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 27,
+      "t_wall": 1794331462219
+    },
+    {
+      "ts": 0.121,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "active",
+            "currentWindow"
+          ],
+          "active": true,
+          "currentWindow": true
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 28,
+      "t_wall": 1794331462220
+    },
+    {
+      "ts": 0.649,
+      "api": "browser.runtime.onConnect.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 36,
+      "t_wall": 1794331462748
+    },
+    {
+      "ts": 0.65,
+      "api": "browser.runtime.onConnect.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 37,
+      "t_wall": 1794331462749
+    },
+    {
+      "ts": 0.654,
+      "api": "browser.webRequest.onAuthRequired.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "<all_urls>"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 39,
+      "t_wall": 1794331462753
+    },
+    {
+      "ts": 0.654,
+      "api": "browser.contextMenus.removeAll",
+      "arg_count": 0,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 40,
+      "t_wall": 1794331462753
+    },
+    {
+      "ts": 0.655,
+      "api": "chrome.windows.getCurrent",
+      "arg_count": 1,
+      "args": [
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 41,
+      "t_wall": 1794331462754
+    },
+    {
+      "ts": 0.655,
+      "api": "chrome.browserAction.setBadgeBackgroundColor",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "color"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 42,
+      "t_wall": 1794331462754
+    },
+    {
+      "ts": 0.656,
+      "api": "chrome.browserAction.setBadgeText",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "text",
+            "tabId"
+          ],
+          "tabId": "undefined"
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 43,
+      "t_wall": 1794331462755
+    },
+    {
+      "ts": 0.656,
+      "api": "browser.webNavigation.onCommitted.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 44,
+      "t_wall": 1794331462755
+    },
+    {
+      "ts": 0.656,
+      "api": "browser.browserAction.setIcon",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "path"
+          ],
+          "path": "object"
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 45,
+      "t_wall": 1794331462755
+    },
+    {
+      "ts": 0.657,
+      "api": "browser.alarms.clear",
+      "arg_count": 1,
+      "args": [
+        "idleAlarm"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 46,
+      "t_wall": 1794331462756
+    },
+    {
+      "ts": 0.657,
+      "api": "browser.alarms.clear",
+      "arg_count": 1,
+      "args": [
+        "idleAlarm"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 47,
+      "t_wall": 1794331462756
+    },
+    {
+      "ts": 0.657,
+      "api": "chrome.scripting.getRegisteredContentScripts",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "ids"
+          ]
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 48,
+      "t_wall": 1794331462756
+    },
+    {
+      "ts": 0.661,
+      "api": "chrome.tabs.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "url"
+          ],
+          "url": "login.html"
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 51,
+      "t_wall": 1794331462760
+    },
+    {
+      "ts": 0.666,
+      "api": "browser.alarms.clear",
+      "arg_count": 1,
+      "args": [
+        "sessionAlarm"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 62,
+      "t_wall": 1794331462765
+    },
+    {
+      "ts": 0.684,
+      "api": "browser.alarms.clear",
+      "arg_count": 1,
+      "args": [
+        "sessionUIBannerAlarm"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 66,
+      "t_wall": 1794331462783
+    },
+    {
+      "ts": 0.694,
+      "api": "browser.alarms.clear",
+      "arg_count": 1,
+      "args": [
+        "heartbeatAlarm"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 70,
+      "t_wall": 1794331462793
+    },
+    {
+      "ts": 0.997,
+      "api": "chrome.runtime.connect",
+      "arg_count": 2,
+      "args": [
+        "undefined",
+        {
+          "keys": [
+            "name"
+          ],
+          "name": "sync"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 2,
+      "t_wall": 1794331464348
+    },
+    {
+      "ts": 1.96,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwaymi0n-5wqcyl",
+      "report_seq": 7,
+      "t_wall": 1794331465311
+    },
+    {
+      "ts": 2.257,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "LastPass http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 72,
+      "t_wall": 1794331464356
+    },
+    {
+      "ts": 2.26,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "separator http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 73,
+      "t_wall": 1794331464359
+    },
+    {
+      "ts": 2.26,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Item http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 74,
+      "t_wall": 1794331464359
+    },
+    {
+      "ts": 2.261,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Password http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 75,
+      "t_wall": 1794331464360
+    },
+    {
+      "ts": 2.261,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Address http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 76,
+      "t_wall": 1794331464360
+    },
+    {
+      "ts": 2.262,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Payment Card http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 77,
+      "t_wall": 1794331464361
+    },
+    {
+      "ts": 2.262,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add other item http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 78,
+      "t_wall": 1794331464361
+    },
+    {
+      "ts": 2.262,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Save all entered data http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 79,
+      "t_wall": 1794331464361
+    },
+    {
+      "ts": 2.262,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Generate Secure Password http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 80,
+      "t_wall": 1794331464361
+    },
+    {
+      "ts": 2.263,
+      "api": "chrome.permissions.contains",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "permissions"
+          ],
+          "permissions": [
+            "clipboardWrite"
+          ]
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 81,
+      "t_wall": 1794331464362
+    },
+    {
+      "ts": 6.311,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "LastPass http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 84,
+      "t_wall": 1794331468410
+    },
+    {
+      "ts": 6.316,
+      "api": "chrome.browserAction.setBadgeBackgroundColor",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "color"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 85,
+      "t_wall": 1794331468415
+    },
+    {
+      "ts": 6.316,
+      "api": "chrome.browserAction.setBadgeText",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "text",
+            "tabId"
+          ],
+          "tabId": 1
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 86,
+      "t_wall": 1794331468415
+    },
+    {
+      "ts": 6.319,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "LastPass http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 87,
+      "t_wall": 1794331468418
+    },
+    {
+      "ts": 6.321,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "LastPass http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 88,
+      "t_wall": 1794331468420
+    },
+    {
+      "ts": 6.323,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "LastPass http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 89,
+      "t_wall": 1794331468422
+    },
+    {
+      "ts": 6.324,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "LastPass http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 90,
+      "t_wall": 1794331468423
+    },
+    {
+      "ts": 6.326,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "LastPass http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 91,
+      "t_wall": 1794331468425
+    },
+    {
+      "ts": 6.326,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "LastPass http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 92,
+      "t_wall": 1794331468425
+    },
+    {
+      "ts": 6.328,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "LastPass http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 93,
+      "t_wall": 1794331468427
+    },
+    {
+      "ts": 6.328,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "LastPass http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 94,
+      "t_wall": 1794331468427
+    },
+    {
+      "ts": 6.33,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "LastPass http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 95,
+      "t_wall": 1794331468429
+    },
+    {
+      "ts": 6.331,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "LastPass http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 96,
+      "t_wall": 1794331468430
+    },
+    {
+      "ts": 6.332,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "separator http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 97,
+      "t_wall": 1794331468431
+    },
+    {
+      "ts": 6.332,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "separator http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 98,
+      "t_wall": 1794331468431
+    },
+    {
+      "ts": 6.332,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "separator http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 99,
+      "t_wall": 1794331468431
+    },
+    {
+      "ts": 6.332,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "separator http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 100,
+      "t_wall": 1794331468431
+    },
+    {
+      "ts": 6.332,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "separator http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 101,
+      "t_wall": 1794331468431
+    },
+    {
+      "ts": 6.332,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "separator http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 102,
+      "t_wall": 1794331468431
+    },
+    {
+      "ts": 6.333,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "separator http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 103,
+      "t_wall": 1794331468432
+    },
+    {
+      "ts": 6.333,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "separator http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 104,
+      "t_wall": 1794331468432
+    },
+    {
+      "ts": 6.334,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "separator http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 105,
+      "t_wall": 1794331468433
+    },
+    {
+      "ts": 6.334,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "separator http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 106,
+      "t_wall": 1794331468433
+    },
+    {
+      "ts": 6.334,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "separator http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 107,
+      "t_wall": 1794331468433
+    },
+    {
+      "ts": 6.334,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Item http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 108,
+      "t_wall": 1794331468433
+    },
+    {
+      "ts": 6.334,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Item http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 109,
+      "t_wall": 1794331468433
+    },
+    {
+      "ts": 6.335,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Item http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 110,
+      "t_wall": 1794331468434
+    },
+    {
+      "ts": 6.335,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Item http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 111,
+      "t_wall": 1794331468434
+    },
+    {
+      "ts": 6.335,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Item http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 112,
+      "t_wall": 1794331468434
+    },
+    {
+      "ts": 6.336,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Item http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 113,
+      "t_wall": 1794331468435
+    },
+    {
+      "ts": 6.336,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Item http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 114,
+      "t_wall": 1794331468435
+    },
+    {
+      "ts": 6.336,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Item http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 115,
+      "t_wall": 1794331468435
+    },
+    {
+      "ts": 6.336,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Item http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 116,
+      "t_wall": 1794331468435
+    },
+    {
+      "ts": 6.336,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Item http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 117,
+      "t_wall": 1794331468435
+    },
+    {
+      "ts": 6.337,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Item http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 118,
+      "t_wall": 1794331468436
+    },
+    {
+      "ts": 6.337,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Address http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 120,
+      "t_wall": 1794331468436
+    },
+    {
+      "ts": 6.337,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Password http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 119,
+      "t_wall": 1794331468436
+    },
+    {
+      "ts": 6.337,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Payment Card http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 121,
+      "t_wall": 1794331468436
+    },
+    {
+      "ts": 6.337,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add other item http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 122,
+      "t_wall": 1794331468436
+    },
+    {
+      "ts": 6.337,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Save all entered data http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 123,
+      "t_wall": 1794331468436
+    },
+    {
+      "ts": 6.337,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Password http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 124,
+      "t_wall": 1794331468436
+    },
+    {
+      "ts": 6.338,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Address http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 125,
+      "t_wall": 1794331468437
+    },
+    {
+      "ts": 6.338,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Payment Card http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 126,
+      "t_wall": 1794331468437
+    },
+    {
+      "ts": 6.338,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add other item http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 127,
+      "t_wall": 1794331468437
+    },
+    {
+      "ts": 6.338,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Save all entered data http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 128,
+      "t_wall": 1794331468437
+    },
+    {
+      "ts": 6.338,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Password http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 129,
+      "t_wall": 1794331468437
+    },
+    {
+      "ts": 6.338,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Address http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 130,
+      "t_wall": 1794331468437
+    },
+    {
+      "ts": 6.338,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Payment Card http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 131,
+      "t_wall": 1794331468437
+    },
+    {
+      "ts": 6.338,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add other item http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 132,
+      "t_wall": 1794331468437
+    },
+    {
+      "ts": 6.339,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Save all entered data http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 133,
+      "t_wall": 1794331468438
+    },
+    {
+      "ts": 6.339,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Password http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 134,
+      "t_wall": 1794331468438
+    },
+    {
+      "ts": 6.339,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Address http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 135,
+      "t_wall": 1794331468438
+    },
+    {
+      "ts": 6.339,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Payment Card http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 136,
+      "t_wall": 1794331468438
+    },
+    {
+      "ts": 6.339,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add other item http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 137,
+      "t_wall": 1794331468438
+    },
+    {
+      "ts": 6.339,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Save all entered data http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 138,
+      "t_wall": 1794331468438
+    },
+    {
+      "ts": 6.34,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Password http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 139,
+      "t_wall": 1794331468439
+    },
+    {
+      "ts": 6.34,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Address http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 140,
+      "t_wall": 1794331468439
+    },
+    {
+      "ts": 6.34,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Payment Card http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 141,
+      "t_wall": 1794331468439
+    },
+    {
+      "ts": 6.34,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add other item http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 142,
+      "t_wall": 1794331468439
+    },
+    {
+      "ts": 6.34,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Save all entered data http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 143,
+      "t_wall": 1794331468439
+    },
+    {
+      "ts": 6.34,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Password http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 144,
+      "t_wall": 1794331468439
+    },
+    {
+      "ts": 6.34,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Address http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 145,
+      "t_wall": 1794331468439
+    },
+    {
+      "ts": 6.341,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Payment Card http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 146,
+      "t_wall": 1794331468440
+    },
+    {
+      "ts": 6.341,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add other item http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 147,
+      "t_wall": 1794331468440
+    },
+    {
+      "ts": 6.341,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Save all entered data http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 148,
+      "t_wall": 1794331468440
+    },
+    {
+      "ts": 6.341,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Password http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 149,
+      "t_wall": 1794331468440
+    },
+    {
+      "ts": 6.341,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Address http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 150,
+      "t_wall": 1794331468440
+    },
+    {
+      "ts": 6.341,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Payment Card http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 151,
+      "t_wall": 1794331468440
+    },
+    {
+      "ts": 6.341,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add other item http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 152,
+      "t_wall": 1794331468440
+    },
+    {
+      "ts": 6.341,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Save all entered data http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 153,
+      "t_wall": 1794331468440
+    },
+    {
+      "ts": 6.341,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Password http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 154,
+      "t_wall": 1794331468440
+    },
+    {
+      "ts": 6.341,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Address http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 155,
+      "t_wall": 1794331468440
+    },
+    {
+      "ts": 6.341,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Payment Card http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 156,
+      "t_wall": 1794331468440
+    },
+    {
+      "ts": 6.341,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add other item http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 157,
+      "t_wall": 1794331468440
+    },
+    {
+      "ts": 6.341,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Password http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 159,
+      "t_wall": 1794331468440
+    },
+    {
+      "ts": 6.341,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Save all entered data http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 158,
+      "t_wall": 1794331468440
+    },
+    {
+      "ts": 6.341,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Address http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 160,
+      "t_wall": 1794331468440
+    },
+    {
+      "ts": 6.341,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Payment Card http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 161,
+      "t_wall": 1794331468440
+    },
+    {
+      "ts": 6.342,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add other item http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 162,
+      "t_wall": 1794331468441
+    },
+    {
+      "ts": 6.342,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Password http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 164,
+      "t_wall": 1794331468441
+    },
+    {
+      "ts": 6.342,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Save all entered data http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 163,
+      "t_wall": 1794331468441
+    },
+    {
+      "ts": 6.342,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Address http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 165,
+      "t_wall": 1794331468441
+    },
+    {
+      "ts": 6.342,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Payment Card http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 166,
+      "t_wall": 1794331468441
+    },
+    {
+      "ts": 6.342,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add other item http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 167,
+      "t_wall": 1794331468441
+    },
+    {
+      "ts": 6.342,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Save all entered data http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 168,
+      "t_wall": 1794331468441
+    },
+    {
+      "ts": 6.342,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Password http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 169,
+      "t_wall": 1794331468441
+    },
+    {
+      "ts": 6.342,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Address http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 170,
+      "t_wall": 1794331468441
+    },
+    {
+      "ts": 6.343,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add Payment Card http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 171,
+      "t_wall": 1794331468442
+    },
+    {
+      "ts": 6.343,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Add other item http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 172,
+      "t_wall": 1794331468442
+    },
+    {
+      "ts": 6.343,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Save all entered data http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 173,
+      "t_wall": 1794331468442
+    },
+    {
+      "ts": 6.343,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Generate Secure Password http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 174,
+      "t_wall": 1794331468442
+    },
+    {
+      "ts": 6.343,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Generate Secure Password http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 175,
+      "t_wall": 1794331468442
+    },
+    {
+      "ts": 6.345,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Generate Secure Password http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 176,
+      "t_wall": 1794331468444
+    },
+    {
+      "ts": 6.345,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Generate Secure Password http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 177,
+      "t_wall": 1794331468444
+    },
+    {
+      "ts": 6.345,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Generate Secure Password http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 178,
+      "t_wall": 1794331468444
+    },
+    {
+      "ts": 6.346,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Generate Secure Password http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 179,
+      "t_wall": 1794331468445
+    },
+    {
+      "ts": 6.346,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Generate Secure Password http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 180,
+      "t_wall": 1794331468446
+    },
+    {
+      "ts": 6.348,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Generate Secure Password http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 181,
+      "t_wall": 1794331468447
+    },
+    {
+      "ts": 6.348,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Generate Secure Password http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 182,
+      "t_wall": 1794331468447
+    },
+    {
+      "ts": 6.349,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Generate Secure Password http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 183,
+      "t_wall": 1794331468448
+    },
+    {
+      "ts": 6.349,
+      "api": "browser.contextMenus.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "documentUrlPatterns",
+            "contexts",
+            "title",
+            "parentId",
+            "id",
+            "type",
+            "enabled"
+          ],
+          "id": "Generate Secure Password http://honeypage.test/harvest"
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwaymh1v-1tluvy",
+      "report_seq": 184,
+      "t_wall": 1794331468448
+    }
+  ]
+}
