@@ -1,0 +1,184 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "duplicate-tab@firefox.stefansundin.com",
+    "name": "Duplicate Tab Shortcut",
+    "version": "1.5.4"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T13:48:33Z",
+    "duration_s": 16.06,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 63275,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "usagedata.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Duplicate Tab Shortcut",
+    "version": "1.5.4",
+    "description": "Press Alt+Shift+D to duplicate the current tab (Option+Shift+D on Mac). Shortcut is configurable.",
+    "homepage_url": "https://github.com/stefansundin/duplicate-tab",
+    "author": "Stefan Sundin",
+    "icons": {
+      "16": "img/icon16.png",
+      "48": "img/icon48.png",
+      "128": "img/icon128.png"
+    },
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "options_ui": {
+      "page": "popup.html",
+      "browser_style": true
+    },
+    "commands": {
+      "duplicate-tab": {
+        "suggested_key": {
+          "default": "Alt+Shift+D"
+        },
+        "description": "Duplicate the current tab"
+      },
+      "duplicate-to-new-window": {
+        "description": "Duplicate to a new window"
+      },
+      "pop-out-to-new-window": {
+        "description": "Pop highlighted tabs out to a new window"
+      },
+      "new-tab-to-the-right": {
+        "description": "New tab to the right"
+      }
+    },
+    "permissions": [
+      "storage",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "optional_permissions": [
+      "tabs"
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "duplicate-tab@firefox.stefansundin.com",
+        "strict_min_version": "77.0"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://usagedata.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [],
+  "dom": [
+    {
+      "ts": 1.616,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxlymkz-f3qj98",
+      "report_seq": 2,
+      "t_wall": 1795700917795
+    }
+  ],
+  "storage": [
+    {
+      "ts": 2.666,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlylrt-f9i8pn",
+      "report_seq": 3,
+      "t_wall": 1795700917795
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.008,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlylrt-f9i8pn",
+      "report_seq": 2,
+      "t_wall": 1795700915137
+    },
+    {
+      "ts": 1.616,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxlymkz-f3qj98",
+      "report_seq": 3,
+      "t_wall": 1795700917795
+    }
+  ]
+}

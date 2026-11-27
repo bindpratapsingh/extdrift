@@ -1,0 +1,1100 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "feeder",
+    "name": "RSS Feed Reader",
+    "version": "7.6.7"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T13:30:35Z",
+    "duration_s": 16.58,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "content/content.js",
+        "content/page_plugin.js",
+        "content/feeder_api.js",
+        "extdrift_cs.js",
+        "library.js",
+        "backend.js",
+        "backend-trigger.js",
+        "extdrift_bg.js"
+      ],
+      "proxy_port": 55082,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "feeder.co",
+        "method": "CONNECT"
+      },
+      {
+        "host": "notifications.feeder.co",
+        "method": "GET"
+      },
+      {
+        "host": "feeder.co",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "feeder.co",
+        "method": "CONNECT"
+      },
+      {
+        "host": "datapipe.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "analytics.feeder.co",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "RSS Feed Reader",
+    "short_name": "feeder",
+    "version": "7.6.7",
+    "manifest_version": 2,
+    "description": "Get a simple overview of your RSS and Atom feeds in the toolbar",
+    "icons": {
+      "19": "icons/icon-retina.png",
+      "48": "icons/icon48x48.png",
+      "128": "icons/icon128x128.png"
+    },
+    "browser_action": {
+      "default_icon": "icons/icon-retina.png",
+      "default_popup": "popup.html"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "http://*/*",
+          "https://*/*"
+        ],
+        "js": [
+          "content/content.js"
+        ]
+      },
+      {
+        "matches": [
+          "http://*/*",
+          "https://*/*"
+        ],
+        "all_frames": true,
+        "run_at": "document_end",
+        "js": [
+          "content/page_plugin.js"
+        ]
+      },
+      {
+        "matches": [
+          "http://feeder.co/*",
+          "http://*.feeder.co/*",
+          "https://feeder.co/*",
+          "https://*.feeder.co/*"
+        ],
+        "run_at": "document_end",
+        "js": [
+          "content/feeder_api.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "intents": {
+      "http://webintents.org/view": [
+        {
+          "type": [
+            "application/rss+xml",
+            "application/atom+xml"
+          ],
+          "href": "/options.html?with_intent=feed",
+          "title": "Subscribe to feed using Feeder",
+          "disposition": "window"
+        }
+      ],
+      "http://webintents.org/subscribe": [
+        {
+          "type": [
+            "application/rss+xml",
+            "application/atom+xml"
+          ],
+          "href": "/options.html?with_subscribe_intent=subscribe",
+          "title": "Subscribe to feed using Feeder",
+          "disposition": "window"
+        }
+      ]
+    },
+    "background": {
+      "page": "main.html"
+    },
+    "background_page": "main.html",
+    "web_accessible_resources": [
+      "icons/icon48x48.png",
+      "icons/bar-buttons-good_2x.png",
+      "icons/icon-retina.png"
+    ],
+    "options_page": "settings_redirect.html",
+    "commands": {
+      "_execute_browser_action": {
+        "suggested_key": {
+          "default": "Ctrl+Shift+R",
+          "linux": "Ctrl+Shift+R",
+          "windows": "Ctrl+Shift+R",
+          "mac": "Alt+Shift+R"
+        }
+      }
+    },
+    "permissions": [
+      "tabs",
+      "http://*/*",
+      "https://*/*",
+      "chrome://favicon/",
+      "storage",
+      "notifications",
+      "webNavigation",
+      "webRequest",
+      "webRequestBlocking",
+      "unlimitedStorage",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://datapipe.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.024,
+      "url": "https://feeder.co/api/feeder/check?token=&client_id=null",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "xhr",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 24,
+      "t_wall": 1795699837237
+    },
+    {
+      "ts": 0.024,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 32,
+      "t_wall": 1795699837237
+    },
+    {
+      "ts": 0.029,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 42,
+      "t_wall": 1795699837242
+    },
+    {
+      "ts": 0.03,
+      "url": "http://notifications.feeder.co/rss?id=d19d465c-9080-cd8-d583-efaa6df1b7fa&_random=1795699837243",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "xhr",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 45,
+      "t_wall": 1795699837243
+    },
+    {
+      "ts": 0.03,
+      "url": "https://feeder.co/api/feeder/status?client_id=d19d465c-9080-cd8-d583-efaa6df1b7fa",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "xhr",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 48,
+      "t_wall": 1795699837243
+    },
+    {
+      "ts": 10.052,
+      "url": "https://analytics.feeder.co/collect/batch",
+      "method": "POST",
+      "body_len": 1687,
+      "resource_type": "xhr",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 58,
+      "t_wall": 1795699847265
+    }
+  ],
+  "dom": [
+    {
+      "ts": 0.013,
+      "event": "inject",
+      "target": "unknown",
+      "origin": "moz-extension://c122ffa7-fc28-4978-b6b4-21a8b83d2157",
+      "node_tag": "",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 2,
+      "t_wall": 1795699837226
+    },
+    {
+      "ts": 0.013,
+      "event": "inject",
+      "target": "fieldset[type=fieldset]",
+      "origin": "moz-extension://c122ffa7-fc28-4978-b6b4-21a8b83d2157",
+      "node_tag": "fieldset",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 3,
+      "t_wall": 1795699837226
+    },
+    {
+      "ts": 0.013,
+      "extended": true,
+      "event": "modify",
+      "kind": "html_set",
+      "node_tag": "fieldset",
+      "target": "fieldset[type=fieldset]",
+      "origin": "moz-extension://c122ffa7-fc28-4978-b6b4-21a8b83d2157",
+      "prop": "innerHTML",
+      "html_len": 16,
+      "contains_script": false,
+      "contains_form": false,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 4,
+      "t_wall": 1795699837226
+    },
+    {
+      "ts": 0.013,
+      "extended": true,
+      "event": "modify",
+      "kind": "attribute",
+      "node_tag": "input",
+      "target": "input[type=text]",
+      "origin": "moz-extension://c122ffa7-fc28-4978-b6b4-21a8b83d2157",
+      "attribute": "value",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 6,
+      "t_wall": 1795699837226
+    },
+    {
+      "ts": 0.013,
+      "extended": true,
+      "event": "attr_read",
+      "target": "input[type=text]",
+      "origin": "moz-extension://c122ffa7-fc28-4978-b6b4-21a8b83d2157",
+      "value_len": 0,
+      "field": {
+        "tag": "input",
+        "type": "text",
+        "name": "",
+        "id": "",
+        "autocomplete": "",
+        "sensitive_mark": "",
+        "form_id": "",
+        "form_has_password": false
+      },
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 7,
+      "t_wall": 1795699837226
+    },
+    {
+      "ts": 0.013,
+      "extended": true,
+      "event": "modify",
+      "kind": "html_set",
+      "node_tag": "fieldset",
+      "target": "fieldset[type=fieldset]",
+      "origin": "moz-extension://c122ffa7-fc28-4978-b6b4-21a8b83d2157",
+      "prop": "innerHTML",
+      "html_len": 8,
+      "contains_script": false,
+      "contains_form": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 5,
+      "t_wall": 1795699837226
+    },
+    {
+      "ts": 0.014,
+      "event": "inject",
+      "target": "input[name=t]",
+      "origin": "moz-extension://c122ffa7-fc28-4978-b6b4-21a8b83d2157",
+      "node_tag": "input",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 8,
+      "t_wall": 1795699837227
+    },
+    {
+      "ts": 0.014,
+      "extended": true,
+      "event": "modify",
+      "kind": "html_set",
+      "node_tag": "div",
+      "target": "div",
+      "origin": "moz-extension://c122ffa7-fc28-4978-b6b4-21a8b83d2157",
+      "prop": "innerHTML",
+      "html_len": 22,
+      "contains_script": false,
+      "contains_form": false,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 9,
+      "t_wall": 1795699837227
+    },
+    {
+      "ts": 0.015,
+      "event": "inject",
+      "target": "div",
+      "origin": "moz-extension://c122ffa7-fc28-4978-b6b4-21a8b83d2157",
+      "node_tag": "div",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 10,
+      "t_wall": 1795699837228
+    },
+    {
+      "ts": 0.015,
+      "event": "inject",
+      "target": "option",
+      "origin": "moz-extension://c122ffa7-fc28-4978-b6b4-21a8b83d2157",
+      "node_tag": "option",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 11,
+      "t_wall": 1795699837228
+    },
+    {
+      "ts": 0.015,
+      "event": "read",
+      "target": "input[type=radio]",
+      "value_len": 1,
+      "origin": "moz-extension://c122ffa7-fc28-4978-b6b4-21a8b83d2157",
+      "field": {
+        "tag": "input",
+        "type": "radio",
+        "name": "",
+        "id": "",
+        "autocomplete": "",
+        "sensitive_mark": "",
+        "form_id": "",
+        "form_has_password": false
+      },
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 13,
+      "t_wall": 1795699837228
+    },
+    {
+      "ts": 0.015,
+      "event": "read",
+      "target": "input[type=checkbox]",
+      "value_len": 2,
+      "origin": "moz-extension://c122ffa7-fc28-4978-b6b4-21a8b83d2157",
+      "field": {
+        "tag": "input",
+        "type": "checkbox",
+        "name": "",
+        "id": "",
+        "autocomplete": "",
+        "sensitive_mark": "",
+        "form_id": "",
+        "form_has_password": false
+      },
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 12,
+      "t_wall": 1795699837228
+    },
+    {
+      "ts": 0.015,
+      "extended": true,
+      "event": "modify",
+      "kind": "html_set",
+      "node_tag": "body",
+      "target": "body",
+      "origin": "moz-extension://c122ffa7-fc28-4978-b6b4-21a8b83d2157",
+      "prop": "innerHTML",
+      "html_len": 26,
+      "contains_script": false,
+      "contains_form": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 14,
+      "t_wall": 1795699837228
+    },
+    {
+      "ts": 0.016,
+      "extended": true,
+      "event": "modify",
+      "kind": "html_set",
+      "node_tag": "div",
+      "target": "div#modernizr",
+      "origin": "moz-extension://c122ffa7-fc28-4978-b6b4-21a8b83d2157",
+      "prop": "innerHTML",
+      "html_len": 194,
+      "contains_script": false,
+      "contains_form": false,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 15,
+      "t_wall": 1795699837229
+    },
+    {
+      "ts": 0.016,
+      "event": "inject",
+      "target": "div#modernizr",
+      "origin": "moz-extension://c122ffa7-fc28-4978-b6b4-21a8b83d2157",
+      "node_tag": "div",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 16,
+      "t_wall": 1795699837229
+    },
+    {
+      "ts": 1.51,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxlbiv7-4ej6y0",
+      "report_seq": 5,
+      "t_wall": 1795699839785
+    },
+    {
+      "ts": 2.013,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 2,
+      "text_reads": 1,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 56,
+      "t_wall": 1795699839226
+    },
+    {
+      "ts": 2.514,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 2,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxlbiv7-4ej6y0",
+      "report_seq": 7,
+      "t_wall": 1795699840789
+    }
+  ],
+  "storage": [
+    {
+      "ts": 0.024,
+      "api": "localStorage.getItem",
+      "key": "feeder:token",
+      "area": "local_storage",
+      "operation": "read",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 22,
+      "t_wall": 1795699837237
+    },
+    {
+      "ts": 0.024,
+      "api": "localStorage.getItem",
+      "key": "client_id",
+      "area": "local_storage",
+      "operation": "read",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 23,
+      "t_wall": 1795699837237
+    },
+    {
+      "ts": 0.024,
+      "extended": true,
+      "api": "indexedDB.open",
+      "area": "indexeddb",
+      "operation": "open",
+      "key": "Feeds",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 26,
+      "t_wall": 1795699837237
+    },
+    {
+      "ts": 0.028,
+      "api": "localStorage.getItem",
+      "key": "client_id",
+      "area": "local_storage",
+      "operation": "read",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 33,
+      "t_wall": 1795699837241
+    },
+    {
+      "ts": 0.028,
+      "extended": true,
+      "api": "Storage.setItem",
+      "area": "local_storage",
+      "operation": "write",
+      "key": "client_id",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 34,
+      "t_wall": 1795699837241
+    },
+    {
+      "ts": 0.028,
+      "api": "localStorage.getItem",
+      "key": "first_seen",
+      "area": "local_storage",
+      "operation": "read",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 35,
+      "t_wall": 1795699837241
+    },
+    {
+      "ts": 0.028,
+      "api": "localStorage.getItem",
+      "key": "first_seen",
+      "area": "local_storage",
+      "operation": "read",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 36,
+      "t_wall": 1795699837241
+    },
+    {
+      "ts": 0.028,
+      "extended": true,
+      "api": "Storage.setItem",
+      "area": "local_storage",
+      "operation": "write",
+      "key": "first_seen",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 37,
+      "t_wall": 1795699837241
+    },
+    {
+      "ts": 0.028,
+      "api": "localStorage.getItem",
+      "key": "feeder:id",
+      "area": "local_storage",
+      "operation": "read",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 38,
+      "t_wall": 1795699837241
+    },
+    {
+      "ts": 0.028,
+      "extended": true,
+      "api": "IDBObjectStore.openCursor",
+      "area": "indexeddb",
+      "operation": "read",
+      "key": "feeds",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 39,
+      "t_wall": 1795699837241
+    },
+    {
+      "ts": 0.029,
+      "extended": true,
+      "api": "IDBObjectStore.openCursor",
+      "area": "indexeddb",
+      "operation": "read",
+      "key": "folders",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 40,
+      "t_wall": 1795699837242
+    },
+    {
+      "ts": 0.029,
+      "extended": true,
+      "api": "IDBObjectStore.add",
+      "area": "indexeddb",
+      "operation": "write",
+      "key": "folders",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 41,
+      "t_wall": 1795699837242
+    },
+    {
+      "ts": 0.029,
+      "extended": true,
+      "api": "IDBObjectStore.openCursor",
+      "area": "indexeddb",
+      "operation": "read",
+      "key": "feeds",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 43,
+      "t_wall": 1795699837242
+    },
+    {
+      "ts": 0.03,
+      "api": "localStorage.getItem",
+      "key": "backend:shouldCheckStatus",
+      "area": "local_storage",
+      "operation": "read",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 46,
+      "t_wall": 1795699837243
+    },
+    {
+      "ts": 0.03,
+      "api": "localStorage.getItem",
+      "key": "backend:hasCheckedStatus",
+      "area": "local_storage",
+      "operation": "read",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 47,
+      "t_wall": 1795699837243
+    },
+    {
+      "ts": 0.03,
+      "api": "localStorage.getItem",
+      "key": "global:showUnreadCountInBadge",
+      "area": "local_storage",
+      "operation": "read",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 49,
+      "t_wall": 1795699837243
+    },
+    {
+      "ts": 0.033,
+      "api": "localStorage.getItem",
+      "key": "notifications:hide",
+      "area": "local_storage",
+      "operation": "read",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 52,
+      "t_wall": 1795699837246
+    },
+    {
+      "ts": 2.572,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 57,
+      "t_wall": 1795699839785
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.007,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "feeds",
+            "url",
+            "withPlugins"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxlbiv7-4ej6y0",
+      "report_seq": 2,
+      "t_wall": 1795699838282
+    },
+    {
+      "ts": 0.007,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxlbiv7-4ej6y0",
+      "report_seq": 3,
+      "t_wall": 1795699838282
+    },
+    {
+      "ts": 0.008,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxlbiv7-4ej6y0",
+      "report_seq": 4,
+      "t_wall": 1795699838283
+    },
+    {
+      "ts": 0.022,
+      "api": "browser.notifications.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 17,
+      "t_wall": 1795699837235
+    },
+    {
+      "ts": 0.022,
+      "api": "browser.notifications.onClosed.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 18,
+      "t_wall": 1795699837235
+    },
+    {
+      "ts": 0.023,
+      "api": "chrome.runtime.onConnect.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 19,
+      "t_wall": 1795699837236
+    },
+    {
+      "ts": 0.023,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 20,
+      "t_wall": 1795699837236
+    },
+    {
+      "ts": 0.024,
+      "api": "chrome.webNavigation.onHistoryStateUpdated.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 21,
+      "t_wall": 1795699837237
+    },
+    {
+      "ts": 0.024,
+      "api": "chrome.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 25,
+      "t_wall": 1795699837237
+    },
+    {
+      "ts": 0.024,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 27,
+      "t_wall": 1795699837237
+    },
+    {
+      "ts": 0.024,
+      "api": "chrome.tabs.onCreated.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 28,
+      "t_wall": 1795699837237
+    },
+    {
+      "ts": 0.024,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 31,
+      "t_wall": 1795699837237
+    },
+    {
+      "ts": 0.024,
+      "api": "chrome.tabs.onUpdated.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 29,
+      "t_wall": 1795699837237
+    },
+    {
+      "ts": 0.024,
+      "api": "chrome.tabs.onRemoved.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 30,
+      "t_wall": 1795699837237
+    },
+    {
+      "ts": 0.03,
+      "api": "chrome.tabs.onRemoved.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 44,
+      "t_wall": 1795699837243
+    },
+    {
+      "ts": 0.03,
+      "api": "chrome.browserAction.setBadgeText",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "text"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 50,
+      "t_wall": 1795699837243
+    },
+    {
+      "ts": 0.03,
+      "api": "chrome.runtime.setUninstallURL",
+      "arg_count": 1,
+      "args": [
+        "https://feeder.co/uninstalled?c=d19d465c-9080-cd8-d583-efaa6df1b7fa&i=1795699837241"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 51,
+      "t_wall": 1795699837243
+    },
+    {
+      "ts": 1.071,
+      "api": "chrome.browserAction.setIcon",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "path",
+            "tabId"
+          ],
+          "path": "moz-extension://c122ffa7-fc28-4978-b6b4-21a8b83d2157/icons/icon-retina.png",
+          "tabId": 1
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 53,
+      "t_wall": 1795699838284
+    },
+    {
+      "ts": 1.51,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxlbiv7-4ej6y0",
+      "report_seq": 6,
+      "t_wall": 1795699839785
+    },
+    {
+      "ts": 1.534,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 54,
+      "t_wall": 1795699838747
+    },
+    {
+      "ts": 1.535,
+      "api": "chrome.tabs.create",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "url"
+          ],
+          "url": "https://feeder.co/installed"
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlbi1p-91cye",
+      "report_seq": 55,
+      "t_wall": 1795699838748
+    }
+  ]
+}

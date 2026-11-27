@@ -1,0 +1,219 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{5048fdff-56a3-4108-bc52-b8a03fc343ba}",
+    "name": "Ugly Email",
+    "version": "4.1.3"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T16:03:39Z",
+    "duration_s": 16.1,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "loader.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 53428,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "trackers.uglyemail.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "beacon-77x12k9.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "Ugly Email",
+    "short_name": "Ugly Email",
+    "version": "4.1.3",
+    "description": "Get Back Your Email Privacy, Block Email Tracking.",
+    "author": "OneClick Lab",
+    "homepage_url": "http://uglyemail.com",
+    "manifest_version": 2,
+    "content_security_policy": "script-src 'self' 'unsafe-eval'; object-src 'self'",
+    "content_scripts": [
+      {
+        "matches": [
+          "https://mail.google.com/*"
+        ],
+        "js": [
+          "loader.js"
+        ],
+        "run_at": "document_end"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "web_accessible_resources": [
+      "uglyemail.js"
+    ],
+    "permissions": [
+      "webRequest",
+      "webRequestBlocking",
+      "https://mail.google.com/*",
+      "*://*.googleusercontent.com/proxy/*",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "background.js"
+      ],
+      "persistent": true
+    },
+    "icons": {
+      "16": "icons/Icon-16.png",
+      "48": "icons/Icon-48.png",
+      "128": "icons/Icon.png"
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{5048fdff-56a3-4108-bc52-b8a03fc343ba}"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://beacon-77x12k9.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.009,
+      "url": "https://trackers.uglyemail.com/list.txt?ts=1795709020545",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxqsby0-ah0d2d",
+      "report_seq": 2,
+      "t_wall": 1795709020545
+    },
+    {
+      "ts": 0.01,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxqsby0-ah0d2d",
+      "report_seq": 4,
+      "t_wall": 1795709020546
+    },
+    {
+      "ts": 0.013,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxqsby0-ah0d2d",
+      "report_seq": 5,
+      "t_wall": 1795709020549
+    }
+  ],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.009,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxqsby0-ah0d2d",
+      "report_seq": 3,
+      "t_wall": 1795709020545
+    },
+    {
+      "ts": 1.214,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxqscr1-231vs6",
+      "report_seq": 2,
+      "t_wall": 1795709022795
+    },
+    {
+      "ts": 2.261,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxqsby0-ah0d2d",
+      "report_seq": 6,
+      "t_wall": 1795709022797
+    }
+  ]
+}

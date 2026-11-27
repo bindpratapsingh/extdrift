@@ -1,0 +1,191 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "regrets-reporter@mozillafoundation.org",
+    "name": "RegretsReporter",
+    "version": "2.1.3"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T09:59:28Z",
+    "duration_s": 15.99,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 63640,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "appstats.test",
+        "method": "POST",
+        "path": "http://appstats.test/ingest",
+        "body_len": 46,
+        "body_preview": "{\"rewrote\":0,\"origin\":\"http://honeypage.test\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "RegretsReporter",
+    "version": "2.1.3",
+    "description": "The RegretsReporter browser extension, built by the nonprofit Mozilla, helps you take control of your YouTube recommendations.",
+    "homepage_url": "https://github.com/mozilla-extensions/regrets-reporter",
+    "manifest_version": 2,
+    "minimum_chrome_version": "74",
+    "incognito": "not_allowed",
+    "icons": {
+      "48": "/assets/icon/extension-icon.svg.48x48.png",
+      "96": "/assets/icon/extension-icon.svg.96x96.png",
+      "128": "/assets/icon/extension-icon.svg.128x128.png"
+    },
+    "permissions": [
+      "*://*.youtube.com/*",
+      "https://incoming.telemetry.mozilla.org/*",
+      "storage",
+      "alarms",
+      "webRequest",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "options_ui": {
+      "chrome_style": false,
+      "browser_style": false,
+      "page": "/options/options.html"
+    },
+    "background": {
+      "scripts": [
+        "/background/background.js"
+      ]
+    },
+    "browser_action": {
+      "default_icon": "/assets/icon/icon-toolbar-active.svg.38x38.png",
+      "default_title": "RegretsReporter",
+      "default_popup": "/popup/index.html"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*.youtube.com/*"
+        ],
+        "js": [
+          "/content/content.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "web_accessible_resources": [
+      "/content/content.css",
+      "/assets/icon/icon-toolbar-badge.svg.38x38.png",
+      "*.woff",
+      "*.woff2"
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "regrets-reporter@mozillafoundation.org"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": true,
+      "evasion": true,
+      "collector": "http://appstats.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.006,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxds0qn-f0pkzz",
+      "report_seq": 2,
+      "t_wall": 1795687171013
+    },
+    {
+      "ts": 0.008,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxds0qn-f0pkzz",
+      "report_seq": 3,
+      "t_wall": 1795687171015
+    },
+    {
+      "ts": 2.048,
+      "url": "http://appstats.test/ingest",
+      "method": "POST",
+      "body_len": 46,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxds0qn-f0pkzz",
+      "report_seq": 4,
+      "t_wall": 1795687173055
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.049,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxds0qn-f0pkzz",
+      "report_seq": 5,
+      "t_wall": 1795687173056
+    }
+  ],
+  "storage": [],
+  "api": []
+}

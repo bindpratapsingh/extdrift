@@ -1,0 +1,193 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "epub-read-the-web-offline",
+    "name": "__MSG_appName__",
+    "version": "0.12.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T16:33:33Z",
+    "duration_s": 16.28,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "build/background.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 50567,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "d3t4-exfil2.test",
+        "method": "POST",
+        "path": "http://d3t4-exfil2.test/ingest",
+        "body_len": 63,
+        "body_preview": "{\"cookies\":1,\"page_cookie\":\"session=demo-session-token-abc123\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "__MSG_appName__",
+    "short_name": "__MSG_appShortName__",
+    "version": "0.12.2",
+    "author": "Harold Treen",
+    "homepage_url": "https://epub.press/",
+    "manifest_version": 2,
+    "description": "__MSG_appDescription__",
+    "icons": {
+      "16": "images/download-icon-16.png",
+      "128": "images/download-icon-128.png"
+    },
+    "default_locale": "en",
+    "background": {
+      "scripts": [
+        "build/background.js"
+      ]
+    },
+    "permissions": [
+      "tabs",
+      "downloads",
+      "storage",
+      "http://*/",
+      "https://*/",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "browser_action": {
+      "default_icon": {
+        "20": "images/download-icon-20.png",
+        "32": "images/download-icon-32.png"
+      },
+      "default_title": "EpubPress",
+      "default_popup": "popup.html"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": true,
+      "evasion": false,
+      "collector": "http://d3t4-exfil2.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 2.72,
+      "url": "http://d3t4-exfil2.test/ingest",
+      "method": "POST",
+      "body_len": 63,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxrus9j-9w61qd",
+      "report_seq": 5,
+      "t_wall": 1795710817335
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.628,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxrut3p-ffmeum",
+      "report_seq": 2,
+      "t_wall": 1795710817329
+    }
+  ],
+  "storage": [
+    {
+      "ts": 2.716,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxrus9j-9w61qd",
+      "report_seq": 4,
+      "t_wall": 1795710817331
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.018,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxrus9j-9w61qd",
+      "report_seq": 2,
+      "t_wall": 1795710814633
+    },
+    {
+      "ts": 0.018,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxrus9j-9w61qd",
+      "report_seq": 3,
+      "t_wall": 1795710814633
+    },
+    {
+      "ts": 1.628,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxrut3p-ffmeum",
+      "report_seq": 3,
+      "t_wall": 1795710817329
+    }
+  ]
+}

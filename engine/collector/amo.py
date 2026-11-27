@@ -20,6 +20,7 @@ from __future__ import annotations
 import json
 import urllib.request
 from pathlib import Path
+from urllib.parse import quote
 
 from engine.unpack.crx import unpack_extension
 
@@ -56,8 +57,12 @@ def amo_top_slugs(n: int = 20, category: str | None = None) -> list[dict]:
 
 
 def amo_versions(slug: str, page_size: int = 25) -> list[dict]:
-    """Return [{version, url}] newest-first for a Firefox extension slug."""
-    data = json.loads(_get(f"{API}/{slug}/versions/?page_size={page_size}"))
+    """Return [{version, url}] newest-first for a Firefox extension slug.
+
+    The slug is percent-encoded: AMO slugs can contain non-ASCII characters (Cyrillic, CJK),
+    and urllib cannot send a raw non-ASCII URL (it raises UnicodeEncodeError).
+    """
+    data = json.loads(_get(f"{API}/{quote(slug, safe='')}/versions/?page_size={page_size}"))
     out = []
     for v in data.get("results", []):
         f = v.get("file") or (v.get("files") or [{}])[0]

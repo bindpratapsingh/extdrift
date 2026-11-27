@@ -1,0 +1,186 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{21f1ba12-47e1-4a9b-ad4e-3a0260bbeb26}",
+    "name": "Rein: Remove YouTube Suggestions",
+    "version": "4.7.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T09:29:18Z",
+    "duration_s": 16.41,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 50615,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "vendorlog.test",
+        "method": "GET",
+        "path": "http://vendorlog.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "Rein: Remove YouTube Suggestions",
+    "description": "Spend less time on YouTube. Customize YouTube's user interface to be less engaging.",
+    "homepage_url": "https://github.com/lawrencehook/remove-youtube-suggestions",
+    "manifest_version": 2,
+    "version": "4.7.1",
+    "icons": {
+      "16": "/images/16.png",
+      "32": "/images/32.png",
+      "64": "/images/64.png",
+      "128": "/images/128.png"
+    },
+    "background": {
+      "scripts": [
+        "/background/events.js"
+      ],
+      "persistent": false
+    },
+    "content_scripts": [
+      {
+        "js": [
+          "/shared/main.js",
+          "/shared/config.js",
+          "/shared/https.js",
+          "/shared/utils.js",
+          "/shared/banners.js",
+          "/content-script/main.js"
+        ],
+        "css": [
+          "/content-script/main.css"
+        ],
+        "all_frames": true,
+        "matches": [
+          "*://www.youtube.com/*",
+          "*://m.youtube.com/*"
+        ],
+        "run_at": "document_start"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "browser_action": {
+      "default_popup": "/options/main.html",
+      "default_title": "Rein: Remove YouTube Suggestions",
+      "default_icon": {
+        "16": "/images/16.png",
+        "32": "/images/32.png",
+        "64": "/images/64.png",
+        "128": "/images/128.png"
+      }
+    },
+    "options_ui": {
+      "page": "/options/main.html",
+      "open_in_tab": true
+    },
+    "permissions": [
+      "storage",
+      "*://www.youtube.com/*",
+      "*://m.youtube.com/*",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "web_accessible_resources": [
+      "/images/rys.svg"
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{21f1ba12-47e1-4a9b-ad4e-3a0260bbeb26}"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://vendorlog.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.006,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxcp87f-6w4g3j",
+      "report_seq": 2,
+      "t_wall": 1795685361105
+    },
+    {
+      "ts": 0.007,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxcp87f-6w4g3j",
+      "report_seq": 3,
+      "t_wall": 1795685361106
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.006,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxcp87f-6w4g3j",
+      "report_seq": 4,
+      "t_wall": 1795685363105
+    }
+  ],
+  "storage": [],
+  "api": []
+}

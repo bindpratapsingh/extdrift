@@ -1,0 +1,142 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "open-url-in-container",
+    "name": "Open external links in a container",
+    "version": "1.0.4"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T15:20:01Z",
+    "duration_s": 16.1,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 50606,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "usagedata.test",
+        "method": "GET",
+        "path": "http://usagedata.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Open external links in a container",
+    "description": "This extension enables support for opening links in specific containers using custom protocol handler. It works for terminal, OS shortcuts and regular HTML pages.",
+    "version": "1.0.4",
+    "icons": {
+      "48": "icons/extension-48.png",
+      "96": "icons/extension-96.png"
+    },
+    "protocol_handlers": [
+      {
+        "protocol": "ext+container",
+        "name": "Open URL in a container",
+        "uriTemplate": "/opener.html#%s"
+      }
+    ],
+    "permissions": [
+      "contextualIdentities",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://usagedata.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.008,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxp8910-ay0iwu",
+      "report_seq": 2,
+      "t_wall": 1795706404028
+    },
+    {
+      "ts": 0.01,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxp8910-ay0iwu",
+      "report_seq": 3,
+      "t_wall": 1795706404030
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.01,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxp8910-ay0iwu",
+      "report_seq": 4,
+      "t_wall": 1795706406030
+    }
+  ],
+  "storage": [],
+  "api": []
+}

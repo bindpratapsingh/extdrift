@@ -45,6 +45,7 @@ import errno
 import fcntl
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -119,11 +120,105 @@ def expected_folders(slug: str, plain=PLAIN_FAMILIES, evasion=EVASION_FAMILIES) 
     return names
 
 
+# --------------------------------------------------------------------------------------------
+# Version-chain + fitted-injection plan (50k scale-up). A plan is DATA-DEPENDENT (it needs the
+# downloaded manifest and version list), so it is generated once in `step_prepare`, persisted
+# in the ledger entry as e["want"] (the expected folder names), and read back by `reconcile`.
+# When chain==2 and not fitted, the plan equals expected_folders() exactly, so the default
+# path and every pre-chain capture stay byte-for-byte valid.
+# --------------------------------------------------------------------------------------------
+
+def benign_pair_folders(slug: str, n_pairs: int) -> list[str]:
+    """Folder names for *n_pairs* consecutive benign pairs of a version chain.
+
+    The newest pair keeps the bare ``amo_<slug>`` name (so a pre-chain capture is still the
+    newest pair); each older pair gets an ``__c<i>`` suffix.
+    """
+    names = [f"amo_{slug}"]
+    names += [f"amo_{slug}__c{i}" for i in range(1, max(1, n_pairs))]
+    return names[:max(1, n_pairs)]
+
+
+def mal_folder(slug: str, spec: dict, index: int) -> str:
+    """Folder name for one fitted malicious variant. The chain index keeps a repeated
+    family unique across the chain; a single occurrence keeps the plain ``_mal_<tag>`` name
+    so it matches the pre-fitted recipe."""
+    tag = _tag(spec["family"], spec.get("evasion", False))
+    return f"amo_{slug}_mal_{tag}" if index == 0 else f"amo_{slug}_mal_{tag}__c{index}"
+
+
+def build_plan(slug: str, manifest: dict, versions: list[str], *, chain: int,
+               mal_per_ext: int, fitted: bool, category: str | None = None,
+               plain=PLAIN_FAMILIES, evasion=EVASION_FAMILIES) -> dict:
+    """Return a deterministic capture plan for one extension.
+
+    ``{"benign": [pair folder names], "mal": [{folder, version_idx, family, evasion,
+    obfuscated, collector}]}``. Deterministic in the slug, so a re-run reproduces it.
+    With ``chain==2 and not fitted`` the plan reproduces the legacy 1-benign + 7-mal recipe.
+    """
+    n_versions = len(versions)
+    n_pairs = max(1, min(chain, n_versions) - 1) if n_versions >= 2 else 1
+    benign = benign_pair_folders(slug, n_pairs)
+
+    if not fitted:
+        specs = ([{"family": f, "evasion": False} for f in plain]
+                 + [{"family": f, "evasion": True} for f in evasion])
+        mal = []
+        for s in specs:
+            mal.append({"folder": mal_folder(slug, s, 0), "version_idx": 0,
+                        "family": s["family"], "evasion": s["evasion"],
+                        "obfuscated": False, "collector": None})
+        return {"benign": benign, "mal": mal}
+
+    from engine.weaponiser.selection import choose_variants, stable_seed
+    specs = choose_variants(manifest, mal_per_ext, stable_seed(slug, "mal"), category=category)
+    # Spread variants across the chain's versions (newest first), and disambiguate a repeated
+    # family with the per-family occurrence index so folder names stay unique.
+    seen: dict[str, int] = {}
+    mal = []
+    for i, s in enumerate(specs):
+        tag = _tag(s["family"], s.get("evasion", False))
+        occ = seen.get(tag, 0)
+        seen[tag] = occ + 1
+        mal.append({"folder": mal_folder(slug, s, occ), "version_idx": i % max(1, n_pairs),
+                    "family": s["family"], "evasion": s["evasion"],
+                    "obfuscated": s["obfuscated"], "collector": s["collector"],
+                    "send_mode": s.get("send_mode")})
+    return {"benign": benign, "mal": mal}
+
+
+def plan_folders(plan: dict) -> list[str]:
+    """All expected folder names for a persisted plan (benign pairs + malicious variants)."""
+    return list(plan.get("benign", [])) + [m["folder"] for m in plan.get("mal", [])]
+
+
+def want_folders(slug: str, e: dict, plain=PLAIN_FAMILIES, evasion=EVASION_FAMILIES) -> list[str]:
+    """Expected folders for a ledger entry: its persisted plan, else the legacy recipe.
+
+    The plan lives in the entry's downloaded-pair record (``e["pair"]["plan"]``), written by
+    step_prepare_chain; entries with no plan (every pre-chain extension) fall back to the
+    fixed recipe, so they stay valid.
+    """
+    plan = e.get("plan") or (e.get("pair") or {}).get("plan")
+    if plan:
+        return plan_folders(plan)
+    return expected_folders(slug, plain, evasion)
+
+
 def slug_of_folder(name: str) -> str | None:
-    """`amo_<slug>` / `amo_<slug>_mal_<tag>` -> `<slug>`; None for non-AMO folders."""
+    """`amo_<slug>` / `amo_<slug>_mal_<tag>` / `amo_<slug>__c<i>` -> `<slug>`.
+
+    Returns None for non-AMO folders. The ``__c<i>`` suffix marks an extra benign pair
+    from a version chain (chain index i >= 1); the newest pair keeps the bare ``amo_<slug>``
+    name so pre-chain captures stay valid. As with the existing ``_mal_`` split, a real
+    slug literally ending in ``__c<digits>`` would be misread — AMO slugs almost never do,
+    and the chosen token is deliberately distinctive.
+    """
     if not name.startswith("amo_"):
         return None
-    return name[4:].split("_mal_")[0] or None
+    core = name[4:].split("_mal_")[0]
+    core = re.sub(r"__c\d+$", "", core)
+    return core or None
 
 
 def _read_label(folder: Path) -> dict:
@@ -188,6 +283,9 @@ def publish(stage: Path, dest: Path) -> bool:
     """Move a finished capture into the dataset with one atomic rename. Never overwrites."""
     if dest.exists():
         return False
+    # The captured/ root may not exist yet on a fresh run (a brand-new --captured dir), and
+    # os.rename raises ENOENT when the destination's parent is missing. Create it first.
+    dest.parent.mkdir(parents=True, exist_ok=True)
     try:
         os.rename(stage, dest)
         return True
@@ -303,6 +401,12 @@ class Ctx:
         self.step_timeout = args.step_timeout
         self.plain = list(args.plain_families)
         self.evasion = list(args.evasion_families)
+        # 50k scale-up knobs. Defaults reproduce the legacy 1-benign + 7-mal recipe exactly,
+        # so an existing run and every test are unchanged unless these are passed.
+        self.chain = max(2, getattr(args, "chain", 2))
+        self.mal_per_ext = getattr(args, "mal_per_ext", None) or (len(self.plain) + len(self.evasion))
+        self.fitted = bool(getattr(args, "fitted", False))
+        self.browser = getattr(args, "browser", "firefox") or "firefox"
         self.headless = not args.show
         self.prune = args.prune_sources
         self.rebuild = not args.no_rebuild
@@ -353,8 +457,9 @@ def reconcile(ctx: Ctx, state: dict) -> None:
             e["status"] = "skipped_existing"
         if slug in ours and e["status"] in ("skipped_existing",):
             e["status"] = "pending"
-        want = len(expected_folders(slug, ctx.plain, ctx.evasion))
-        n = sum(_complete(ctx.captured / f) for f in expected_folders(slug, ctx.plain, ctx.evasion))
+        wf = want_folders(slug, e, ctx.plain, ctx.evasion)
+        want = len(wf)
+        n = sum(_complete(ctx.captured / f) for f in wf)
         e["complete"] = n
         if e["status"] in ("pending", "done", "partial", "failed") and n == want:
             e["status"] = "done"             # incl. adopted from disk after a lost ledger
@@ -437,6 +542,87 @@ def _pair_ok(pair: dict | None) -> bool:
     return bool(pair) and all((Path(pair[k]) / "manifest.json").exists() for k in ("v1_dir", "v2_dir"))
 
 
+def _process_extension_chain(ctx: Ctx, slug: str, entry: dict) -> dict:
+    """Chain + fitted path: capture each of the N newest versions once, publish N-1 real
+    benign pairs, then inject the fitted malicious variants (reusing the cached benign
+    traces as baselines). Each capture is its own killable subprocess, as in the legacy path.
+    """
+    work = ctx.work_root / slug
+    steps: dict[str, str] = {}
+    sd = str(ctx.state_dir)
+
+    def attempt(name: str, argv: list[str], timeout: float, tries: int = 2) -> int:
+        rc = RC_ERROR
+        for _ in range(tries):
+            rc = run_step(ctx, slug, argv, timeout)
+            if rc in (RC_OK, RC_INTERRUPTED, RC_EXISTS, RC_INELIGIBLE, RC_NO_BASE):
+                break
+        steps[name] = {RC_OK: "ok", RC_TIMEOUT: "timeout", RC_EXISTS: "exists"}.get(rc, f"rc{rc}")
+        return rc
+
+    # 1. download the chain + build/persist the plan
+    pair = entry.get("pair")
+    if not (_pair_ok(pair) and pair.get("plan") and pair.get("version_dirs")):
+        argv = ["prepare_chain", "--slug", slug, "--state-dir", sd,
+                "--chain", str(ctx.chain), "--mal-per-ext", str(ctx.mal_per_ext)]
+        if ctx.fitted:
+            argv.append("--fitted")
+        rc = run_step(ctx, slug, argv, timeout=max(600, ctx.step_timeout))
+        if rc == RC_INTERRUPTED:
+            return {"status": "interrupted"}
+        if rc == RC_INELIGIBLE:
+            return {"status": "ineligible", "reason": _last_log_line(ctx, slug)}
+        if rc != RC_OK:
+            return {"status": "transient", "reason": f"prepare_chain rc={rc}"}
+        pair = json.loads((ctx.state_dir / "downloads" / slug / "pair.json").read_text(encoding="utf-8"))
+
+    plan = pair["plan"]
+    common = ["--slug", slug, "--captured", str(ctx.captured), "--work", str(work),
+              "--state-dir", sd, "--browser", ctx.browser]
+    n_versions = len(pair["version_dirs"])
+
+    # 2. capture every chain version once (skips any already cached)
+    for i in range(n_versions):
+        rc = attempt(f"v{i}", ["capver", *common, "--idx", str(i),
+                               "--version-dir", pair["version_dirs"][i]], ctx.step_timeout)
+        if rc == RC_INTERRUPTED:
+            return {"status": "interrupted", "pair": pair}
+
+    # 3. publish all benign pairs from the cache (no capture)
+    if any(not _complete(ctx.captured / f) for f in plan["benign"]):
+        rc = attempt("assemble", ["assemble", *common], ctx.step_timeout)
+        if rc == RC_INTERRUPTED:
+            return {"status": "interrupted", "pair": pair}
+        if rc == RC_EXISTS:
+            return {"status": "conflict", "pair": pair, "steps": steps}
+
+    # 4. fitted malicious variants (reuse the cached baseline for each version)
+    for mi, spec in enumerate(plan["mal"]):
+        if _complete(ctx.captured / spec["folder"]):
+            continue
+        rc = attempt(spec["folder"].split("_mal_")[-1],
+                     ["malv", *common, "--mal-idx", str(mi)], ctx.step_timeout)
+        if rc == RC_INTERRUPTED:
+            return {"status": "interrupted", "pair": pair}
+        if rc == RC_EXISTS:
+            return {"status": "conflict", "pair": pair, "steps": steps}
+
+    names = plan_folders(plan)
+    n = sum(_complete(ctx.captured / f) for f in names)
+    leaks = []
+    for f in (m["folder"] for m in plan["mal"]):
+        lab = _read_label(ctx.captured / f)
+        if lab:
+            leaks.append(int(lab.get("collector_leak_events", 0) or 0))
+    shutil.rmtree(work, ignore_errors=True)
+    if ctx.prune:
+        shutil.rmtree(ctx.state_dir / "downloads" / slug, ignore_errors=True)
+        pair = None
+    status = "done" if n == len(names) else ("partial" if n else "failed")
+    return {"status": status, "pair": pair, "steps": steps, "complete": n,
+            "expected": len(names), "leaks": leaks}
+
+
 def process_extension(ctx: Ctx, slug: str, entry: dict) -> dict:
     """Capture one extension; every result carries the seconds spent (even if interrupted)."""
     t0 = time.monotonic()
@@ -446,6 +632,8 @@ def process_extension(ctx: Ctx, slug: str, entry: dict) -> dict:
 
 
 def _process_extension(ctx: Ctx, slug: str, entry: dict) -> dict:
+    if ctx.fitted or ctx.chain > 2:
+        return _process_extension_chain(ctx, slug, entry)
     work = ctx.work_root / slug
     steps: dict[str, str] = {}
 
@@ -952,9 +1140,214 @@ def step_mal(slug, v2, family, evasion, captured: Path, work: Path, headless: bo
     return RC_OK
 
 
+# --------------------------------------------------------------------------------------------
+# Chain + fitted capture steps (50k scale-up). Each capture is still its own killable
+# subprocess with its own timeout (the "a hang can't stall the run" guarantee). Each version
+# is captured ONCE into work/traces/v<i>.trace.json; benign pairs and malicious baselines both
+# reuse that cache, so there is no duplicate baseline capture.
+# --------------------------------------------------------------------------------------------
+
+def _trace_cache(work: Path, idx: int) -> Path:
+    return work / "traces" / f"v{idx}.trace.json"
+
+
+def _capture_fn(browser: str):
+    """Return the capture callable for *browser*. Both share the args used here
+    (unpacked_dir, scenario, out_path=, work_dir=, headless=)."""
+    if browser == "chromium":
+        from engine.sandbox.capture import capture
+        return capture
+    from engine.sandbox.firefox_capture import capture_firefox
+    return capture_firefox
+
+
+def step_prepare_chain(slug: str, state_dir: Path, chain: int, mal_per_ext: int,
+                       fitted: bool) -> int:
+    """Download the *chain* newest versions, unpack each, and persist a capture plan.
+
+    pair.json gains ``version_dirs`` (newest-first) and ``plan`` (see build_plan), while
+    keeping ``v1/v2/v1_dir/v2_dir`` = the newest pair so nothing else needs to change.
+    """
+    from engine.collector.amo import amo_versions, download_version
+    from engine.unpack.crx import unpack_extension
+
+    base = state_dir / "downloads" / slug
+    pj = base / "pair.json"
+    if pj.exists():
+        try:
+            pair = json.loads(pj.read_text(encoding="utf-8"))
+            if _pair_ok(pair) and pair.get("plan") and pair.get("version_dirs"):
+                print(f"chain already downloaded: {len(pair['version_dirs'])} versions")
+                return RC_OK
+        except Exception:
+            pass
+    try:
+        versions = _amo_retry(lambda: amo_versions(slug, page_size=max(5, chain + 1)))
+    except urllib.error.HTTPError as exc:
+        print(f"version list HTTP {exc.code}")
+        return RC_INELIGIBLE if exc.code in (401, 403, 404, 410, 451) else RC_TRANSIENT
+    except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+        print(f"network error: {exc}")
+        return RC_TRANSIENT
+    if len(versions) < 2:
+        print("ineligible: fewer than two downloadable versions on AMO")
+        return RC_INELIGIBLE
+
+    use = versions[:chain]                     # newest-first
+    if base.exists():
+        shutil.rmtree(base)
+    base.mkdir(parents=True)
+    version_dirs, version_strs, manifest = [], [], {}
+    for i, v in enumerate(use):
+        try:
+            xpi = _amo_retry(lambda v=v: download_version(v["url"], base / f"v{i}.xpi"))
+            info = unpack_extension(xpi, base / f"v{i}")
+        except urllib.error.HTTPError as exc:
+            print(f"download HTTP {exc.code}")
+            return RC_INELIGIBLE if exc.code in (401, 403, 404, 410, 451) else RC_TRANSIENT
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+            print(f"network error: {exc}")
+            return RC_TRANSIENT
+        except Exception as exc:  # noqa: BLE001 - a malformed package: usable prefix only
+            print(f"stopping chain at v{i}: could not unpack ({type(exc).__name__})")
+            break
+        if not (base / f"v{i}" / "manifest.json").exists():
+            print(f"stopping chain at v{i}: no manifest.json")
+            break
+        version_dirs.append(str(base / f"v{i}"))
+        version_strs.append(v["version"])
+        if i == 0:
+            manifest = info["manifest"]
+    if len(version_dirs) < 2:
+        print("ineligible: fewer than two usable versions after unpack")
+        return RC_INELIGIBLE
+
+    plan = build_plan(slug, manifest, version_strs, chain=len(version_dirs),
+                      mal_per_ext=mal_per_ext, fitted=fitted)
+    pair = {"slug": slug, "source": "amo",
+            "v1": version_strs[1], "v2": version_strs[0],
+            "v1_dir": version_dirs[1], "v2_dir": version_dirs[0],
+            "version_dirs": version_dirs, "versions": version_strs,
+            "mv": manifest.get("manifest_version"), "name": manifest.get("name"),
+            "plan": plan}
+    _atomic_write_json(pj, pair)
+    print(f"downloaded {len(version_dirs)} versions (MV{pair['mv']}); "
+          f"plan: {len(plan['benign'])} benign + {len(plan['mal'])} malicious")
+    return RC_OK
+
+
+def step_capver(slug: str, idx: int, version_dir: str, work: Path, headless: bool,
+                browser: str = "firefox") -> int:
+    """Capture one chain version once into the per-extension trace cache."""
+    from engine.features.schema import validate_trace
+    from experiments.capture_amo_behavioural import SCENARIO
+
+    out = _trace_cache(work, idx)
+    if out.exists():
+        try:
+            validate_trace(json.loads(out.read_text(encoding="utf-8")))
+            print(f"v{idx} already cached")
+            return RC_OK
+        except Exception:
+            out.unlink()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_suffix(".partial.json")
+    _capture_fn(browser)(version_dir, SCENARIO, out_path=tmp, work_dir=work / f"cap{idx}",
+                         headless=headless)
+    os.replace(tmp, out)
+    shutil.rmtree(work / f"cap{idx}", ignore_errors=True)
+    print(f"v{idx} captured")
+    return RC_OK
+
+
+def step_assemble(slug: str, captured: Path, work: Path, state_dir: Path,
+                  browser: str = "firefox") -> int:
+    """Publish every benign pair of the chain from cached traces (no capture)."""
+    pair = json.loads((state_dir / "downloads" / slug / "pair.json").read_text(encoding="utf-8"))
+    plan, versions = pair["plan"], pair["versions"]
+    made = 0
+    for i, folder in enumerate(plan["benign"]):
+        dest = captured / folder
+        if _complete(dest):
+            continue
+        if dest.exists():
+            print(f"refusing to touch {dest}: exists, not ours")
+            return RC_EXISTS
+        older = _trace_cache(work, i + 1)      # pair i = (older=v[i+1], newer=v[i])
+        newer = _trace_cache(work, i)
+        if not (older.exists() and newer.exists()):
+            print(f"missing cached trace for pair {i}")
+            return RC_NO_BASE
+        stage = _clean(work / f"stage_benign{i}")
+        shutil.copy2(newer, stage / "v2.trace.json")
+        shutil.copy2(older, stage / "v1.trace.json")
+        (stage / "label.json").write_text(json.dumps({
+            "label": "benign", "family": "", "obfuscated": False, "evasion": False,
+            "source": f"amo-{browser}", "browser": browser, "collected_at": "",
+            "variant": "", "v1": versions[i + 1], "v2": versions[i],
+            "collection": COLLECTION}), encoding="utf-8")
+        if not publish(stage, dest):
+            return RC_EXISTS
+        made += 1
+    print(f"assembled {made} benign pair(s)")
+    return RC_OK
+
+
+def step_malv(slug: str, mal_idx: int, captured: Path, work: Path, state_dir: Path,
+              headless: bool, browser: str = "firefox") -> int:
+    """Weaponise one planned variant and publish it, reusing the cached benign baseline."""
+    from engine.features.schema import validate_trace
+    from engine.weaponiser import weaponise
+    from experiments.capture_weaponised_behavioural import SCENARIO
+
+    pair = json.loads((state_dir / "downloads" / slug / "pair.json").read_text(encoding="utf-8"))
+    spec = pair["plan"]["mal"][mal_idx]
+    dest = captured / spec["folder"]
+    if _complete(dest):
+        return RC_OK
+    if dest.exists():
+        print(f"refusing to touch {dest}: exists, not ours")
+        return RC_EXISTS
+    vidx = spec["version_idx"]
+    base_trace_path = _trace_cache(work, vidx)
+    try:
+        base_trace = validate_trace(json.loads(base_trace_path.read_text(encoding="utf-8")))
+    except Exception:
+        print(f"no valid cached baseline trace for v{vidx}")
+        return RC_NO_BASE
+    version_dir = pair["version_dirs"][vidx]
+    mal_src = work / f"mal_{mal_idx}"
+    stage = _clean(work / f"stage_mal{mal_idx}")
+    try:
+        weaponise(version_dir, mal_src, family=spec["family"], obfuscated=spec["obfuscated"],
+                  evasion=spec["evasion"], collector=spec.get("collector"),
+                  send_mode=spec.get("send_mode"))
+        mal_trace = _capture_fn(browser)(mal_src, SCENARIO, out_path=stage / "v2.trace.json",
+                                         work_dir=work / f"work_mal{mal_idx}", headless=headless)
+    finally:
+        shutil.rmtree(mal_src, ignore_errors=True)
+        shutil.rmtree(work / f"work_mal{mal_idx}", ignore_errors=True)
+    (stage / "v1.trace.json").write_text(json.dumps(base_trace, indent=2), encoding="utf-8")
+    leaked = len(mal_trace["run"].get("collector_received", []))
+    send_mode = spec.get("send_mode") or "post_json"
+    variant = (_tag(spec["family"], spec["evasion"]) + ("_obf" if spec["obfuscated"] else "")
+               + "_" + send_mode)
+    (stage / "label.json").write_text(json.dumps({
+        "label": "malicious", "family": spec["family"], "obfuscated": spec["obfuscated"],
+        "evasion": spec["evasion"], "source": f"amo-{browser}-weaponised", "browser": browser,
+        "collected_at": "", "collector_leak_events": leaked, "variant": variant,
+        "collector_host": spec.get("collector"), "send_mode": send_mode,
+        "collection": COLLECTION}), encoding="utf-8")
+    if not publish(stage, dest):
+        return RC_EXISTS
+    print(f"{spec['folder']} captured (collector leak events: {leaked})")
+    return RC_OK
+
+
 def step_main(argv) -> int:
     ap = argparse.ArgumentParser(prog="scale_amo_capture _step")
-    ap.add_argument("kind", choices=["prepare", "benign", "baseline", "mal"])
+    ap.add_argument("kind", choices=["prepare", "benign", "baseline", "mal",
+                                     "prepare_chain", "capver", "assemble", "malv"])
     ap.add_argument("--slug", required=True)
     ap.add_argument("--state-dir")
     ap.add_argument("--captured")
@@ -964,18 +1357,34 @@ def step_main(argv) -> int:
     ap.add_argument("--family")
     ap.add_argument("--evasion", action="store_true")
     ap.add_argument("--show", action="store_true")
+    ap.add_argument("--chain", type=int, default=2)
+    ap.add_argument("--mal-per-ext", type=int, default=len(PLAIN_FAMILIES) + len(EVASION_FAMILIES))
+    ap.add_argument("--fitted", action="store_true")
+    ap.add_argument("--idx", type=int)
+    ap.add_argument("--version-dir")
+    ap.add_argument("--mal-idx", type=int)
+    ap.add_argument("--browser", default="firefox", choices=["firefox", "chromium"])
     a = ap.parse_args(argv)
     headless = not a.show
     try:
         if a.kind == "prepare":
             return step_prepare(a.slug, Path(a.state_dir))
+        if a.kind == "prepare_chain":
+            return step_prepare_chain(a.slug, Path(a.state_dir), a.chain, a.mal_per_ext, a.fitted)
         work = Path(a.work)
         work.mkdir(parents=True, exist_ok=True)
         if a.kind == "benign":
             return step_benign(a.slug, a.v1, a.v2, Path(a.captured), work, headless)
         if a.kind == "baseline":
             return step_baseline(a.slug, a.v2, work, headless)
-        return step_mal(a.slug, a.v2, a.family, a.evasion, Path(a.captured), work, headless)
+        if a.kind == "mal":
+            return step_mal(a.slug, a.v2, a.family, a.evasion, Path(a.captured), work, headless)
+        if a.kind == "capver":
+            return step_capver(a.slug, a.idx, a.version_dir, work, headless, a.browser)
+        if a.kind == "assemble":
+            return step_assemble(a.slug, Path(a.captured), work, Path(a.state_dir), a.browser)
+        return step_malv(a.slug, a.mal_idx, Path(a.captured), work, Path(a.state_dir),
+                         headless, a.browser)
     except Exception as exc:  # noqa: BLE001
         traceback.print_exc()
         print(f"FAILED: {type(exc).__name__}: {exc}")
@@ -1032,6 +1441,17 @@ def _common(ap):
                     help="also treat every slug captured in this dir as pre-existing")
     ap.add_argument("--scratch-dir", default=str(SCRATCH),
                     help="git-ignored scratch root for work copies, logs and backups (default out)")
+    # 50k scale-up (all optional; omitting them keeps the legacy 1-benign + 7-mal recipe).
+    ap.add_argument("--chain", type=int, default=2,
+                    help="capture the N newest versions as a chain -> N-1 real benign pairs "
+                         "(default 2 = one pair, the legacy behaviour)")
+    ap.add_argument("--mal-per-ext", type=int, default=None,
+                    help="malicious variants per extension (default: the 7-family recipe)")
+    ap.add_argument("--fitted", action="store_true",
+                    help="fit the injected attacks to each extension (category + permissions) "
+                         "with varied beacon hosts, instead of the fixed 7-family recipe")
+    ap.add_argument("--browser", default="firefox", choices=["firefox", "chromium"],
+                    help="capture engine (default firefox; chromium for MV3 AMO add-ons)")
 
 
 def main(argv=None) -> int:

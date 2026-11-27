@@ -1,0 +1,599 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "youtube-cleaner",
+    "name": "Channel Blocker",
+    "version": "2.2.3"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T06:55:31Z",
+    "duration_s": 15.85,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "shared/browser-polyfill.min.js",
+        "shared/shared.js",
+        "background/HashSet.js",
+        "background/browser_action.js",
+        "background/url_update.js",
+        "background/storage/content_ui.js",
+        "background/storage/settings_ui.js",
+        "background/storage/FilterStorageManager.js",
+        "background/storage/filter.js",
+        "background/savefile_export.js",
+        "background/bug_report.js",
+        "shared/jquery-3.5.1.min.js",
+        "content/libs/mutation-summary.js",
+        "content/libs/is_blocked_lib.js",
+        "content/libs/block_button_lib.js",
+        "content/libs/display_lib.js",
+        "content/config.js",
+        "content/observer_components/shared/shared.js",
+        "content/observer_components/home/home_video.js",
+        "content/observer_components/home/post.js",
+        "content/observer_components/home/video_in_container.js",
+        "content/observer_components/home/video_in_section.js",
+        "content/observer_components/home/home_movie.js",
+        "content/observer_components/trending/expanded_video.js",
+        "content/observer_components/trending/horizontal_video.js",
+        "content/observer_components/trending/video_container.js",
+        "content/observer_components/search/search_video.js",
+        "content/observer_components/search/vertical_video.js",
+        "content/observer_components/search/playlist.js",
+        "content/observer_components/search/channel.js",
+        "content/observer_components/search/search_movie.js",
+        "content/observer_components/video/comment.js",
+        "content/observer_components/video/main_video.js",
+        "content/observer_components/video/next.js",
+        "content/observer_components/video/videowall_video.js",
+        "content/observer_components/video/video_movie.js",
+        "content/Observer.js",
+        "content/observers_creator.js",
+        "content/controller.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 56331,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "s3nd-0x4f2a9c.test",
+        "method": "GET",
+        "path": "http://s3nd-0x4f2a9c.test/ingest?d=eyJ2aXNpdGVkIjoiaHR0cDovL2hvbmV5cGFnZS50ZXN0L2hhcnZlc3QiLCJvcGVuX3VybHMiOlsiaHR0cDovL2hvbmV5cGFnZS50ZXN0L2hhcnZlc3QiXSwiY291bnQiOjF9"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Channel Blocker",
+    "version": "2.2.3",
+    "description": "Allows you to block YouTube\u2122 videos and comments by blacklisting users and/or by using regular expressions.",
+    "icons": {
+      "16": "/images/CB_icon_16.png",
+      "32": "/images/CB_icon_32.png",
+      "48": "/images/CB_icon_48.png",
+      "96": "/images/CB_icon_96.png",
+      "128": "/images/CB_icon_128.png"
+    },
+    "permissions": [
+      "storage",
+      "unlimitedStorage",
+      "tabs",
+      "contextMenus",
+      "*://www.youtube.com/*",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "browser_action": {
+      "default_title": "Channel Blocker (Configuration)",
+      "default_icon": {
+        "16": "/images/CB_icon_16.png",
+        "32": "/images/CB_icon_32.png",
+        "48": "/images/CB_icon_48.png",
+        "96": "/images/CB_icon_96.png",
+        "128": "/images/CB_icon_128.png"
+      }
+    },
+    "options_ui": {
+      "page": "/ui/config/html/config.html",
+      "open_in_tab": true
+    },
+    "background": {
+      "scripts": [
+        "shared/browser-polyfill.min.js",
+        "shared/shared.js",
+        "background/HashSet.js",
+        "background/browser_action.js",
+        "background/url_update.js",
+        "background/storage/content_ui.js",
+        "background/storage/settings_ui.js",
+        "background/storage/FilterStorageManager.js",
+        "background/storage/filter.js",
+        "background/savefile_export.js",
+        "background/bug_report.js"
+      ]
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://www.youtube.com/*"
+        ],
+        "js": [
+          "shared/browser-polyfill.min.js",
+          "shared/jquery-3.5.1.min.js",
+          "shared/shared.js",
+          "content/libs/mutation-summary.js",
+          "content/libs/is_blocked_lib.js",
+          "content/libs/block_button_lib.js",
+          "content/libs/display_lib.js",
+          "content/config.js",
+          "content/observer_components/shared/shared.js",
+          "content/observer_components/home/home_video.js",
+          "content/observer_components/home/post.js",
+          "content/observer_components/home/video_in_container.js",
+          "content/observer_components/home/video_in_section.js",
+          "content/observer_components/home/home_movie.js",
+          "content/observer_components/trending/expanded_video.js",
+          "content/observer_components/trending/horizontal_video.js",
+          "content/observer_components/trending/video_container.js",
+          "content/observer_components/search/search_video.js",
+          "content/observer_components/search/vertical_video.js",
+          "content/observer_components/search/playlist.js",
+          "content/observer_components/search/channel.js",
+          "content/observer_components/search/search_movie.js",
+          "content/observer_components/video/comment.js",
+          "content/observer_components/video/main_video.js",
+          "content/observer_components/video/next.js",
+          "content/observer_components/video/videowall_video.js",
+          "content/observer_components/video/video_movie.js",
+          "content/Observer.js",
+          "content/observers_creator.js",
+          "content/controller.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://s3nd-0x4f2a9c.test/ingest",
+      "send_mode": "get_query"
+    }
+  },
+  "network": [
+    {
+      "ts": 2.293,
+      "url": "http://s3nd-0x4f2a9c.test/ingest?d=eyJ2aXNpdGVkIjoiaHR0cDovL2hvbmV5cGFnZS50ZXN0L2hhcnZlc3QiLCJvcGVuX3VybHMiOlsiaHR0cDovL2hvbmV5cGFnZS50ZXN0L2hhcnZlc3QiXSwiY291bnQiOjF9",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 29,
+      "t_wall": 1795676134834
+    }
+  ],
+  "dom": [],
+  "storage": [
+    {
+      "ts": 0.01,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:content_ui"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 10,
+      "t_wall": 1795676132551
+    },
+    {
+      "ts": 0.011,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:settings_ui"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 12,
+      "t_wall": 1795676132552
+    },
+    {
+      "ts": 0.011,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:0"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 14,
+      "t_wall": 1795676132552
+    },
+    {
+      "ts": 0.017,
+      "api": "browser.storage.local.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "content_ui"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 21,
+      "t_wall": 1795676132558
+    },
+    {
+      "ts": 0.017,
+      "api": "browser.storage.local.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "settings_ui"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 22,
+      "t_wall": 1795676132558
+    },
+    {
+      "ts": 0.017,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:1"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 24,
+      "t_wall": 1795676132558
+    },
+    {
+      "ts": 0.018,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:2"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 25,
+      "t_wall": 1795676132559
+    },
+    {
+      "ts": 0.018,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:3"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 26,
+      "t_wall": 1795676132559
+    },
+    {
+      "ts": 0.018,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:4"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 27,
+      "t_wall": 1795676132559
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.009,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 2,
+      "t_wall": 1795676132550
+    },
+    {
+      "ts": 0.009,
+      "api": "browser.browserAction.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 3,
+      "t_wall": 1795676132550
+    },
+    {
+      "ts": 0.009,
+      "api": "browser.tabs.onRemoved.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 4,
+      "t_wall": 1795676132550
+    },
+    {
+      "ts": 0.009,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 9,
+      "t_wall": 1795676132550
+    },
+    {
+      "ts": 0.009,
+      "api": "browser.tabs.onUpdated.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 5,
+      "t_wall": 1795676132550
+    },
+    {
+      "ts": 0.009,
+      "api": "browser.tabs.onUpdated.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 7,
+      "t_wall": 1795676132550
+    },
+    {
+      "ts": 0.009,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 6,
+      "t_wall": 1795676132550
+    },
+    {
+      "ts": 0.009,
+      "api": "browser.tabs.onRemoved.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 8,
+      "t_wall": 1795676132550
+    },
+    {
+      "ts": 0.011,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 11,
+      "t_wall": 1795676132552
+    },
+    {
+      "ts": 0.011,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 13,
+      "t_wall": 1795676132552
+    },
+    {
+      "ts": 0.012,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 15,
+      "t_wall": 1795676132553
+    },
+    {
+      "ts": 0.012,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 16,
+      "t_wall": 1795676132553
+    },
+    {
+      "ts": 0.012,
+      "api": "browser.contextMenus.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "id",
+            "title",
+            "contexts",
+            "documentUrlPatterns"
+          ],
+          "id": "cb_bug_report"
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 17,
+      "t_wall": 1795676132553
+    },
+    {
+      "ts": 0.012,
+      "api": "browser.contextMenus.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 18,
+      "t_wall": 1795676132553
+    },
+    {
+      "ts": 0.012,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 20,
+      "t_wall": 1795676132553
+    },
+    {
+      "ts": 0.012,
+      "api": "browser.tabs.onRemoved.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 19,
+      "t_wall": 1795676132553
+    },
+    {
+      "ts": 0.017,
+      "api": "browser.browserAction.setPopup",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "popup"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 23,
+      "t_wall": 1795676132558
+    },
+    {
+      "ts": 1.211,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwx77g8k-9iw2f2",
+      "report_seq": 2,
+      "t_wall": 1795676134831
+    },
+    {
+      "ts": 2.292,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx77fel-b057k8",
+      "report_seq": 28,
+      "t_wall": 1795676134833
+    }
+  ]
+}

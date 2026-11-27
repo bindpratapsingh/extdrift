@@ -1,0 +1,339 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "dfyoutube@example.com",
+    "name": "DF YouTube (Distraction Free)",
+    "version": "1.13.408"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-25T13:50:12Z",
+    "duration_s": 16.22,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "scripts/background.js",
+        "scripts/df_youtube.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 56084,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "appstats.test",
+        "method": "POST",
+        "path": "http://appstats.test/ingest",
+        "body_len": 63,
+        "body_preview": "{\"cookies\":1,\"page_cookie\":\"session=demo-session-token-abc123\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "DF YouTube (Distraction Free)",
+    "version": "1.13.408",
+    "description": "Allow yourself to focus while using YouTube for work, recreation or education.",
+    "short_name": "DF YouTube",
+    "applications": {
+      "gecko": {
+        "id": "dfyoutube@example.com"
+      }
+    },
+    "permissions": [
+      "https://api.mailgun.net/*",
+      "storage",
+      "tabs",
+      "notifications",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "web_accessible_resources": [
+      "images/*.*",
+      "css/*.*",
+      "scripts/*.js",
+      "content/*.html"
+    ],
+    "icons": {
+      "48": "images/icon_48.png",
+      "96": "images/icon_96.png"
+    },
+    "background": {
+      "scripts": [
+        "scripts/background.js"
+      ]
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://www.youtube.com/*",
+          "https://www.youtube.com/?*",
+          "https://www.youtube.com/watch*"
+        ],
+        "js": [
+          "scripts/df_youtube.js"
+        ],
+        "css": [
+          "css/prehide_feed.css"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "browser_action": {
+      "default_icon": "images/df_youtube_icon_active_32.png",
+      "default_popup": "home.html",
+      "default_title": "DF YouTube"
+    },
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://appstats.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.017,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww6kvqt-3b7pzj",
+      "report_seq": 6,
+      "t_wall": 1795614614470
+    },
+    {
+      "ts": 0.022,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww6kvqt-3b7pzj",
+      "report_seq": 7,
+      "t_wall": 1795614614475
+    },
+    {
+      "ts": 2.754,
+      "url": "http://appstats.test/ingest",
+      "method": "POST",
+      "body_len": 63,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww6kvqt-3b7pzj",
+      "report_seq": 12,
+      "t_wall": 1795614617207
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.67,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mww6kwkp-24vssi",
+      "report_seq": 2,
+      "t_wall": 1795614617199
+    }
+  ],
+  "storage": [
+    {
+      "ts": 0.016,
+      "api": "chrome.storage.sync.get",
+      "arg_count": 2,
+      "args": [
+        {
+          "array_len": 1,
+          "strings": [
+            "dfYoutubeOptions"
+          ]
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww6kvqt-3b7pzj",
+      "report_seq": 2,
+      "t_wall": 1795614614469
+    },
+    {
+      "ts": 0.022,
+      "api": "chrome.storage.sync.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "dfYoutubeOptions"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww6kvqt-3b7pzj",
+      "report_seq": 8,
+      "t_wall": 1795614614475
+    },
+    {
+      "ts": 2.748,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww6kvqt-3b7pzj",
+      "report_seq": 11,
+      "t_wall": 1795614617201
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.017,
+      "api": "chrome.tabs.onUpdated.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww6kvqt-3b7pzj",
+      "report_seq": 3,
+      "t_wall": 1795614614470
+    },
+    {
+      "ts": 0.017,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww6kvqt-3b7pzj",
+      "report_seq": 4,
+      "t_wall": 1795614614470
+    },
+    {
+      "ts": 0.017,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww6kvqt-3b7pzj",
+      "report_seq": 5,
+      "t_wall": 1795614614470
+    },
+    {
+      "ts": 0.022,
+      "api": "chrome.browserAction.setIcon",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "path"
+          ],
+          "path": "images/df_youtube_icon_active_32.png"
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww6kvqt-3b7pzj",
+      "report_seq": 9,
+      "t_wall": 1795614614475
+    },
+    {
+      "ts": 1.054,
+      "api": "chrome.tabs.sendMessage",
+      "arg_count": 2,
+      "args": [
+        "number",
+        {
+          "keys": [
+            "query",
+            "options",
+            "url"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww6kvqt-3b7pzj",
+      "report_seq": 10,
+      "t_wall": 1795614615507
+    },
+    {
+      "ts": 1.67,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mww6kwkp-24vssi",
+      "report_seq": 3,
+      "t_wall": 1795614617199
+    }
+  ]
+}

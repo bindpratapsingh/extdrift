@@ -1,0 +1,267 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{569456be-2850-4f7e-b669-71e55140ee0a}",
+    "name": "Redirect AMP to HTML",
+    "version": "2.0.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T09:55:39Z",
+    "duration_s": 15.94,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "scripts/opt-out.js",
+        "scripts/redirector.js",
+        "scripts/amp2html.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 61955,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "s3nd-0x4f2a9c.test",
+        "method": "GET",
+        "path": "http://s3nd-0x4f2a9c.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "version": "2.0.1",
+    "name": "Redirect AMP to HTML",
+    "description": "Automatically redirects AMP pages to their canonical HTML equivalent.",
+    "short_name": "amp2html",
+    "author": "Daniel Aleksandersen",
+    "homepage_url": "https://www.daniel.priv.no/web-extensions/amp2html.html",
+    "icons": {
+      "48": "assets/icon_48.png",
+      "256": "assets/icon_256.png"
+    },
+    "permissions": [
+      "*://t.co/*",
+      "https://amp.cloudflare.com/c/*",
+      "https://*.amp.cloudflare.com/c/*",
+      "https://bing-amp.com/c/*",
+      "https://*.bing-amp.com/c/*",
+      "https://cdn.ampproject.org/c/*",
+      "https://*.cdn.ampproject.org/c/*",
+      "https://www.bing.com/amp/*",
+      "https://www.google.com/amp/*",
+      "cookies",
+      "webRequest",
+      "webRequestBlocking",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "scripts/opt-out.js",
+        "scripts/redirector.js"
+      ]
+    },
+    "applications": {
+      "gecko": {
+        "id": "{569456be-2850-4f7e-b669-71e55140ee0a}",
+        "strict_min_version": "60.0"
+      }
+    },
+    "incognito": "spanning",
+    "content_scripts": [
+      {
+        "js": [
+          "scripts/amp2html.js"
+        ],
+        "matches": [
+          "http://*/*",
+          "https://*/*"
+        ],
+        "run_at": "document_end"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://s3nd-0x4f2a9c.test/ingest",
+      "send_mode": "get_query"
+    }
+  },
+  "network": [
+    {
+      "ts": 1.612,
+      "url": "http://s3nd-0x4f2a9c.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxdn4ad-38sgfu",
+      "report_seq": 2,
+      "t_wall": 1795686943937
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.015,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 4,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxdn4ad-38sgfu",
+      "report_seq": 3,
+      "t_wall": 1795686944340
+    }
+  ],
+  "storage": [
+    {
+      "ts": 0.007,
+      "api": "browser.cookies.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "domain",
+            "expirationDate",
+            "firstPartyDomain",
+            "name",
+            "value",
+            "url"
+          ],
+          "domain": ".amp.cloudflare.com",
+          "name": "AMP_OPTOUT",
+          "url": "https://amp.cloudflare.com/"
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxdn3gz-24fcna",
+      "report_seq": 2,
+      "t_wall": 1795686941274
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.007,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "https://www.bing.com/amp/*",
+            "https://www.google.com/amp/*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxdn3gz-24fcna",
+      "report_seq": 3,
+      "t_wall": 1795686941274
+    },
+    {
+      "ts": 0.007,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "https://amp.cloudflare.com/c/*",
+            "https://*.amp.cloudflare.com/c/*",
+            "https://cdn.ampproject.org/c/*",
+            "https://*.cdn.ampproject.org/c/*",
+            "https://bing-amp.com/c/*",
+            "https://*.bing-amp.com/c/*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxdn3gz-24fcna",
+      "report_seq": 4,
+      "t_wall": 1795686941274
+    },
+    {
+      "ts": 0.007,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "*://t.co/*?amp=1"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxdn3gz-24fcna",
+      "report_seq": 5,
+      "t_wall": 1795686941274
+    }
+  ]
+}

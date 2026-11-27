@@ -1,0 +1,135 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{6381b0dc-8bef-47d0-8c31-6fffbdd8ec7f}",
+    "name": "Image extract",
+    "version": "2.4.3"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T12:21:16Z",
+    "duration_s": 15.9,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 56434,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "description": "Pulls images out of the current tab",
+    "manifest_version": 3,
+    "homepage_url": "https://github.com/Skeletonxf/image-extract",
+    "name": "Image extract",
+    "version": "2.4.3",
+    "permissions": [
+      "menus",
+      "activeTab",
+      "storage",
+      "scripting",
+      "tabs"
+    ],
+    "background": {
+      "page": "/background-page.html"
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{6381b0dc-8bef-47d0-8c31-6fffbdd8ec7f}",
+        "strict_min_version": "129.0"
+      }
+    },
+    "action": {
+      "default_icon": "icons/arrow.svg",
+      "default_title": "Image extract"
+    },
+    "options_ui": {
+      "page": "/settings/settings.html"
+    },
+    "commands": {
+      "extract-shortcut-1": {
+        "suggested_key": {
+          "default": "Ctrl+E"
+        },
+        "description": "Run image extract on current tab from keyboard shortcut (1)"
+      },
+      "extract-shortcut-2": {
+        "suggested_key": {
+          "default": "Alt+Shift+E"
+        },
+        "description": "Run image extract on current tab from keyboard shortcut (2)"
+      },
+      "extract-shortcut-3": {
+        "suggested_key": {
+          "default": "Alt+Shift+I"
+        },
+        "description": "Run image extract on current tab from keyboard shortcut (3)"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://analytics.test/ingest",
+      "send_mode": "beacon_img"
+    },
+    "host_permissions": [
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*"
+    ]
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 1.217,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxiud1g-8mul1y",
+      "report_seq": 2,
+      "t_wall": 1795695679557
+    }
+  ]
+}

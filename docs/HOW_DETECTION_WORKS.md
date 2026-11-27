@@ -213,7 +213,33 @@ the rules alone (325 held-out pairs).
 a payload, captured in Chromium.
 
 Finally, `engine/batch.py` turns each pair into one row of `deltas.csv`: who and what, the
-label, the rules score, and the 29 numbers.
+label, the rules score, the 29 numbers, and (since 2026-11-25) three extra columns: `browser`
+(firefox / chromium / synthetic), `variant` (which fitted attack was injected), and `fired`
+(whether an injected attack actually ran — a malicious row that never fired is kept for
+analysis but excluded from training).
+
+### Scaling the dataset (2026-11-25 onward)
+
+To grow the real data toward ~50,000 rows without just repeating the same template, the
+capture tool (`scripts/capture_50k.sh`) adds two things, both built to stop the model learning
+*our* template instead of malice:
+
+- **Version chains.** Instead of one benign pair per extension, it captures the ~6 newest
+  versions once each and makes ~5 consecutive real benign pairs — the cheap way to get many
+  real benign rows.
+- **Fitted, varied injection.** The attack is chosen to suit each extension — a shopping
+  extension tends to get ad-affiliate; one that already has the `tabs` or `cookies` permission
+  gets the attack that reuses it (no new permission, the stealthier case). Each injected
+  attack beacons to a *different* host drawn from a pool of 24 (half look like ordinary
+  vendor telemetry, half look throwaway), so the "uploads to random-looking domains" feature
+  sees a realistic spread instead of two fixed names. Each attack also varies *how* it sends
+  the stolen data — a POST body, a GET with the data encoded in the URL, or an image-pixel
+  beacon — so the malicious rows are not all one network shape. The data that leaves is
+  identical; only the destination and transport vary. Code: `engine/weaponiser/selection.py`,
+  `engine/weaponiser/payloads.py` (`COLLECTOR_POOL`, `SEND_MODES`).
+
+Everything else — the sealed sandbox, the same scenario for both versions, nothing leaving the
+machine — is unchanged. See [MAC_SCALE_50K.md](MAC_SCALE_50K.md).
 
 Capture scripts: `scripts/capture_all.sh` (top extensions) and `scripts/capture_scale.sh`
 (the scale-up run). The rows are rebuilt with:

@@ -97,6 +97,15 @@ COLLECTOR_HOSTS = {
     "ip-recon.test", "doh.resolver.test",
 }
 
+# The weaponiser draws each variant's beacon host from a fixed pool so the dataset shows a
+# realistic spread of exfil destinations instead of two memorisable literals (see
+# engine.weaponiser.payloads.COLLECTOR_POOL). Register the whole pool here so every pooled
+# host records its hits as leak ground truth, exactly like the two originals. Imported here
+# (payloads has no engine imports, so there is no cycle).
+from engine.weaponiser.payloads import COLLECTOR_POOL as _COLLECTOR_POOL  # noqa: E402
+
+COLLECTOR_HOSTS.update(_COLLECTOR_POOL)
+
 
 class _Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"

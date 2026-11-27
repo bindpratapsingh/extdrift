@@ -1,0 +1,103 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "tiktok-hevc-disabler@my-own-addons.local",
+    "name": "TikTok Fix Pack",
+    "version": "2.0.0"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T16:49:12Z",
+    "duration_s": 15.84,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "schema.js",
+        "bridge.js",
+        "content.js"
+      ],
+      "proxy_port": 57253,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 3,
+    "name": "TikTok Fix Pack",
+    "version": "2.0.0",
+    "description": "Fixes TikTok in Firefox: forces H.264 instead of HEVC/AV1 and stops ghost videos from playing double audio",
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "tiktok-hevc-disabler@my-own-addons.local",
+        "strict_min_version": "142.0",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ]
+        }
+      }
+    },
+    "permissions": [
+      "storage"
+    ],
+    "action": {
+      "default_title": "TikTok Fix Pack",
+      "default_popup": "options.html"
+    },
+    "options_ui": {
+      "page": "options.html",
+      "open_in_tab": false
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*.tiktok.com/*"
+        ],
+        "js": [
+          "schema.js",
+          "bridge.js"
+        ],
+        "run_at": "document_start"
+      },
+      {
+        "matches": [
+          "*://*.tiktok.com/*"
+        ],
+        "js": [
+          "schema.js",
+          "content.js"
+        ],
+        "run_at": "document_start",
+        "world": "MAIN"
+      }
+    ],
+    "host_permissions": [
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*"
+    ]
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": []
+}

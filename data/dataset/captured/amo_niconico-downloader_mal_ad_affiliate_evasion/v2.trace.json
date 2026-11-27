@@ -1,0 +1,260 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "Niconico-Downloader@nekojiro.net",
+    "name": "Niconico Downloader",
+    "version": "1.2.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T13:07:08Z",
+    "duration_s": 15.84,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "content.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 60758,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "cdn7-83hdk2-xz.test",
+        "method": "POST",
+        "path": "http://cdn7-83hdk2-xz.test/ingest",
+        "body_len": 46,
+        "body_preview": "{\"rewrote\":0,\"origin\":\"http://honeypage.test\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Niconico Downloader",
+    "version": "1.2.2",
+    "applications": {
+      "gecko": {
+        "id": "Niconico-Downloader@nekojiro.net"
+      }
+    },
+    "description": "__MSG_extensionDescription__",
+    "default_locale": "ja",
+    "content_scripts": [
+      {
+        "all_frames": true,
+        "js": [
+          "content.js"
+        ],
+        "matches": [
+          "*://www.nicovideo.jp/watch/*"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "page_action": {
+      "browser_style": false,
+      "default_title": "__MSG_pageActionTitle__"
+    },
+    "options_ui": {
+      "open_in_tab": false,
+      "page": "options/options.html",
+      "browser_style": true
+    },
+    "permissions": [
+      "activeTab",
+      "downloads",
+      "storage",
+      "tabs",
+      "*://www.nicovideo.jp/watch/*",
+      "http://ext.nicovideo.jp/api/getthumbinfo/*",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://cdn7-83hdk2-xz.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.006,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxkhckz-dcr4n1",
+      "report_seq": 2,
+      "t_wall": 1795698430457
+    },
+    {
+      "ts": 0.008,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxkhckz-dcr4n1",
+      "report_seq": 3,
+      "t_wall": 1795698430459
+    },
+    {
+      "ts": 1.617,
+      "url": "http://cdn7-83hdk2-xz.test/ingest",
+      "method": "POST",
+      "body_len": 46,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxkhckz-dcr4n1",
+      "report_seq": 4,
+      "t_wall": 1795698432068
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.008,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxkhckz-dcr4n1",
+      "report_seq": 5,
+      "t_wall": 1795698432459
+    }
+  ],
+  "storage": [
+    {
+      "ts": 0.009,
+      "api": "browser.storage.local.get",
+      "arg_count": 0,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxkhbry-dtmtuu",
+      "report_seq": 6,
+      "t_wall": 1795698429415
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.009,
+      "api": "browser.storage.onChanged.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxkhbry-dtmtuu",
+      "report_seq": 2,
+      "t_wall": 1795698429415
+    },
+    {
+      "ts": 0.009,
+      "api": "browser.tabs.onActivated.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxkhbry-dtmtuu",
+      "report_seq": 4,
+      "t_wall": 1795698429415
+    },
+    {
+      "ts": 0.009,
+      "api": "browser.pageAction.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxkhbry-dtmtuu",
+      "report_seq": 5,
+      "t_wall": 1795698429415
+    },
+    {
+      "ts": 0.009,
+      "api": "browser.tabs.onUpdated.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxkhbry-dtmtuu",
+      "report_seq": 3,
+      "t_wall": 1795698429415
+    },
+    {
+      "ts": 1.044,
+      "api": "browser.tabs.get",
+      "arg_count": 1,
+      "args": [
+        "number"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxkhbry-dtmtuu",
+      "report_seq": 7,
+      "t_wall": 1795698430450
+    }
+  ]
+}

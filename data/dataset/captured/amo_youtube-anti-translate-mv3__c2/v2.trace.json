@@ -1,0 +1,149 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "youtube-anti-translate-mv3@namakeingo.co.uk",
+    "name": "YouTube Anti Translate - mv3",
+    "version": "1.20.4.3"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-25T17:33:20Z",
+    "duration_s": 16.25,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "src/content_injectglobal.js",
+        "src/global.js",
+        "src/content_start.js",
+        "src/content_channelbranding.js",
+        "src/mobile-audio/content_inject_mobile_audio.js"
+      ],
+      "proxy_port": 57440,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "YouTube Anti Translate - mv3",
+    "author": "zpix1; ported by namakeingo",
+    "version": "1.20.4.3",
+    "description": "A small extension to disable YouTube video titles/audio/descriptions autotranslation.",
+    "manifest_version": 3,
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "youtube-anti-translate-mv3@namakeingo.co.uk",
+        "strict_min_version": "109.0",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ]
+        }
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*.youtube.com/*",
+          "*://*.youtube-nocookie.com/*"
+        ],
+        "js": [
+          "src/content_injectglobal.js"
+        ],
+        "run_at": "document_end",
+        "all_frames": true
+      },
+      {
+        "matches": [
+          "*://*.youtube.com/*"
+        ],
+        "js": [
+          "src/global.js"
+        ],
+        "run_at": "document_end"
+      },
+      {
+        "matches": [
+          "*://*.youtube.com/*",
+          "*://*.youtube-nocookie.com/*"
+        ],
+        "js": [
+          "src/content_start.js"
+        ],
+        "all_frames": true
+      },
+      {
+        "matches": [
+          "*://*.youtube.com/*"
+        ],
+        "js": [
+          "src/content_channelbranding.js"
+        ]
+      },
+      {
+        "matches": [
+          "*://m.youtube.com/*"
+        ],
+        "js": [
+          "src/mobile-audio/content_inject_mobile_audio.js"
+        ],
+        "run_at": "document_start"
+      }
+    ],
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "src/global.js",
+          "src/background.js",
+          "src/background_audio.js",
+          "src/background_description.js",
+          "src/background_notifications.js",
+          "src/background_subtitles.js",
+          "src/mobile-audio/background_mobile_audio.js"
+        ],
+        "matches": [
+          "*://*.youtube.com/*",
+          "*://*.youtube-nocookie.com/*"
+        ]
+      }
+    ],
+    "action": {
+      "default_popup": "pages/popup.html"
+    },
+    "options_ui": {
+      "page": "pages/popup.html",
+      "open_in_tab": true
+    },
+    "permissions": [
+      "storage"
+    ],
+    "host_permissions": [
+      "*://*.youtube-nocookie.com/*",
+      "*://*.youtube.com/*",
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*"
+    ],
+    "icons": {
+      "48": "icon48.png"
+    }
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": []
+}

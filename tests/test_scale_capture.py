@@ -79,6 +79,50 @@ class TestOwnership(unittest.TestCase):
             self.assertEqual(state["ext"]["adopted"]["status"], "done")    # no re-download
 
 
+class TestChainPlan(unittest.TestCase):
+    def test_default_plan_equals_legacy_recipe(self):
+        plan = sc.build_plan("foo", {"name": "foo", "permissions": []}, ["2.0", "1.9"],
+                             chain=2, mal_per_ext=7, fitted=False)
+        self.assertEqual(sc.plan_folders(plan), sc.expected_folders("foo"))
+
+    def test_chain_makes_n_minus_one_benign_pairs(self):
+        versions = ["3.0", "2.9", "2.8", "2.7", "2.6", "2.5"]
+        plan = sc.build_plan("bar", {"name": "bar", "permissions": []}, versions,
+                             chain=6, mal_per_ext=4, fitted=True)
+        self.assertEqual(plan["benign"],
+                         ["amo_bar", "amo_bar__c1", "amo_bar__c2", "amo_bar__c3", "amo_bar__c4"])
+        self.assertEqual(len(plan["mal"]), 4)
+
+    def test_plan_is_deterministic(self):
+        m = {"name": "Dark Reader", "permissions": ["tabs", "cookies"]}
+        v = ["3.0", "2.9", "2.8", "2.7", "2.6", "2.5"]
+        a = sc.build_plan("dr", m, v, chain=6, mal_per_ext=4, fitted=True)
+        b = sc.build_plan("dr", m, v, chain=6, mal_per_ext=4, fitted=True)
+        self.assertEqual(a, b)
+
+    def test_slug_recovered_from_chain_folder_names(self):
+        self.assertEqual(sc.slug_of_folder("amo_dark_reader__c3"), "dark_reader")
+        self.assertEqual(sc.slug_of_folder("amo_dark_reader_mal_cookie_theft__c2"), "dark_reader")
+
+    def test_reconcile_uses_stored_plan(self):
+        with tempfile.TemporaryDirectory() as t:
+            tmp = Path(t)
+            cap = tmp / "captured"
+            versions = ["3.0", "2.9", "2.8"]
+            plan = sc.build_plan("ext1", {"name": "ext1", "permissions": ["tabs"]}, versions,
+                                 chain=3, mal_per_ext=2, fitted=True)
+            for name in sc.plan_folders(plan):                 # write every planned folder
+                _write_pair(cap / name, {"label": "x", "collection": sc.COLLECTION}, trace={})
+            ctx = _ctx(tmp, cap)
+            state = sc.load_state(ctx)
+            state["ext"]["ext1"] = {"status": "pending", "attempts": 0, "net_errors": 0,
+                                    "pair": {"plan": plan}}
+            sc.reconcile(ctx, state)
+            want = len(sc.plan_folders(plan))                  # 2 benign + 2 malicious = 4
+            self.assertEqual(state["ext"]["ext1"]["complete"], want)
+            self.assertEqual(state["ext"]["ext1"]["status"], "done")
+
+
 class TestNeverOverwrite(unittest.TestCase):
     def test_publish_refuses_existing_destination(self):
         with tempfile.TemporaryDirectory() as t:
@@ -98,6 +142,17 @@ class TestNeverOverwrite(unittest.TestCase):
             self.assertTrue(sc.publish(stage, tmp / "amo_y"))
             self.assertTrue(sc._complete(tmp / "amo_y"))
             self.assertFalse(stage.exists())
+
+    def test_publish_creates_missing_captured_root(self):
+        # A fresh --captured dir does not exist yet; publish must create it (regression:
+        # os.rename raised ENOENT and failed every capture in the first 50k pilot).
+        with tempfile.TemporaryDirectory() as t:
+            tmp = Path(t)
+            stage = tmp / "stage"
+            _write_pair(stage, {"label": "benign"}, trace={})
+            dest = tmp / "does" / "not" / "exist" / "amo_z"
+            self.assertTrue(sc.publish(stage, dest))
+            self.assertTrue(sc._complete(dest))
 
     def test_capture_steps_refuse_foreign_incomplete_folders(self):
         with tempfile.TemporaryDirectory() as t:

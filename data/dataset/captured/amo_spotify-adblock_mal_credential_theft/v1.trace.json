@@ -1,0 +1,320 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "2026@spotify-adblock",
+    "name": "__MSG_name__",
+    "version": "2.0.8"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-25T17:59:01Z",
+    "duration_s": 15.87,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background/background.js",
+        "content/websocket_hook.js",
+        "content/content_script.js",
+        "content/share_panel.js",
+        "embed/embed_hook.js",
+        "embed/embed_content.js",
+        "content/embedded_spotify.js"
+      ],
+      "proxy_port": 63507,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 3,
+    "name": "__MSG_name__",
+    "author": "Spotify Adblock",
+    "short_name": "Spotify Adblock",
+    "description": "__MSG_description__",
+    "default_locale": "en",
+    "homepage_url": "https://open.spotify.com",
+    "version": "2.0.8",
+    "icons": {
+      "32": "images/icon-32.png",
+      "48": "images/icon-48.png",
+      "64": "images/icon-64.png",
+      "128": "images/icon-128.png"
+    },
+    "background": {
+      "scripts": [
+        "background/background.js"
+      ]
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://open.spotify.com/*"
+        ],
+        "js": [
+          "content/websocket_hook.js"
+        ],
+        "run_at": "document_start",
+        "world": "MAIN",
+        "all_frames": true
+      },
+      {
+        "matches": [
+          "https://open.spotify.com/*"
+        ],
+        "js": [
+          "content/content_script.js",
+          "content/share_panel.js"
+        ],
+        "css": [
+          "content/styles.css"
+        ],
+        "all_frames": true,
+        "run_at": "document_idle"
+      },
+      {
+        "matches": [
+          "https://open.spotify.com/embed/*"
+        ],
+        "js": [
+          "embed/embed_hook.js"
+        ],
+        "run_at": "document_start",
+        "world": "MAIN",
+        "all_frames": true
+      },
+      {
+        "matches": [
+          "https://open.spotify.com/embed/*"
+        ],
+        "js": [
+          "embed/embed_content.js"
+        ],
+        "run_at": "document_idle",
+        "all_frames": true
+      },
+      {
+        "matches": [
+          "*://*/*"
+        ],
+        "exclude_matches": [
+          "https://open.spotify.com/*"
+        ],
+        "js": [
+          "content/embedded_spotify.js"
+        ],
+        "run_at": "document_idle",
+        "all_frames": false
+      }
+    ],
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "embed/rateus.html",
+          "images/icon-48.png",
+          "embed/modal.html"
+        ],
+        "matches": [
+          "https://open.spotify.com/*"
+        ]
+      },
+      {
+        "resources": [
+          "share/share.html",
+          "share/share.css",
+          "web_accessible_resources/noop-1s.mp4"
+        ],
+        "matches": [
+          "<all_urls>"
+        ]
+      }
+    ],
+    "action": {
+      "default_popup": "popup/popup.html",
+      "default_icon": {
+        "32": "images/icon-32.png",
+        "48": "images/icon-48.png",
+        "64": "images/icon-64.png",
+        "128": "images/icon-128.png"
+      },
+      "default_title": "Spotify Adblock"
+    },
+    "permissions": [
+      "declarativeNetRequest",
+      "scripting",
+      "storage",
+      "tabs"
+    ],
+    "declarative_net_request": {
+      "rule_resources": [
+        {
+          "id": "ruleset_0",
+          "enabled": true,
+          "path": "rules.json"
+        }
+      ]
+    },
+    "content_security_policy": {
+      "extension_pages": "script-src 'self'; object-src 'self'; frame-src *;"
+    },
+    "commands": {
+      "open_spotify": {
+        "suggested_key": {
+          "default": "Alt+S",
+          "windows": "Alt+S",
+          "mac": "Alt+S",
+          "chromeos": "Alt+S",
+          "linux": "Alt+S"
+        },
+        "description": "Press Alt + S to open Spotify (option + S for MacOS)"
+      }
+    },
+    "host_permissions": [
+      "*://*/*",
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*"
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "2026@spotify-adblock",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ]
+        }
+      }
+    }
+  },
+  "network": [],
+  "dom": [
+    {
+      "ts": 2.208,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwwfgvi8-8noia3",
+      "report_seq": 3,
+      "t_wall": 1795629546272
+    }
+  ],
+  "storage": [
+    {
+      "ts": 0.006,
+      "api": "chrome.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        {
+          "array_len": 2,
+          "strings": [
+            "i",
+            "thankYouShown"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwwfgvi8-8noia3",
+      "report_seq": 2,
+      "t_wall": 1795629544070
+    },
+    {
+      "ts": 0.021,
+      "api": "chrome.storage.local.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "i"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwwfgunz-e9f68j",
+      "report_seq": 5,
+      "t_wall": 1795629542996
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.015,
+      "api": "chrome.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwwfgunz-e9f68j",
+      "report_seq": 2,
+      "t_wall": 1795629542990
+    },
+    {
+      "ts": 0.015,
+      "api": "chrome.storage.onChanged.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwwfgunz-e9f68j",
+      "report_seq": 3,
+      "t_wall": 1795629542990
+    },
+    {
+      "ts": 0.015,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwwfgunz-e9f68j",
+      "report_seq": 4,
+      "t_wall": 1795629542990
+    },
+    {
+      "ts": 0.023,
+      "api": "chrome.tabs.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "url",
+            "selected"
+          ],
+          "url": "https://open.spotify.com/"
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwwfgunz-e9f68j",
+      "report_seq": 6,
+      "t_wall": 1795629542998
+    }
+  ]
+}

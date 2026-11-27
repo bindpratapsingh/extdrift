@@ -1,0 +1,336 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "vpnetworks-proxy",
+    "name": "TorGuard VPN Extension",
+    "version": "2.8"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T07:06:54Z",
+    "duration_s": 15.89,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "browser-polyfill.min.js",
+        "background.js",
+        "geo_override.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 55469,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "datapipe.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "short_name": "TorGuard",
+    "name": "TorGuard VPN Extension",
+    "description": "Hide your IP, block ads and override HTML5 Geolocation using Torguard Proxy",
+    "version": "2.8",
+    "manifest_version": 2,
+    "homepage_url": "https://torguard.net",
+    "background": {
+      "scripts": [
+        "browser-polyfill.min.js",
+        "background.js"
+      ],
+      "persistent": true
+    },
+    "permissions": [
+      "storage",
+      "tabs",
+      "proxy",
+      "privacy",
+      "<all_urls>",
+      "webRequest",
+      "geolocation",
+      "webRequestBlocking",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "icons": {
+      "128": "128.png",
+      "48": "120.png",
+      "16": "120.png"
+    },
+    "browser_action": {
+      "default_icon": "disconnected.png",
+      "default_title": "TorGuard VPN Extension",
+      "default_popup": "index.html"
+    },
+    "content_scripts": [
+      {
+        "js": [
+          "geo_override.js"
+        ],
+        "matches": [
+          "<all_urls>"
+        ],
+        "run_at": "document_start"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://datapipe.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [],
+  "dom": [
+    {
+      "ts": 1.626,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyn1xzq-6odwt0",
+      "report_seq": 2,
+      "t_wall": 1795763218352
+    }
+  ],
+  "storage": [
+    {
+      "ts": 0.014,
+      "api": "browser.storage.local.get",
+      "arg_count": 2,
+      "args": [
+        {
+          "array_len": 3,
+          "strings": [
+            "user",
+            "curProxy",
+            "blocklist"
+          ]
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyn1x6u-5vr59s",
+      "report_seq": 8,
+      "t_wall": 1795763215700
+    },
+    {
+      "ts": 0.019,
+      "extended": true,
+      "api": "Storage.removeItem",
+      "area": "local_storage",
+      "operation": "delete",
+      "key": "user",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyn1x6u-5vr59s",
+      "report_seq": 10,
+      "t_wall": 1795763215705
+    },
+    {
+      "ts": 0.019,
+      "extended": true,
+      "api": "Storage.removeItem",
+      "area": "local_storage",
+      "operation": "delete",
+      "key": "curProxy",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyn1x6u-5vr59s",
+      "report_seq": 11,
+      "t_wall": 1795763215705
+    },
+    {
+      "ts": 0.019,
+      "extended": true,
+      "api": "Storage.removeItem",
+      "area": "local_storage",
+      "operation": "delete",
+      "key": "blocklist",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyn1x6u-5vr59s",
+      "report_seq": 12,
+      "t_wall": 1795763215705
+    },
+    {
+      "ts": 2.668,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyn1x6u-5vr59s",
+      "report_seq": 13,
+      "t_wall": 1795763218354
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.01,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyn1x6u-5vr59s",
+      "report_seq": 2,
+      "t_wall": 1795763215696
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "<all_urls>"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyn1x6u-5vr59s",
+      "report_seq": 3,
+      "t_wall": 1795763215696
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyn1x6u-5vr59s",
+      "report_seq": 4,
+      "t_wall": 1795763215696
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.windows.onCreated.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyn1x6u-5vr59s",
+      "report_seq": 5,
+      "t_wall": 1795763215696
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.windows.getAll",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "populate"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyn1x6u-5vr59s",
+      "report_seq": 6,
+      "t_wall": 1795763215696
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.proxy.onError.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyn1x6u-5vr59s",
+      "report_seq": 7,
+      "t_wall": 1795763215696
+    },
+    {
+      "ts": 0.014,
+      "api": "browser.browserAction.setIcon",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "path"
+          ],
+          "path": "moz-extension://11e35767-325f-4738-b516-8471a19bb505/disconnected.png"
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyn1x6u-5vr59s",
+      "report_seq": 9,
+      "t_wall": 1795763215700
+    },
+    {
+      "ts": 1.626,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyn1xzq-6odwt0",
+      "report_seq": 3,
+      "t_wall": 1795763218352
+    }
+  ]
+}

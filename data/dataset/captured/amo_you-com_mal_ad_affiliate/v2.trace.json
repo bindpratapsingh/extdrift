@@ -1,0 +1,143 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{82b57c0f-7165-4ce2-afe0-f03c11d1fc51}",
+    "name": "You.com Search Engine",
+    "version": "1.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T12:56:26Z",
+    "duration_s": 16.53,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "content-script.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 56307,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "telemetry.test",
+        "method": "POST",
+        "path": "http://telemetry.test/ingest",
+        "body_len": 46,
+        "body_preview": "{\"rewrote\":0,\"origin\":\"http://honeypage.test\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "you.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "You.com Search Engine",
+    "version": "1.2",
+    "description": "Sets Firefox's default search engine and homepage to You.com",
+    "icons": {
+      "16": "icons/favicon-16x16.png",
+      "48": "icons/favicon-48x48.png",
+      "128": "icons/favicon-128x128.png"
+    },
+    "chrome_settings_overrides": {
+      "homepage": "https://you.com",
+      "search_provider": {
+        "name": "you.com",
+        "keyword": "you",
+        "search_url": "https://you.com/search?q={searchTerms}",
+        "suggest_url": "https://you.com/api/ac?q={searchTerms}",
+        "favicon_url": "https://you.com/favicon/favicon.ico",
+        "encoding": "UTF-8",
+        "is_default": true
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://localhost/*",
+          "*://you.com/*",
+          "*://*.you.com/*"
+        ],
+        "js": [
+          "content-script.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{82b57c0f-7165-4ce2-afe0-f03c11d1fc51}"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": true,
+      "evasion": false,
+      "collector": "http://telemetry.test/ingest",
+      "send_mode": "post_json"
+    },
+    "permissions": [
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ]
+  },
+  "network": [
+    {
+      "ts": 1.661,
+      "url": "http://telemetry.test/ingest",
+      "method": "POST",
+      "body_len": 46,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxk3ls4-d0034u",
+      "report_seq": 2,
+      "t_wall": 1795697790849
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.004,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxk3ls4-d0034u",
+      "report_seq": 3,
+      "t_wall": 1795697791192
+    }
+  ],
+  "storage": [],
+  "api": []
+}

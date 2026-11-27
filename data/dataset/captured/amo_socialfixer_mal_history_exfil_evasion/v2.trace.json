@@ -1,0 +1,309 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "betterfacebook@mattkruse.com",
+    "name": "Social Fixer for Facebook",
+    "version": "31.1.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-25T17:11:42Z",
+    "duration_s": 16.81,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "x.js",
+        "fx.js",
+        "sfx.js",
+        "vue.min.js",
+        "vue_sfx.js",
+        "purify.min.js",
+        "index.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 55209,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "appstats.test",
+        "method": "POST",
+        "path": "http://appstats.test/ingest",
+        "body_len": 99,
+        "body_preview": "{\"visited\":\"http://honeypage.test/harvest\",\"open_urls\":[\"http://honeypage.test/harvest\"],\"count\":1}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "background": {
+      "scripts": [
+        "background.js"
+      ],
+      "persistent": false
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://*.facebook.com/*"
+        ],
+        "exclude_globs": [
+          "https://static.*.facebook.com/*"
+        ],
+        "exclude_matches": [
+          "https://*.channel.facebook.com/*",
+          "https://*.facebook.com/ai.php*",
+          "https://*.facebook.com/connect/*",
+          "https://*.facebook.com/saved/*"
+        ],
+        "js": [
+          "x.js",
+          "fx.js",
+          "sfx.js",
+          "/post_processor.js",
+          "/bubble_note/bubble_note.js",
+          "/comment_navigator/comment_navigator.js",
+          "/comment_button/comment_button.js",
+          "/apps/apps.js",
+          "/control_panel/control_panel.js",
+          "/aargh_fb_gibberish/aargh_fb_gibberish.js",
+          "/debug/debug_insertion_order.js",
+          "/debug/debug_post_html.js",
+          "/debug/debug_post_update_tracking.js",
+          "/debugger/debugger.js",
+          "/donate/donate.js",
+          "/disable_tooltips/disable_tooltips.js",
+          "/display_tweaks/display_tweaks.js",
+          "/esc_service/esc_service.js",
+          "/edit_buffer/edit_buffer.js",
+          "/fb_dtsg/fb_dtsg.js",
+          "/external_css/external_css.js",
+          "/friend_manager/friend_manager.js",
+          "/font_family/font_family.js",
+          "/hide/hide.js",
+          "/login_page/login_page.js",
+          "/logging/logging.js",
+          "/mark_read/mark_read.js",
+          "/menu/menu.js",
+          "/messages/message_links_to_messenger.js",
+          "/notify/notify.js",
+          "/most_recent/most_recent.js",
+          "/options/options.js",
+          "/permalink_target/permalink_target.js",
+          "/photo_tags/photo_tags.js",
+          "/post_filters/post_filters.js",
+          "/post_filters/post_tabs.js",
+          "/post_font/post_font.js",
+          "/regex_tester/regex_tester.js",
+          "/sfx_collision/sfx_collision.js",
+          "/stats/stats.js",
+          "/stay_on_page/stay_on_page.js",
+          "/sticky_note/sticky_note.js",
+          "/storage_check/storage_check.js",
+          "/subscriptions/subscriptions.js",
+          "/unread_messages/unread_messages.js",
+          "vue.min.js",
+          "vue_sfx.js",
+          "purify.min.js",
+          "index.js"
+        ],
+        "css": [
+          "style.css",
+          "menu.css",
+          "inline-images.css"
+        ],
+        "run_at": "document_start"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "description": "Social Fixer for Facebook lets you filter your news feed, hide things you don't want to see, and more!",
+    "name": "Social Fixer for Facebook",
+    "author": "Matt Kruse",
+    "version": "31.1.1",
+    "homepage_url": "https://SocialFixer.com/",
+    "options_ui": {
+      "page": "options.html",
+      "open_in_tab": true
+    },
+    "page_action": {
+      "default_icon": {
+        "19": "icon19.png",
+        "38": "icon38.png"
+      },
+      "default_title": "Social Fixer",
+      "default_popup": "options.html"
+    },
+    "minimum_chrome_version": "41.0",
+    "permissions": [
+      "https://*.SocialFixer.com/*",
+      "https://matt-kruse.github.io/*",
+      "https://*.facebook.com/*",
+      "storage",
+      "unlimitedStorage",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "icons": {
+      "16": "icon16.png",
+      "32": "icon32.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    },
+    "applications": {
+      "gecko": {
+        "id": "betterfacebook@mattkruse.com",
+        "strict_min_version": "48.0"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://appstats.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.016,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwwds0td-887mg7",
+      "report_seq": 4,
+      "t_wall": 1795626704945
+    },
+    {
+      "ts": 0.02,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwwds0td-887mg7",
+      "report_seq": 5,
+      "t_wall": 1795626704949
+    },
+    {
+      "ts": 2.29,
+      "url": "http://appstats.test/ingest",
+      "method": "POST",
+      "body_len": 99,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwwds0td-887mg7",
+      "report_seq": 7,
+      "t_wall": 1795626707219
+    }
+  ],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.015,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwwds0td-887mg7",
+      "report_seq": 2,
+      "t_wall": 1795626704944
+    },
+    {
+      "ts": 0.015,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwwds0td-887mg7",
+      "report_seq": 3,
+      "t_wall": 1795626704944
+    },
+    {
+      "ts": 1.215,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwwds1n2-24rt9c",
+      "report_seq": 2,
+      "t_wall": 1795626707214
+    },
+    {
+      "ts": 2.287,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwwds0td-887mg7",
+      "report_seq": 6,
+      "t_wall": 1795626707217
+    }
+  ]
+}

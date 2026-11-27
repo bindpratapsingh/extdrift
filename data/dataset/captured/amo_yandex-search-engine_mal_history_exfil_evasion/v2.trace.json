@@ -1,0 +1,250 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "YandexSearchEngineExtension@space.kdev",
+    "name": "Yandex Search Engine",
+    "version": "1.2.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-25T12:07:12Z",
+    "duration_s": 16.18,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "region.js",
+        "background.js",
+        "content/apply-region.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 59920,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "tmp-5a4b3c2d1e.test",
+        "method": "POST",
+        "path": "http://tmp-5a4b3c2d1e.test/ingest",
+        "body_len": 99,
+        "body_preview": "{\"visited\":\"http://honeypage.test/harvest\",\"open_urls\":[\"http://honeypage.test/harvest\"],\"count\":1}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "upload.wikimedia.org",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Yandex Search Engine",
+    "short_name": "yandex_search_engine",
+    "description": "Adds Yandex search engine to Firefox. Search selected text, a link, or an image from the context menu.",
+    "version": "1.2.1",
+    "default_locale": "ru",
+    "icons": {
+      "16": "icons/yandex.svg",
+      "64": "icons/yandex.svg",
+      "256": "icons/yandex.svg"
+    },
+    "permissions": [
+      "menus",
+      "storage",
+      "search",
+      "activeTab",
+      "https://ya.ru/*",
+      "https://yandex.kz/*",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "browser_action": {
+      "default_title": "__MSG_browserActionTitle__",
+      "default_popup": "popup/popup.html",
+      "default_icon": "icons/yandex.svg"
+    },
+    "options_ui": {
+      "page": "options/options.html"
+    },
+    "background": {
+      "scripts": [
+        "region.js",
+        "background.js"
+      ]
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://ya.ru/search*",
+          "https://yandex.kz/search*"
+        ],
+        "js": [
+          "region.js",
+          "content/apply-region.js"
+        ],
+        "run_at": "document_start"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "chrome_settings_overrides": {
+      "search_provider": {
+        "name": "__MSG_searchProviderName__",
+        "keyword": "@yandex",
+        "favicon_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Yandex_icon.svg/120px-Yandex_icon.svg.png",
+        "search_form": "https://ya.ru/?clid=15215578",
+        "search_url": "https://ya.ru/search",
+        "search_url_get_params": "text={searchTerms}&numdoc=200&filter=none&rd=0&lr=225&clid=15215578",
+        "suggest_url": "https://suggest.yandex.ru/suggest-ff.cgi",
+        "suggest_url_get_params": "part={searchTerms}",
+        "is_default": true,
+        "encoding": "UTF-8"
+      }
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "YandexSearchEngineExtension@space.kdev",
+        "strict_min_version": "68.0"
+      },
+      "gecko_android": {
+        "strict_min_version": "120.0"
+      }
+    },
+    "author": "KDev",
+    "homepage_url": "https://github.com/kdevspace/firefox-yandex-search-ext",
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": true,
+      "evasion": true,
+      "collector": "http://tmp-5a4b3c2d1e.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.011,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww2wf4h-cbsj6p",
+      "report_seq": 3,
+      "t_wall": 1795608434332
+    },
+    {
+      "ts": 0.017,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww2wf4h-cbsj6p",
+      "report_seq": 4,
+      "t_wall": 1795608434338
+    },
+    {
+      "ts": 2.303,
+      "url": "http://tmp-5a4b3c2d1e.test/ingest",
+      "method": "POST",
+      "body_len": 99,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww2wf4h-cbsj6p",
+      "report_seq": 6,
+      "t_wall": 1795608436624
+    }
+  ],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.01,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww2wf4h-cbsj6p",
+      "report_seq": 2,
+      "t_wall": 1795608434331
+    },
+    {
+      "ts": 1.226,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mww2wfxx-jr6br",
+      "report_seq": 2,
+      "t_wall": 1795608436609
+    },
+    {
+      "ts": 2.293,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww2wf4h-cbsj6p",
+      "report_seq": 5,
+      "t_wall": 1795608436614
+    }
+  ]
+}

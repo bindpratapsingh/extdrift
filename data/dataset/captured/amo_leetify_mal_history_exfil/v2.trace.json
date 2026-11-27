@@ -1,0 +1,221 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "leetify@leetify",
+    "name": "Leetify",
+    "version": "1.0.8"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T09:55:54Z",
+    "duration_s": 15.85,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "dist/sw.js",
+        "dist/faceit/match-room/injector.js",
+        "dist/steam/gcpd/injector.js",
+        "dist/steam/profile/injector.js",
+        "dist/leetify/detect-extension/injector.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 62055,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "insights.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "description": "Display CS2 match stats on the Steam profile of Counter-Strike players.",
+    "homepage_url": "https://leetify.com",
+    "manifest_version": 3,
+    "name": "Leetify",
+    "version": "1.0.8",
+    "icons": {
+      "16": "assets/logo-icons/16.png",
+      "32": "assets/logo-icons/32.png",
+      "48": "assets/logo-icons/48.png",
+      "64": "assets/logo-icons/64.png",
+      "128": "assets/logo-icons/128.png",
+      "256": "assets/logo-icons/256.png"
+    },
+    "action": {
+      "default_icon": {
+        "16": "assets/logo-icons/16.png",
+        "32": "assets/logo-icons/32.png",
+        "48": "assets/logo-icons/48.png",
+        "64": "assets/logo-icons/64.png",
+        "128": "assets/logo-icons/128.png",
+        "256": "assets/logo-icons/256.png"
+      }
+    },
+    "content_scripts": [
+      {
+        "all_frames": true,
+        "matches": [
+          "https://www.faceit.com/*"
+        ],
+        "js": [
+          "dist/faceit/match-room/injector.js"
+        ]
+      },
+      {
+        "all_frames": true,
+        "matches": [
+          "https://steamcommunity.com/id/*",
+          "https://steamcommunity.com/profiles/*"
+        ],
+        "js": [
+          "dist/steam/gcpd/injector.js",
+          "dist/steam/profile/injector.js"
+        ]
+      },
+      {
+        "all_frames": true,
+        "matches": [
+          "https://leetify.com/*"
+        ],
+        "js": [
+          "dist/leetify/detect-extension/injector.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "assets/extension-logo.svg",
+          "dist/faceit/match-room/injected.css",
+          "dist/faceit/match-room/injected.js"
+        ],
+        "matches": [
+          "https://www.faceit.com/*"
+        ]
+      },
+      {
+        "resources": [
+          "assets/extension-logo.svg",
+          "assets/icons/chevron-arrow-down.svg",
+          "assets/icons/platforms/cybershoke.svg",
+          "assets/icons/platforms/esplay.svg",
+          "assets/icons/platforms/faceit.svg",
+          "assets/icons/platforms/gamers_club.svg",
+          "assets/icons/platforms/leetify.svg",
+          "assets/logo-icons/256.png",
+          "dist/steam/gcpd/injected.css",
+          "dist/steam/gcpd/injected.js",
+          "dist/steam/profile/injected.css",
+          "dist/steam/profile/injected.js"
+        ],
+        "matches": [
+          "https://steamcommunity.com/*"
+        ]
+      }
+    ],
+    "background": {
+      "scripts": [
+        "dist/sw.js"
+      ]
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "leetify@leetify",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ]
+        }
+      }
+    },
+    "permissions": [
+      "tabs"
+    ],
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://insights.test/ingest",
+      "send_mode": "get_query"
+    },
+    "host_permissions": [
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*"
+    ]
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 1.216,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxdnfja-bv5gn2",
+      "report_seq": 2,
+      "t_wall": 1795686958118
+    }
+  ]
+}

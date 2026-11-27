@@ -1,0 +1,93 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{441ae0e7-c955-4b0e-8209-99462af458db}",
+    "name": "Presearch.com Search Extension",
+    "version": "1.6"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T11:31:25Z",
+    "duration_s": 15.88,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "./assets/send-message.js"
+      ],
+      "proxy_port": 59736,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "www.presearch.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Presearch.com Search Extension",
+    "description": "Set your browser's default search to use Presearch.com",
+    "version": "1.6",
+    "homepage_url": "https://www.presearch.com/?utm_source=searchext",
+    "icons": {
+      "16": "img/icon16.png",
+      "48": "img/icon48.png",
+      "128": "img/icon128.png"
+    },
+    "browser_action": {
+      "default_icon": "img/icon16.png",
+      "default_popup": "popup.html"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*.presearch.com/*"
+        ],
+        "js": [
+          "./assets/send-message.js"
+        ]
+      }
+    ],
+    "permissions": [
+      "activeTab",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "chrome_settings_overrides": {
+      "search_provider": {
+        "name": "Presearch",
+        "keyword": "Presearch.com",
+        "search_url": "https://presearch.com/extsearch?term={searchTerms}",
+        "favicon_url": "https://www.presearch.com/favicon.ico",
+        "suggest_url": "https://engine-api.presearch.com/autocomplete?query={searchTerms}",
+        "encoding": "UTF-8",
+        "is_default": true
+      }
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{441ae0e7-c955-4b0e-8209-99462af458db}"
+      }
+    }
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": []
+}

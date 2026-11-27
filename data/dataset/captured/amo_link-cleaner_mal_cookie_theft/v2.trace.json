@@ -1,0 +1,340 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "link-cleaner",
+    "name": "Link Cleaner",
+    "version": "1.5"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T16:07:01Z",
+    "duration_s": 15.89,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 54947,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "cdn7-83hdk2-xz.test",
+        "method": "POST",
+        "path": "http://cdn7-83hdk2-xz.test/ingest",
+        "body_len": 63,
+        "body_preview": "{\"cookies\":1,\"page_cookie\":\"session=demo-session-token-abc123\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "author": "Erwan Ameil",
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "description": "Clean URLs that are about to be visited from utm_* parameters.\nAlso cleans tracking parameters on item pages of aliexpress and amazon sites.\nFor example, this url:\n  http://meyerweb.com/eric/thoughts/2017/03/07/welcome-to-the-grid/?utm_source=frontendfocus&utm_medium=email\n\nis changed to:\n  http://meyerweb.com/eric/thoughts/2017/03/07/welcome-to-the-grid/\n\nThis amazon url:\n  https://www.amazon.com/AmazonBasics-Type-C-USB-Male-Cable/dp/B01GGKYQ02/ref=sr_1_1?s=amazonbasics&srs=10112675011&ie=UTF8&qid=1489067885&sr=8-1&keywords=usb-c\n\nis changed to:\n  https://www.amazon.com/AmazonBasics-Type-C-USB-Male-Cable/dp/B01GGKYQ02/\n\nYou can now visit and bookmark clean links instead of the long, tracking-enabled ones!\n",
+    "homepage_url": "https://github.com/idlewan/link_cleaner",
+    "manifest_version": 2,
+    "name": "Link Cleaner",
+    "permissions": [
+      "<all_urls>",
+      "webRequest",
+      "webRequestBlocking",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "version": "1.5",
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://cdn7-83hdk2-xz.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 2.686,
+      "url": "http://cdn7-83hdk2-xz.test/ingest",
+      "method": "POST",
+      "body_len": 63,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxqwnyp-2kzk1d",
+      "report_seq": 10,
+      "t_wall": 1795709225423
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.614,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxqwose-1t9lvd",
+      "report_seq": 2,
+      "t_wall": 1795709225420
+    }
+  ],
+  "storage": [
+    {
+      "ts": 2.684,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxqwnyp-2kzk1d",
+      "report_seq": 9,
+      "t_wall": 1795709225421
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.006,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "<all_urls>"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxqwnyp-2kzk1d",
+      "report_seq": 2,
+      "t_wall": 1795709222743
+    },
+    {
+      "ts": 0.006,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "*://*.amazon.com/d/*",
+            "*://*.amazon.ca/d/*",
+            "*://*.amazon.co.jp/d/*",
+            "*://*.amazon.co.uk/d/*",
+            "*://*.amazon.cn/d/*",
+            "*://*.amazon.de/d/*",
+            "*://*.amazon.fr/d/*",
+            "*://*.amazon.in/d/*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxqwnyp-2kzk1d",
+      "report_seq": 3,
+      "t_wall": 1795709222743
+    },
+    {
+      "ts": 0.006,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "*://*.aliexpress.com/item/*.html*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxqwnyp-2kzk1d",
+      "report_seq": 4,
+      "t_wall": 1795709222743
+    },
+    {
+      "ts": 0.006,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "*://l.facebook.com/*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxqwnyp-2kzk1d",
+      "report_seq": 5,
+      "t_wall": 1795709222743
+    },
+    {
+      "ts": 0.006,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "*://out.reddit.com/*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxqwnyp-2kzk1d",
+      "report_seq": 6,
+      "t_wall": 1795709222743
+    },
+    {
+      "ts": 0.007,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxqwnyp-2kzk1d",
+      "report_seq": 8,
+      "t_wall": 1795709222744
+    },
+    {
+      "ts": 0.007,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "*://steamcommunity.com/linkfilter/*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxqwnyp-2kzk1d",
+      "report_seq": 7,
+      "t_wall": 1795709222744
+    },
+    {
+      "ts": 1.614,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxqwose-1t9lvd",
+      "report_seq": 3,
+      "t_wall": 1795709225420
+    }
+  ]
+}

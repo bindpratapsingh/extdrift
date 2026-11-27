@@ -1,0 +1,335 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "dark-theme-for-youtube",
+    "name": "YouTube Dark Theme",
+    "version": "0.3.4"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T08:06:04Z",
+    "duration_s": 15.86,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "common.js",
+        "data/inject.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 49173,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "telemetry.test",
+        "method": "POST",
+        "path": "http://telemetry.test/ingest",
+        "body_len": 99,
+        "body_preview": "{\"visited\":\"http://honeypage.test/harvest\",\"open_urls\":[\"http://honeypage.test/harvest\"],\"count\":1}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "YouTube Dark Theme",
+    "description": "Turn dark theme for YouTube on and off the easy way",
+    "version": "0.3.4",
+    "manifest_version": 2,
+    "permissions": [
+      "storage",
+      "cookies",
+      "*://*.youtube.com/*",
+      "alarms",
+      "idle",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "persistent": false,
+      "scripts": [
+        "common.js"
+      ]
+    },
+    "homepage_url": "https://add0n.com/dark-theme.html?from=youtube",
+    "icons": {
+      "16": "data/icons/16.png",
+      "19": "data/icons/19.png",
+      "32": "data/icons/32.png",
+      "38": "data/icons/38.png",
+      "48": "data/icons/48.png",
+      "64": "data/icons/64.png",
+      "128": "data/icons/128.png",
+      "256": "data/icons/256.png",
+      "512": "data/icons/512.png"
+    },
+    "browser_action": {},
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*.youtube.com/*"
+        ],
+        "js": [
+          "data/inject.js"
+        ],
+        "run_at": "document_start",
+        "all_frames": true
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "options_ui": {
+      "page": "data/options/index.html",
+      "chrome_style": true
+    },
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://telemetry.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.01,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyp60jc-6chpec",
+      "report_seq": 8,
+      "t_wall": 1795766765890
+    },
+    {
+      "ts": 0.013,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyp60jc-6chpec",
+      "report_seq": 9,
+      "t_wall": 1795766765893
+    },
+    {
+      "ts": 2.266,
+      "url": "http://telemetry.test/ingest",
+      "method": "POST",
+      "body_len": 99,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyp60jc-6chpec",
+      "report_seq": 13,
+      "t_wall": 1795766768146
+    }
+  ],
+  "dom": [],
+  "storage": [
+    {
+      "ts": 0.008,
+      "api": "chrome.storage.local.get",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "enabled",
+            "day-time",
+            "night-time",
+            "schedule"
+          ]
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyp60jc-6chpec",
+      "report_seq": 6,
+      "t_wall": 1795766765888
+    },
+    {
+      "ts": 0.014,
+      "api": "chrome.cookies.get",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "url",
+            "name"
+          ],
+          "url": "https://www.youtube.com",
+          "name": "PREF"
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyp60jc-6chpec",
+      "report_seq": 10,
+      "t_wall": 1795766765894
+    },
+    {
+      "ts": 0.015,
+      "api": "chrome.cookies.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "url",
+            "domain",
+            "name",
+            "value"
+          ],
+          "url": "https://www.youtube.com",
+          "domain": ".youtube.com",
+          "name": "PREF"
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyp60jc-6chpec",
+      "report_seq": 11,
+      "t_wall": 1795766765895
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.008,
+      "api": "chrome.cookies.onChanged.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyp60jc-6chpec",
+      "report_seq": 2,
+      "t_wall": 1795766765888
+    },
+    {
+      "ts": 0.008,
+      "api": "chrome.browserAction.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyp60jc-6chpec",
+      "report_seq": 3,
+      "t_wall": 1795766765888
+    },
+    {
+      "ts": 0.008,
+      "api": "chrome.storage.onChanged.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyp60jc-6chpec",
+      "report_seq": 4,
+      "t_wall": 1795766765888
+    },
+    {
+      "ts": 0.008,
+      "api": "chrome.alarms.onAlarm.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyp60jc-6chpec",
+      "report_seq": 5,
+      "t_wall": 1795766765888
+    },
+    {
+      "ts": 0.009,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyp60jc-6chpec",
+      "report_seq": 7,
+      "t_wall": 1795766765889
+    },
+    {
+      "ts": 1.211,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyp61ck-73icya",
+      "report_seq": 2,
+      "t_wall": 1795766768143
+    },
+    {
+      "ts": 2.264,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyp60jc-6chpec",
+      "report_seq": 12,
+      "t_wall": 1795766768144
+    }
+  ]
+}

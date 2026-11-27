@@ -160,13 +160,22 @@ def train(data: Path = DEFAULT_DATA, out: Path = DEFAULT_OUT, *, holdout: float 
     if held.any():
         scores = model.predict_proba(X_all[held])[:, 1]
         yh = y_all[held]
-        by_source = {}
-        for source in sorted(set(df.loc[held, "source"])):
-            mask = (df.loc[held, "source"] == source).to_numpy()
-            pred = scores[mask] >= threshold
-            by_source[source] = {"pairs": int(mask.sum()),
-                                 "malicious": int(yh[mask].sum()),
-                                 "correct_at_threshold": int((pred == (yh[mask] == 1)).sum())}
+        def _breakdown(column: str) -> dict:
+            out = {}
+            if column not in df.columns:
+                return out
+            for key in sorted(set(df.loc[held, column].fillna("").astype(str))):
+                mask = (df.loc[held, column].fillna("").astype(str) == key).to_numpy()
+                if not mask.any():
+                    continue
+                pred = scores[mask] >= threshold
+                out[key or "(none)"] = {"pairs": int(mask.sum()),
+                                        "malicious": int(yh[mask].sum()),
+                                        "correct_at_threshold": int((pred == (yh[mask] == 1)).sum())}
+            return out
+
+        by_source = _breakdown("source")
+        by_browser = _breakdown("browser")
         holdout_info = {
             "fraction": holdout,
             "pair_ids": df.loc[held, "pair_id"].astype(str).tolist(),
@@ -174,14 +183,39 @@ def train(data: Path = DEFAULT_DATA, out: Path = DEFAULT_OUT, *, holdout: float 
             "metrics_at_threshold": _metrics(yh, scores, threshold=threshold)
             if len(set(yh)) == 2 else None,
             "by_source": by_source,
+            "by_browser": by_browser,
         }
         m = holdout_info["metrics_at_threshold"]
         if m:
+            # In the wild malicious updates are rare, so accuracy/precision on a ~75%-malicious
+            # test set flatter the model. Report precision at a realistic prevalence from the
+            # held-out TPR and FPR: precision = TPR·p / (TPR·p + FPR·(1−p)).
+            tn, fp, fn, tp = (m["confusion"][0][0], m["confusion"][0][1],
+                              m["confusion"][1][0], m["confusion"][1][1])
+            tpr = tp / (tp + fn) if (tp + fn) else 0.0
+            fpr = fp / (fp + tn) if (fp + tn) else 0.0
+            prevalence_precision = {}
+            for p in (0.01, 0.05, 0.10):
+                denom = tpr * p + fpr * (1 - p)
+                prevalence_precision[f"{p:.2f}"] = round(tpr * p / denom, 4) if denom else None
+            holdout_info["prevalence_precision"] = prevalence_precision
+            holdout_info["tpr"] = round(tpr, 4)
+            holdout_info["fpr"] = round(fpr, 4)
+
             say("\nheld-out extensions (fair test), at threshold %.4f:" % threshold)
             say("  accuracy %.4f  precision %.4f  recall %.4f  PR-AUC %.4f  confusion %s" % (
                 m["accuracy"], m["precision"], m["recall"], m["pr_auc"], m["confusion"]))
+            say("  recall(TPR) %.4f  FPR %.4f" % (tpr, fpr))
+            say("  precision at realistic prevalence: " + "  ".join(
+                f"{k}->{v}" for k, v in prevalence_precision.items()))
+            if by_browser:
+                say("  by browser:")
+                for b, s in by_browser.items():
+                    say("    %-10s %4d pairs (%4d malicious), %4d correct"
+                        % (b, s["pairs"], s["malicious"], s["correct_at_threshold"]))
+            say("  by source:")
             for source, s in by_source.items():
-                say("  %-24s %4d pairs, %4d correct" % (source, s["pairs"], s["correct_at_threshold"]))
+                say("    %-26s %4d pairs, %4d correct" % (source, s["pairs"], s["correct_at_threshold"]))
 
     gain = model.feature_importances_
     importances = [{"feature": FEATURES[i], "importance": round(float(gain[i]), 4)}

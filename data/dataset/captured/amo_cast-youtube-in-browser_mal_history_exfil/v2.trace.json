@@ -1,0 +1,214 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{bdc2383f-16a2-459b-afba-f3fd26078085}",
+    "name": "Cast YouTube in Browser",
+    "version": "1.1.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T14:00:09Z",
+    "duration_s": 15.83,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background_script.js",
+        "content_script.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 52102,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "eventsink.test",
+        "method": "POST",
+        "path": "http://eventsink.test/ingest",
+        "body_len": 99,
+        "body_preview": "{\"visited\":\"http://honeypage.test/harvest\",\"open_urls\":[\"http://honeypage.test/harvest\"],\"count\":1}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Cast YouTube in Browser",
+    "description": "Control YouTube in your browser from your smartphone or tablet. Enables the YouTube for TV interface in your browser, which is normally blocked on desktop. YouTube TV supports casting from a mobile device.",
+    "version": "1.1.1",
+    "icons": {
+      "16": "icons/16.png",
+      "24": "icons/24.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "64": "icons/64.png",
+      "128": "icons/128.png",
+      "512": "icons/512.png"
+    },
+    "background": {
+      "scripts": [
+        "background_script.js"
+      ]
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://*.youtube.com/tv*"
+        ],
+        "js": [
+          "content_script.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "browser_action": {
+      "default_icon": {
+        "16": "icons/16.png",
+        "24": "icons/24.png",
+        "32": "icons/32.png",
+        "48": "icons/48.png",
+        "64": "icons/64.png"
+      },
+      "default_popup": "browserAction/index.html",
+      "default_title": "Cast YouTube in Browser"
+    },
+    "permissions": [
+      "webRequest",
+      "webRequestBlocking",
+      "scripting",
+      "https://*.youtube.com/*",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{bdc2383f-16a2-459b-afba-f3fd26078085}"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://eventsink.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 2.256,
+      "url": "http://eventsink.test/ingest",
+      "method": "POST",
+      "body_len": 99,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxmdi4f-dg9mmx",
+      "report_seq": 5,
+      "t_wall": 1795701612495
+    }
+  ],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.007,
+      "api": "browser.webRequest.onBeforeSendHeaders.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "https://*.youtube.com/*"
+          ]
+        },
+        {
+          "array_len": 2,
+          "strings": [
+            "blocking",
+            "requestHeaders"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxmdi4f-dg9mmx",
+      "report_seq": 2,
+      "t_wall": 1795701610246
+    },
+    {
+      "ts": 0.007,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxmdi4f-dg9mmx",
+      "report_seq": 3,
+      "t_wall": 1795701610246
+    },
+    {
+      "ts": 1.206,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxmdixf-ak31v4",
+      "report_seq": 2,
+      "t_wall": 1795701612490
+    },
+    {
+      "ts": 2.255,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxmdi4f-dg9mmx",
+      "report_seq": 4,
+      "t_wall": 1795701612494
+    }
+  ]
+}

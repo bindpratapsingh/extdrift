@@ -1,0 +1,350 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{3df9c1b1-fddd-4c8f-9b79-13d23f33aa48}",
+    "name": "PoE Trade Extension",
+    "version": "3.0.64"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T09:43:31Z",
+    "duration_s": 16.28,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "content-scripts/account.js",
+        "content-scripts/guild.js",
+        "content-scripts/multiLiveSearch.js",
+        "content-scripts/trade.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 56549,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "telemetry.test",
+        "method": "POST",
+        "path": "http://telemetry.test/ingest",
+        "body_len": 99,
+        "body_preview": "{\"visited\":\"http://honeypage.test/harvest\",\"open_urls\":[\"http://honeypage.test/harvest\"],\"count\":1}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "PoE Trade Extension",
+    "description": "An extension which provides safer and easier trading in Path of Exile",
+    "version": "3.0.64",
+    "icons": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    },
+    "permissions": [
+      "sidePanel",
+      "storage",
+      "tabs",
+      "notifications",
+      "https://poe.ninja/*",
+      "https://raw.githubusercontent.com/The-Forbidden-Trove/*",
+      "https://forbiddentrove.com/*",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "web_accessible_resources": [
+      "multiLiveSearchInjected.js",
+      "*.png",
+      "content-scripts/trade.css"
+    ],
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "browser_action": {
+      "default_title": "Default Popup Title",
+      "default_popup": "popup.html"
+    },
+    "sidebar_action": {
+      "default_panel": "sidepanel.html",
+      "default_title": "PoE Trade Extension",
+      "open_at_install": false
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://*.pathofexile.com/account/view-profile/*",
+          "https://poe.game.daum.net/account/view-profile/*",
+          "https://poe.game.qq.com/account/view-profile/*",
+          "https://www.pathofexile.com/account/view-profile/*"
+        ],
+        "js": [
+          "content-scripts/account.js"
+        ]
+      },
+      {
+        "matches": [
+          "https://*.pathofexile.com/guild/*",
+          "https://*.pathofexile.com/my-guild/*",
+          "https://poe.game.daum.net/guild/*",
+          "https://poe.game.daum.net/my-guild/*",
+          "https://poe.game.qq.com/guild/*",
+          "https://poe.game.qq.com/my-guild/*",
+          "https://www.pathofexile.com/guild/*",
+          "https://www.pathofexile.com/my-guild/*"
+        ],
+        "js": [
+          "content-scripts/guild.js"
+        ]
+      },
+      {
+        "matches": [
+          "https://*.pathofexile.com/trade*",
+          "https://pathofexile2.kakaogames.com/trade*",
+          "https://poe.game.daum.net/trade*",
+          "https://poe.game.qq.com/trade*",
+          "https://poe.kakaogames.com/trade*",
+          "https://www.pathofexile.com/trade*"
+        ],
+        "run_at": "document_idle",
+        "js": [
+          "content-scripts/multiLiveSearch.js",
+          "content-scripts/trade.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{3df9c1b1-fddd-4c8f-9b79-13d23f33aa48}"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://telemetry.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 2.273,
+      "url": "http://telemetry.test/ingest",
+      "method": "POST",
+      "body_len": 99,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxd7hdy-7ulsu6",
+      "report_seq": 13,
+      "t_wall": 1795686215079
+    }
+  ],
+  "dom": [],
+  "storage": [
+    {
+      "ts": 0.009,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:TFT-Trade-Extension"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxd7hdy-7ulsu6",
+      "report_seq": 2,
+      "t_wall": 1795686212815
+    },
+    {
+      "ts": 0.011,
+      "api": "localStorage.getItem",
+      "key": "TFT-Trade-Extension-Local",
+      "area": "local_storage",
+      "operation": "read",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxd7hdy-7ulsu6",
+      "report_seq": 3,
+      "t_wall": 1795686212817
+    },
+    {
+      "ts": 0.014,
+      "extended": true,
+      "api": "Storage.setItem",
+      "area": "local_storage",
+      "operation": "write",
+      "key": "TFT-Trade-Extension-Local",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxd7hdy-7ulsu6",
+      "report_seq": 8,
+      "t_wall": 1795686212820
+    },
+    {
+      "ts": 0.02,
+      "api": "browser.storage.local.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "TFT-Trade-Extension"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxd7hdy-7ulsu6",
+      "report_seq": 9,
+      "t_wall": 1795686212826
+    },
+    {
+      "ts": 0.118,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:TFT-Trade-Extension"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxd7hdy-7ulsu6",
+      "report_seq": 10,
+      "t_wall": 1795686212924
+    },
+    {
+      "ts": 0.118,
+      "api": "browser.storage.local.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "TFT-Trade-Extension"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxd7hdy-7ulsu6",
+      "report_seq": 11,
+      "t_wall": 1795686212924
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.013,
+      "api": "chrome.runtime.onConnect.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxd7hdy-7ulsu6",
+      "report_seq": 4,
+      "t_wall": 1795686212819
+    },
+    {
+      "ts": 0.013,
+      "api": "browser.tabs.onCreated.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxd7hdy-7ulsu6",
+      "report_seq": 5,
+      "t_wall": 1795686212819
+    },
+    {
+      "ts": 0.013,
+      "api": "browser.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxd7hdy-7ulsu6",
+      "report_seq": 6,
+      "t_wall": 1795686212819
+    },
+    {
+      "ts": 0.013,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxd7hdy-7ulsu6",
+      "report_seq": 7,
+      "t_wall": 1795686212819
+    },
+    {
+      "ts": 1.209,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxd7i7g-focult",
+      "report_seq": 2,
+      "t_wall": 1795686215078
+    },
+    {
+      "ts": 2.272,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxd7hdy-7ulsu6",
+      "report_seq": 12,
+      "t_wall": 1795686215078
+    }
+  ]
+}

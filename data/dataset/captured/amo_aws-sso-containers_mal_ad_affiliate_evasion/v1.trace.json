@@ -1,0 +1,195 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{5c474add-03f0-4c67-9479-f32939d7599a}",
+    "name": "AWS SSO Containers",
+    "version": "1.14"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T07:35:53Z",
+    "duration_s": 15.81,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "containerize.js"
+      ],
+      "proxy_port": 52296,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "AWS SSO Containers",
+    "version": "1.14",
+    "description": "Automatically places AWS SSO calls into containers.",
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{5c474add-03f0-4c67-9479-f32939d7599a}",
+        "strict_min_version": "91.0"
+      }
+    },
+    "permissions": [
+      "activeTab",
+      "tabs",
+      "cookies",
+      "contextualIdentities",
+      "storage",
+      "webRequest",
+      "webRequestBlocking",
+      "https://signin.aws.amazon.com/saml",
+      "https://*.awsapps.com/start/*",
+      "https://*.amazonaws.com/federation/console?*",
+      "https://*.amazonaws-us-gov.com/federation/console?*",
+      "https://*.amazonaws.cn/federation/console?*",
+      "https://*.amazonaws.com/federation/instance/appinstances",
+      "https://*.amazonaws-us-gov.com/federation/instance/appinstances",
+      "https://*.amazonaws.cn/federation/instance/appinstances",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "containerize.js"
+      ]
+    },
+    "options_ui": {
+      "page": "options.html"
+    }
+  },
+  "network": [],
+  "dom": [],
+  "storage": [
+    {
+      "ts": 0.007,
+      "api": "browser.storage.sync.get",
+      "arg_count": 1,
+      "args": [
+        {
+          "array_len": 3,
+          "strings": [
+            "template",
+            "length",
+            "slug"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyo3736-sivq5",
+      "report_seq": 2,
+      "t_wall": 1795764954793
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.007,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "https://*.amazonaws.com/federation/console?*",
+            "https://*.amazonaws-us-gov.com/federation/console?*",
+            "https://*.amazonaws.cn/federation/console?*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyo3736-sivq5",
+      "report_seq": 3,
+      "t_wall": 1795764954793
+    },
+    {
+      "ts": 0.007,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "https://*.amazonaws.com/instance/appinstances",
+            "https://*.amazonaws-us-gov.com/instance/appinstances",
+            "https://*.amazonaws.cn/instance/appinstances"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyo3736-sivq5",
+      "report_seq": 4,
+      "t_wall": 1795764954793
+    },
+    {
+      "ts": 0.007,
+      "api": "browser.webRequest.onHeadersReceived.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "https://signin.aws.amazon.com/saml",
+            "https://signin.amazonaws-us-gov.com/saml",
+            "https://signin.amazonaws.cn/saml"
+          ]
+        },
+        {
+          "array_len": 2,
+          "strings": [
+            "responseHeaders",
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyo3736-sivq5",
+      "report_seq": 5,
+      "t_wall": 1795764954793
+    }
+  ]
+}

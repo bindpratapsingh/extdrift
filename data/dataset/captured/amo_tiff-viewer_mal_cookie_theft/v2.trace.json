@@ -1,0 +1,248 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{1c50b15f-a16c-4246-b39e-7d8ec1733926}",
+    "name": "TIFF viewer",
+    "version": "1.1.1resigned1.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T07:59:57Z",
+    "duration_s": 16.15,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "lib/tiff.min.js",
+        "background.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 62639,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "p2p-9q8w7e6r.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "TIFF viewer",
+    "description": "Intercepts any resource requests that end in .tif or .tiff and converts them into data urls using an emscripten port of libtiff.",
+    "version": "1.1.1resigned1.1",
+    "homepage_url": "https://github.com/my-codeworks/tiff-viewer-extension",
+    "incognito": "spanning",
+    "author": "my codeworks",
+    "background": {
+      "scripts": [
+        "lib/tiff.min.js",
+        "background.js"
+      ]
+    },
+    "permissions": [
+      "storage",
+      "webRequest",
+      "webRequestBlocking",
+      "tabs",
+      "<all_urls>",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "options_ui": {
+      "page": "options/options.html"
+    },
+    "icons": {
+      "128": "icon128.png",
+      "48": "icon48.png",
+      "16": "icon16.png"
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{1c50b15f-a16c-4246-b39e-7d8ec1733926}"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": true,
+      "evasion": false,
+      "collector": "http://p2p-9q8w7e6r.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [],
+  "dom": [
+    {
+      "ts": 1.605,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyoy5wv-3jq4hz",
+      "report_seq": 2,
+      "t_wall": 1795766401204
+    }
+  ],
+  "storage": [
+    {
+      "ts": 0.01,
+      "api": "chrome.storage.local.get",
+      "arg_count": 2,
+      "args": [
+        {
+          "array_len": 2,
+          "strings": [
+            "DecoderMemoryLimitInMegabytes",
+            "ShowDebugOutput"
+          ]
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyoy53g-6h4q0g",
+      "report_seq": 3,
+      "t_wall": 1795766398550
+    },
+    {
+      "ts": 2.668,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyoy53g-6h4q0g",
+      "report_seq": 6,
+      "t_wall": 1795766401208
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.01,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyoy53g-6h4q0g",
+      "report_seq": 2,
+      "t_wall": 1795766398550
+    },
+    {
+      "ts": 0.021,
+      "api": "chrome.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "*://*/*.tiff",
+            "*://*/*.tif",
+            "*://*/*.Tiff",
+            "*://*/*.Tif",
+            "*://*/*.TIFF",
+            "*://*/*.TIF"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyoy53g-6h4q0g",
+      "report_seq": 4,
+      "t_wall": 1795766398561
+    },
+    {
+      "ts": 0.022,
+      "api": "chrome.webRequest.onHeadersReceived.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "<all_urls>"
+          ]
+        },
+        {
+          "array_len": 2,
+          "strings": [
+            "blocking",
+            "responseHeaders"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyoy53g-6h4q0g",
+      "report_seq": 5,
+      "t_wall": 1795766398562
+    },
+    {
+      "ts": 1.605,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyoy5wv-3jq4hz",
+      "report_seq": 3,
+      "t_wall": 1795766401204
+    }
+  ]
+}

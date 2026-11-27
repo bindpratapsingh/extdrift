@@ -1,0 +1,129 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "ddg-lite-search-provider",
+    "name": "DuckDuckGo Lite Search",
+    "version": "1.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T16:32:24Z",
+    "duration_s": 16.33,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 50033,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "syncservice.test",
+        "method": "POST",
+        "path": "http://syncservice.test/ingest",
+        "body_len": 46,
+        "body_preview": "{\"rewrote\":0,\"origin\":\"http://honeypage.test\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "duckduckgo.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "DuckDuckGo Lite Search",
+    "description": "Adds DuckDuckGo Lite as a search engine for a more lean web-search experience",
+    "version": "1.2",
+    "icons": {
+      "36": "icons/36.png",
+      "48": "icons/48.png",
+      "72": "icons/72.png",
+      "96": "icons/96.png",
+      "144": "icons/144.png",
+      "192": "icons/192.png"
+    },
+    "chrome_settings_overrides": {
+      "search_provider": {
+        "name": "DuckDuckGo Lite",
+        "search_url": "https://lite.duckduckgo.com/lite/",
+        "search_url_post_params": "q={searchTerms}",
+        "keyword": "ddg",
+        "favicon_url": "https://duckduckgo.com/favicon.ico",
+        "is_default": true,
+        "encoding": "UTF-8"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": true,
+      "evasion": false,
+      "collector": "http://syncservice.test/ingest",
+      "send_mode": "post_json"
+    },
+    "permissions": [
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ]
+  },
+  "network": [
+    {
+      "ts": 1.631,
+      "url": "http://syncservice.test/ingest",
+      "method": "POST",
+      "body_len": 46,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxrtchn-beaqdu",
+      "report_seq": 2,
+      "t_wall": 1795710749146
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.012,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxrtchn-beaqdu",
+      "report_seq": 3,
+      "t_wall": 1795710749528
+    }
+  ],
+  "storage": [],
+  "api": []
+}

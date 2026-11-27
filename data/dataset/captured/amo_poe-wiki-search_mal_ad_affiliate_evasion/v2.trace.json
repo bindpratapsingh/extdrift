@@ -1,0 +1,198 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "poe-wiki-search",
+    "name": "PoE Wiki Search",
+    "version": "1.0.4"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T13:05:04Z",
+    "duration_s": 15.86,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 59918,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "x7k2-sync9.test",
+        "method": "POST",
+        "path": "http://x7k2-sync9.test/ingest",
+        "body_len": 46,
+        "body_preview": "{\"rewrote\":0,\"origin\":\"http://honeypage.test\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "PoE Wiki Search",
+    "version": "1.0.4",
+    "description": "Stupid-simple wiki search for PoE!",
+    "icons": {
+      "96": "icons/icon_96.png",
+      "152": "icons/icon_152.png"
+    },
+    "permissions": [
+      "webRequest",
+      "webRequestBlocking",
+      "https://pathofexile.fandom.com/",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "browser_action": {
+      "default_icon": "icons/favicon.png",
+      "default_title": "PoE Wiki Search",
+      "default_popup": "ui/ui.html"
+    },
+    "commands": {
+      "_execute_browser_action": {
+        "suggested_key": {
+          "default": "Alt+W"
+        }
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": true,
+      "evasion": true,
+      "collector": "http://x7k2-sync9.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.005,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxkepgd-aqrhu3",
+      "report_seq": 2,
+      "t_wall": 1795698307170
+    },
+    {
+      "ts": 0.006,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxkepgd-aqrhu3",
+      "report_seq": 3,
+      "t_wall": 1795698307171
+    },
+    {
+      "ts": 1.606,
+      "url": "http://x7k2-sync9.test/ingest",
+      "method": "POST",
+      "body_len": 46,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxkepgd-aqrhu3",
+      "report_seq": 4,
+      "t_wall": 1795698308771
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.01,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxkepgd-aqrhu3",
+      "report_seq": 5,
+      "t_wall": 1795698309175
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.006,
+      "api": "chrome.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "https://pathofexile.fandom.com/*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxkeon1-pjq34",
+      "report_seq": 2,
+      "t_wall": 1795698306115
+    }
+  ]
+}

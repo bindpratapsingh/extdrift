@@ -1,0 +1,262 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{fef652df-dd80-450e-b64a-567abeb3aa4b}",
+    "name": "Remove YouTube End Cards & End Screen Videos",
+    "version": "1.0.5"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T13:42:57Z",
+    "duration_s": 15.98,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "content.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 60813,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "upload-9x8z7q.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Remove YouTube End Cards & End Screen Videos",
+    "short_name": "Unhook YT",
+    "icons": {
+      "16": "images/icon16.png",
+      "32": "images/icon32.png",
+      "48": "images/icon48.png",
+      "128": "images/icon128.png"
+    },
+    "browser_action": {
+      "default_icon": "images/icon128.png",
+      "default_popup": "popup.html",
+      "default_title": "YouTube End Screen"
+    },
+    "author": "Unhook",
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "content_scripts": [
+      {
+        "css": [
+          "css/content.css"
+        ],
+        "js": [
+          "content.js"
+        ],
+        "all_frames": true,
+        "matches": [
+          "https://*.youtube.com/*",
+          "https://*.youtube-nocookie.com/*"
+        ],
+        "run_at": "document_start"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "permissions": [
+      "storage",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "version": "1.0.5",
+    "description": "Remove YouTube end cards and end screen recommendation videowall.",
+    "applications": {
+      "gecko": {
+        "id": "{fef652df-dd80-450e-b64a-567abeb3aa4b}"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": true,
+      "evasion": true,
+      "collector": "http://upload-9x8z7q.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.008,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlrdy4-cxfptm",
+      "report_seq": 4,
+      "t_wall": 1795700578404
+    },
+    {
+      "ts": 0.011,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlrdy4-cxfptm",
+      "report_seq": 6,
+      "t_wall": 1795700578407
+    }
+  ],
+  "dom": [],
+  "storage": [
+    {
+      "ts": 0.01,
+      "api": "browser.storage.sync.get",
+      "arg_count": 1,
+      "args": [
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlrdy4-cxfptm",
+      "report_seq": 5,
+      "t_wall": 1795700578406
+    },
+    {
+      "ts": 0.014,
+      "api": "browser.storage.sync.clear",
+      "arg_count": 0,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlrdy4-cxfptm",
+      "report_seq": 7,
+      "t_wall": 1795700578410
+    },
+    {
+      "ts": 0.014,
+      "api": "browser.storage.sync.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "hide_cards",
+            "hide_endscreen"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlrdy4-cxfptm",
+      "report_seq": 8,
+      "t_wall": 1795700578410
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.007,
+      "api": "browser.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlrdy4-cxfptm",
+      "report_seq": 2,
+      "t_wall": 1795700578403
+    },
+    {
+      "ts": 0.007,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlrdy4-cxfptm",
+      "report_seq": 3,
+      "t_wall": 1795700578403
+    },
+    {
+      "ts": 1.214,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxlrera-5h2rgc",
+      "report_seq": 2,
+      "t_wall": 1795700580660
+    },
+    {
+      "ts": 2.265,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlrdy4-cxfptm",
+      "report_seq": 9,
+      "t_wall": 1795700580661
+    }
+  ]
+}

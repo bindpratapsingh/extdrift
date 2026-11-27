@@ -1,0 +1,181 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{1772ab92-844c-4a81-9804-89e4fffa5054}",
+    "name": "Right-Click Borescope",
+    "version": "0.0.5"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T09:48:14Z",
+    "duration_s": 15.79,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "client.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 58726,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "d3t4-exfil2.test",
+        "method": "POST",
+        "path": "http://d3t4-exfil2.test/ingest",
+        "body_len": 46,
+        "body_preview": "{\"rewrote\":0,\"origin\":\"http://honeypage.test\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "Right-Click Borescope",
+    "version": "0.0.5",
+    "description": "List all images under your cursor, even ones hidden by other elements",
+    "permissions": [
+      "contextMenus",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "content_security_policy": "script-src 'self'; object-src 'self'",
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*/*"
+        ],
+        "js": [
+          "client.js"
+        ],
+        "run_at": "document_end",
+        "all_frames": true
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "icons": {
+      "16": "img/icon16.png",
+      "48": "img/icon48.png",
+      "128": "img/icon128.png"
+    },
+    "manifest_version": 2,
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{1772ab92-844c-4a81-9804-89e4fffa5054}"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": true,
+      "evasion": false,
+      "collector": "http://d3t4-exfil2.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 1.616,
+      "url": "http://d3t4-exfil2.test/ingest",
+      "method": "POST",
+      "body_len": 46,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxddkm8-995d4s",
+      "report_seq": 3,
+      "t_wall": 1795686498544
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.004,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxddkm8-995d4s",
+      "report_seq": 4,
+      "t_wall": 1795686498932
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.004,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxddkm8-995d4s",
+      "report_seq": 2,
+      "t_wall": 1795686496932
+    },
+    {
+      "ts": 0.006,
+      "api": "chrome.contextMenus.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "id",
+            "title",
+            "contexts"
+          ],
+          "id": "boroscope_context"
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxddjt8-7mtrc0",
+      "report_seq": 2,
+      "t_wall": 1795686495890
+    },
+    {
+      "ts": 0.006,
+      "api": "chrome.contextMenus.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxddjt8-7mtrc0",
+      "report_seq": 3,
+      "t_wall": 1795686495890
+    }
+  ]
+}

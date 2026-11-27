@@ -1,0 +1,255 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{0e8ebf12-0540-44fa-b9b7-fb66d90f42e1}",
+    "name": "PaTMa Property Insights",
+    "version": "2.11.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T07:28:01Z",
+    "duration_s": 15.92,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "content-scripts/other.js",
+        "content-scripts/rightmove.js",
+        "content-scripts/rightmove_find.js",
+        "content-scripts/zoopla.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 65144,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "appstats.test",
+        "method": "POST",
+        "path": "http://appstats.test/ingest",
+        "body_len": 99,
+        "body_preview": "{\"visited\":\"http://honeypage.test/harvest\",\"open_urls\":[\"http://honeypage.test/harvest\"],\"count\":1}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "app.patma.co.uk",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "PaTMa Property Insights",
+    "description": "See price history on Rightmove, Zoopla and others. View investment yield, ROI and rent. See comps and addresses.",
+    "version": "2.11.1",
+    "short_name": "PaTMa Property Insights",
+    "icons": {
+      "32": "icon/32.png",
+      "48": "icon/48.png",
+      "128": "icon/128.png"
+    },
+    "permissions": [
+      "activeTab",
+      "storage",
+      "https://*.patma.co.uk/*",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "homepage_url": "https://www.patma.co.uk/",
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{0e8ebf12-0540-44fa-b9b7-fb66d90f42e1}"
+      }
+    },
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "browser_action": {
+      "default_title": "PaTMa Web Extension",
+      "default_popup": "popup.html"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*.aspc.co.uk/search/property/*/*/*",
+          "*://*.espc.com/property/*/*",
+          "*://*.onthemarket.com/details/*",
+          "*://*.propertynews.com/property-for-sale/*/property/*",
+          "*://*.propertypal.com/*/*"
+        ],
+        "js": [
+          "content-scripts/other.js"
+        ]
+      },
+      {
+        "matches": [
+          "*://*.rightmove.co.uk/new-homes-for-sale/property-*",
+          "*://*.rightmove.co.uk/properties/*",
+          "*://*.rightmove.co.uk/property-for-sale/property-*"
+        ],
+        "css": [
+          "content-scripts/rightmove.css"
+        ],
+        "js": [
+          "content-scripts/rightmove.js"
+        ]
+      },
+      {
+        "matches": [
+          "*://*.rightmove.co.uk/new-homes-for-sale/*.html*",
+          "*://*.rightmove.co.uk/new-homes-for-sale/find/*/*.html*",
+          "*://*.rightmove.co.uk/property-for-sale/*.html*",
+          "*://*.rightmove.co.uk/property-for-sale/find/*/*.html*"
+        ],
+        "exclude_matches": [
+          "*://*.rightmove.co.uk/new-homes-for-sale/search.html*",
+          "*://*.rightmove.co.uk/property-for-sale/search.html*"
+        ],
+        "css": [
+          "content-scripts/rightmove_find.css"
+        ],
+        "js": [
+          "content-scripts/rightmove_find.js"
+        ]
+      },
+      {
+        "matches": [
+          "*://*.zoopla.co.uk/for-sale/details/*",
+          "*://*.zoopla.co.uk/new-homes/details/*"
+        ],
+        "css": [
+          "content-scripts/zoopla.css"
+        ],
+        "js": [
+          "content-scripts/zoopla.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://appstats.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 2.29,
+      "url": "https://app.patma.co.uk/prospector/be/load_info/",
+      "method": "POST",
+      "body_len": 37,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwynt2ve-44np7m",
+      "report_seq": 4,
+      "t_wall": 1795764485052
+    },
+    {
+      "ts": 2.291,
+      "url": "http://appstats.test/ingest",
+      "method": "POST",
+      "body_len": 99,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwynt2ve-44np7m",
+      "report_seq": 6,
+      "t_wall": 1795764485053
+    }
+  ],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.008,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwynt2ve-44np7m",
+      "report_seq": 2,
+      "t_wall": 1795764482770
+    },
+    {
+      "ts": 0.008,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwynt2ve-44np7m",
+      "report_seq": 3,
+      "t_wall": 1795764482770
+    },
+    {
+      "ts": 1.213,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwynt3pa-3imuxc",
+      "report_seq": 2,
+      "t_wall": 1795764485051
+    },
+    {
+      "ts": 2.29,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwynt2ve-44np7m",
+      "report_seq": 5,
+      "t_wall": 1795764485052
+    }
+  ]
+}

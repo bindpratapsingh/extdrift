@@ -1,0 +1,137 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "google-analytics-blocker",
+    "name": "Google Analytics Blocker",
+    "version": "1.0.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T10:04:30Z",
+    "duration_s": 15.78,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 49532,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "vendorlog.test",
+        "method": "GET",
+        "path": "http://vendorlog.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "description": "Block Google Analytics from any website you visit.",
+    "homepage_url": "https://github.com/davidpob99/webextensions",
+    "manifest_version": 2,
+    "name": "Google Analytics Blocker",
+    "permissions": [
+      "management",
+      "webRequest",
+      "webRequestBlocking",
+      "<all_urls>",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "icons": {
+      "128": "icon.svg"
+    },
+    "version": "1.0.2",
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://vendorlog.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [],
+  "dom": [
+    {
+      "ts": 2.008,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxdyhq1-6vp73a",
+      "report_seq": 2,
+      "t_wall": 1795687474961
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.005,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "*://www.google-analytics.com/*",
+            "*://ssl.google-analytics.com/*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxdygx0-ee61s0",
+      "report_seq": 2,
+      "t_wall": 1795687471913
+    }
+  ]
+}

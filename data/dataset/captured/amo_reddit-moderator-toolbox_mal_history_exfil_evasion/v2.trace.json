@@ -1,0 +1,412 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "yes@jetpack",
+    "name": "Moderator toolbox for reddit",
+    "version": "6.1.24"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T16:16:18Z",
+    "duration_s": 16.18,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "data/background/index.js",
+        "data/init.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 59021,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "telemetry.test",
+        "method": "POST",
+        "path": "http://telemetry.test/ingest",
+        "body_len": 99,
+        "body_preview": "{\"visited\":\"http://honeypage.test/harvest\",\"open_urls\":[\"http://honeypage.test/harvest\"],\"count\":1}"
+      },
+      {
+        "host": "telemetry.test",
+        "method": "POST",
+        "path": "http://telemetry.test/ingest",
+        "body_len": 99,
+        "body_preview": "{\"visited\":\"http://honeypage.test/harvest\",\"open_urls\":[\"http://honeypage.test/harvest\"],\"count\":1}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Moderator toolbox for reddit",
+    "author": "toolbox team",
+    "short_name": "toolbox",
+    "description": "A set of tools to be used by moderators on reddit in order to make their jobs easier.",
+    "version": "6.1.24",
+    "version_name": "6.1.23: \"Delaying Donkey\"",
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "yes@jetpack",
+        "strict_min_version": "58.0"
+      }
+    },
+    "permissions": [
+      "https://*.reddit.com/",
+      "https://old.reddit.com/",
+      "https://oauth.reddit.com/",
+      "https://mod.reddit.com/",
+      "cookies",
+      "tabs",
+      "storage",
+      "unlimitedStorage",
+      "notifications",
+      "webNavigation",
+      "alarms",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "icons": {
+      "16": "data/images/icon16.png",
+      "48": "data/images/icon48.png",
+      "128": "data/images/icon128.png"
+    },
+    "background": {
+      "scripts": [
+        "data/background/index.js"
+      ],
+      "persistent": true
+    },
+    "content_scripts": [
+      {
+        "run_at": "document_end",
+        "all_frames": true,
+        "matches": [
+          "https://*.reddit.com/*"
+        ],
+        "exclude_matches": [
+          "https://*.reddit.com/framedGild/*",
+          "https://*.reddit.com/framedModal/*",
+          "https://*.reddit.com/chat/*",
+          "https://*.reddit.com/account/sso/*",
+          "https://ads.reddit.com/*",
+          "https://*.reddit.com/*.json",
+          "https://*.reddit.com/*.json?*",
+          "https://*.reddit.com/*.json-html",
+          "https://*.reddit.com/*.json-html?*"
+        ],
+        "css": [
+          "data/styles/toolbox.css",
+          "data/styles/tbui.css",
+          "data/styles/devtools.css",
+          "data/styles/support.css",
+          "data/styles/comment.css",
+          "data/styles/old_comment.css",
+          "data/styles/newmodmailpro.css",
+          "data/styles/removalreasons.css",
+          "data/styles/nukecomments.css",
+          "data/styles/personalnotes.css",
+          "data/styles/queuetools.css",
+          "data/styles/old_queuetools.css",
+          "data/styles/achievements.css",
+          "data/styles/modbar.css",
+          "data/styles/historybutton.css",
+          "data/styles/notifier.css",
+          "data/styles/usernotes.css",
+          "data/styles/config.css",
+          "data/styles/profile.css",
+          "data/styles/macros.css",
+          "data/styles/queue_overlay.css",
+          "data/styles/modmatrix.css",
+          "data/styles/modnotes.css",
+          "data/styles/codemirror/codemirror.css",
+          "data/styles/codemirror/dialog.css",
+          "data/styles/codemirror/fullscreen.css",
+          "data/styles/codemirror/matchesonscrollbar.css",
+          "data/styles/codemirror/show-hint.css",
+          "data/styles/codemirror/themes.css"
+        ],
+        "js": [
+          "data/init.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "web_accessible_resources": [
+      "/data/styles/font/MaterialIcons-Regular.woff2",
+      "/data/styles/font/MaterialIcons-Regular.woff",
+      "/data/styles/font/MaterialIcons-Regular.ttf",
+      "/data/images/balloon.png",
+      "/data/images/snoo_up.png",
+      "/data/images/snoo_splat.png",
+      "/data/images/snoo_uh_oh.png",
+      "/data/images/snoo_running.gif"
+    ],
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://telemetry.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.014,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxr8m2l-3iin90",
+      "report_seq": 10,
+      "t_wall": 1795709780171
+    },
+    {
+      "ts": 0.021,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxr8m2l-3iin90",
+      "report_seq": 11,
+      "t_wall": 1795709780178
+    },
+    {
+      "ts": 1.062,
+      "url": "http://telemetry.test/ingest",
+      "method": "POST",
+      "body_len": 99,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxr8m2l-3iin90",
+      "report_seq": 13,
+      "t_wall": 1795709781219
+    },
+    {
+      "ts": 2.281,
+      "url": "http://telemetry.test/ingest",
+      "method": "POST",
+      "body_len": 99,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxr8m2l-3iin90",
+      "report_seq": 15,
+      "t_wall": 1795709782438
+    }
+  ],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.011,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxr8m2l-3iin90",
+      "report_seq": 2,
+      "t_wall": 1795709780168
+    },
+    {
+      "ts": 0.012,
+      "api": "browser.alarms.onAlarm.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxr8m2l-3iin90",
+      "report_seq": 3,
+      "t_wall": 1795709780169
+    },
+    {
+      "ts": 0.012,
+      "api": "browser.notifications.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxr8m2l-3iin90",
+      "report_seq": 4,
+      "t_wall": 1795709780169
+    },
+    {
+      "ts": 0.012,
+      "api": "browser.webNavigation.onReferenceFragmentUpdated.addListener",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "url"
+          ],
+          "url": [
+            "object"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxr8m2l-3iin90",
+      "report_seq": 6,
+      "t_wall": 1795709780169
+    },
+    {
+      "ts": 0.012,
+      "api": "browser.notifications.onClosed.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxr8m2l-3iin90",
+      "report_seq": 5,
+      "t_wall": 1795709780169
+    },
+    {
+      "ts": 0.013,
+      "api": "browser.webNavigation.onHistoryStateUpdated.addListener",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "url"
+          ],
+          "url": [
+            "object"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxr8m2l-3iin90",
+      "report_seq": 7,
+      "t_wall": 1795709780170
+    },
+    {
+      "ts": 0.013,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxr8m2l-3iin90",
+      "report_seq": 8,
+      "t_wall": 1795709780170
+    },
+    {
+      "ts": 0.013,
+      "api": "chrome.webNavigation.onCompleted.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxr8m2l-3iin90",
+      "report_seq": 9,
+      "t_wall": 1795709780170
+    },
+    {
+      "ts": 1.061,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxr8m2l-3iin90",
+      "report_seq": 12,
+      "t_wall": 1795709781218
+    },
+    {
+      "ts": 1.216,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxr8mw4-35q4o1",
+      "report_seq": 2,
+      "t_wall": 1795709782437
+    },
+    {
+      "ts": 2.281,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxr8m2l-3iin90",
+      "report_seq": 14,
+      "t_wall": 1795709782438
+    }
+  ]
+}

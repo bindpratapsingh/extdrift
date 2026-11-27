@@ -1,0 +1,416 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{d6ae963b-906b-4ebe-9d91-ef1cb6f770c9}",
+    "name": "Downloader for Reddit - RedditGrab",
+    "version": "1.2.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T05:41:05Z",
+    "duration_s": 17.05,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "content-scripts/download-button.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 54407,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "telemetry.test",
+        "method": "POST",
+        "path": "http://telemetry.test/ingest",
+        "body_len": 63,
+        "body_preview": "{\"cookies\":1,\"page_cookie\":\"session=demo-session-token-abc123\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Downloader for Reddit - RedditGrab",
+    "description": "Download images and videos from Reddit posts (including Redgifs)",
+    "version": "1.2.1",
+    "icons": {
+      "16": "icon/16.png",
+      "32": "icon/32.png",
+      "48": "icon/48.png",
+      "96": "icon/96.png",
+      "128": "icon/128.png"
+    },
+    "permissions": [
+      "downloads",
+      "activeTab",
+      "storage",
+      "tabs",
+      "*://*.reddit.com/*",
+      "*://*.redd.it/*",
+      "*://*.redgifs.com/*",
+      "*://api.redgifs.com/*",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{d6ae963b-906b-4ebe-9d91-ef1cb6f770c9}"
+      }
+    },
+    "content_security_policy": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';",
+    "web_accessible_resources": [
+      "ffmpeg/*",
+      "content-scripts/download-button.css"
+    ],
+    "browser_action": {},
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "sidebar_action": {
+      "default_panel": "sidepanel.html",
+      "browser_style": false,
+      "default_icon": {
+        "16": "/icon/16.png",
+        "32": "/icon/32.png",
+        "48": "/icon/48.png",
+        "96": "/icon/96.png",
+        "128": "/icon/128.png"
+      },
+      "default_title": "RedditGrab",
+      "open_at_install": false
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*.reddit.com/*"
+        ],
+        "js": [
+          "content-scripts/download-button.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://telemetry.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 2.659,
+      "url": "http://telemetry.test/ingest",
+      "method": "POST",
+      "body_len": 63,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyjzlig-bbn5n3",
+      "report_seq": 19,
+      "t_wall": 1795758071051
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.603,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyjzmbo-eaau1s",
+      "report_seq": 2,
+      "t_wall": 1795758071047
+    }
+  ],
+  "storage": [
+    {
+      "ts": 0.009,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:folderDestination"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyjzlig-bbn5n3",
+      "report_seq": 6,
+      "t_wall": 1795758068401
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:filenamePattern"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyjzlig-bbn5n3",
+      "report_seq": 7,
+      "t_wall": 1795758068402
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:processedPostIds"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyjzlig-bbn5n3",
+      "report_seq": 8,
+      "t_wall": 1795758068402
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:useGalleryFolders"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyjzlig-bbn5n3",
+      "report_seq": 9,
+      "t_wall": 1795758068402
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:addTitleToImages"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyjzlig-bbn5n3",
+      "report_seq": 10,
+      "t_wall": 1795758068402
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:addTitleToVideos"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyjzlig-bbn5n3",
+      "report_seq": 11,
+      "t_wall": 1795758068402
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:useDateRange"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyjzlig-bbn5n3",
+      "report_seq": 12,
+      "t_wall": 1795758068402
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:dateRangeStart"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyjzlig-bbn5n3",
+      "report_seq": 13,
+      "t_wall": 1795758068402
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:dateRangeEnd"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyjzlig-bbn5n3",
+      "report_seq": 14,
+      "t_wall": 1795758068402
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:darkMode"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyjzlig-bbn5n3",
+      "report_seq": 15,
+      "t_wall": 1795758068402
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:showDownloadedMarkers"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyjzlig-bbn5n3",
+      "report_seq": 16,
+      "t_wall": 1795758068402
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:markDownloadedAsVisited"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyjzlig-bbn5n3",
+      "report_seq": 17,
+      "t_wall": 1795758068402
+    },
+    {
+      "ts": 2.657,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyjzlig-bbn5n3",
+      "report_seq": 18,
+      "t_wall": 1795758071049
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.008,
+      "api": "browser.runtime.onConnect.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyjzlig-bbn5n3",
+      "report_seq": 2,
+      "t_wall": 1795758068400
+    },
+    {
+      "ts": 0.008,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyjzlig-bbn5n3",
+      "report_seq": 3,
+      "t_wall": 1795758068400
+    },
+    {
+      "ts": 0.008,
+      "api": "browser.browserAction.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyjzlig-bbn5n3",
+      "report_seq": 4,
+      "t_wall": 1795758068400
+    },
+    {
+      "ts": 0.008,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyjzlig-bbn5n3",
+      "report_seq": 5,
+      "t_wall": 1795758068400
+    },
+    {
+      "ts": 1.604,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyjzmbo-eaau1s",
+      "report_seq": 3,
+      "t_wall": 1795758071048
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{569456be-2850-4f7e-b669-71e55140ee0a}",
+    "name": "Redirect AMP to HTML",
+    "version": "2.1.0"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T09:53:44Z",
+    "duration_s": 16.05,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "scripts/redirector.js",
+        "scripts/amp2html.js"
+      ],
+      "proxy_port": 61094,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "version": "2.1.0",
+    "name": "Redirect AMP to HTML",
+    "description": "Automatically redirects AMP pages to their canonical HTML equivalent.",
+    "short_name": "amp2html",
+    "author": "Daniel Aleksandersen",
+    "homepage_url": "https://www.daniel.priv.no/web-extensions/amp2html.html",
+    "icons": {
+      "48": "assets/icon_48.png",
+      "256": "assets/icon_256.png"
+    },
+    "permissions": [
+      "*://t.co/*",
+      "https://bing-amp.com/c/*",
+      "https://*.bing-amp.com/c/*",
+      "https://cdn.ampproject.org/c/*",
+      "https://*.cdn.ampproject.org/c/*",
+      "https://www.bing.com/amp/*",
+      "https://www.google.com/amp/*",
+      "webRequest",
+      "webRequestBlocking",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "scripts/redirector.js"
+      ]
+    },
+    "applications": {
+      "gecko": {
+        "id": "{569456be-2850-4f7e-b669-71e55140ee0a}",
+        "strict_min_version": "60.0"
+      }
+    },
+    "incognito": "spanning",
+    "content_scripts": [
+      {
+        "js": [
+          "scripts/amp2html.js"
+        ],
+        "matches": [
+          "http://*/*",
+          "https://*/*"
+        ],
+        "run_at": "document_end"
+      }
+    ]
+  },
+  "network": [],
+  "dom": [
+    {
+      "ts": 2.183,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 3,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxdkn1a-4ps877",
+      "report_seq": 2,
+      "t_wall": 1795686828837
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.006,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "https://www.bing.com/amp/*",
+            "https://www.google.com/amp/*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxdkm89-32pzsa",
+      "report_seq": 2,
+      "t_wall": 1795686825615
+    },
+    {
+      "ts": 0.006,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "https://cdn.ampproject.org/c/*",
+            "https://*.cdn.ampproject.org/c/*",
+            "https://bing-amp.com/c/*",
+            "https://*.bing-amp.com/c/*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxdkm89-32pzsa",
+      "report_seq": 3,
+      "t_wall": 1795686825615
+    },
+    {
+      "ts": 0.006,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "*://t.co/*?amp=1"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxdkm89-32pzsa",
+      "report_seq": 4,
+      "t_wall": 1795686825615
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "add-custom-search-engine",
+    "name": "Add custom search engine",
+    "version": "4.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-25T17:39:00Z",
+    "duration_s": 15.89,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 58417,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "usagedata.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "description": "Add a custom search engine to the list of available search engines in the search bar.",
+    "manifest_version": 2,
+    "name": "Add custom search engine",
+    "version": "4.1",
+    "browser_action": {
+      "default_icon": {
+        "16": "icons/search16.png",
+        "32": "icons/search32.png",
+        "64": "icons/search64.png",
+        "96": "icons/search96.png"
+      },
+      "default_title": "Add custom search engine"
+    },
+    "commands": {
+      "_execute_browser_action": {
+        "suggested_key": {
+          "default": "Ctrl+Shift+F"
+        },
+        "description": "Add custom search engine"
+      }
+    },
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "icons": {
+      "16": "icons/search16.png",
+      "32": "icons/search32.png",
+      "64": "icons/search64.png",
+      "96": "icons/search96.png"
+    },
+    "permissions": [
+      "https://paste.mozilla.org/api/",
+      "search",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "options_ui": {
+      "page": "/search.html",
+      "browser_style": false,
+      "open_in_tab": true
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://usagedata.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [],
+  "dom": [
+    {
+      "ts": 1.631,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwwer4x4-no2g3",
+      "report_seq": 2,
+      "t_wall": 1795628344839
+    }
+  ],
+  "storage": [
+    {
+      "ts": 2.682,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwwer43y-60vmf0",
+      "report_seq": 4,
+      "t_wall": 1795628344840
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.008,
+      "api": "browser.browserAction.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwwer43y-60vmf0",
+      "report_seq": 2,
+      "t_wall": 1795628342166
+    },
+    {
+      "ts": 0.009,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwwer43y-60vmf0",
+      "report_seq": 3,
+      "t_wall": 1795628342167
+    },
+    {
+      "ts": 1.631,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwwer4x4-no2g3",
+      "report_seq": 3,
+      "t_wall": 1795628344839
+    }
+  ]
+}

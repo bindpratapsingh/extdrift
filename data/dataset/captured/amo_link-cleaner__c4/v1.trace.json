@@ -1,0 +1,155 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "link-cleaner",
+    "name": "Link Cleaner",
+    "version": "1.0"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T16:06:12Z",
+    "duration_s": 15.9,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js"
+      ],
+      "proxy_port": 54575,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Link Cleaner",
+    "version": "1.0",
+    "description": "Clean URLs that are about to be visited from utm_* parameters.\n\nAlso cleans tracking parameters on item pages of aliexpress and amazon sites.",
+    "permissions": [
+      "webRequest",
+      "webRequestBlocking",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    }
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.005,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "<all_urls>"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxqvlx2-6z11u4",
+      "report_seq": 2,
+      "t_wall": 1795709173435
+    },
+    {
+      "ts": 0.005,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "*://*.aliexpress.com/item/*.html*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxqvlx2-6z11u4",
+      "report_seq": 4,
+      "t_wall": 1795709173435
+    },
+    {
+      "ts": 0.005,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "*://*.amazon.com/dp/*",
+            "*://*.amazon.ca/dp/*",
+            "*://*.amazon.co.jp/dp/*",
+            "*://*.amazon.co.uk/dp/*",
+            "*://*.amazon.cn/dp/*",
+            "*://*.amazon.de/dp/*",
+            "*://*.amazon.fr/dp/*",
+            "*://*.amazon.in/dp/*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxqvlx2-6z11u4",
+      "report_seq": 3,
+      "t_wall": 1795709173435
+    }
+  ]
+}

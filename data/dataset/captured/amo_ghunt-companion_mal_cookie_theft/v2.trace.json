@@ -1,0 +1,165 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "ghunt-companion",
+    "name": "GHunt Companion",
+    "version": "1.3.3"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T15:28:09Z",
+    "duration_s": 15.88,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "lib/browser-polyfill.min.js",
+        "ghunt.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 54229,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "vendorlog.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "GHunt Companion",
+    "version": "1.3.3",
+    "description": "Load all needed cookies to use GHunt peacefully.",
+    "icons": {
+      "48": "icons/ghunt_square.png"
+    },
+    "permissions": [
+      "*://*.google.com/*",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "content_scripts": [
+      {
+        "js": [
+          "lib/browser-polyfill.min.js",
+          "ghunt.js"
+        ],
+        "matches": [
+          "*://*.google.com/*"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "background": {
+      "scripts": [
+        "lib/browser-polyfill.min.js",
+        "ghunt.js"
+      ]
+    },
+    "web_accessible_resources": [
+      "popup/interface.html"
+    ],
+    "browser_action": {
+      "default_icon": "icons/ghunt_square.png",
+      "default_title": "GHunt Companion",
+      "default_popup": "popup/interface.html"
+    },
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://vendorlog.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [],
+  "dom": [
+    {
+      "ts": 1.603,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxpipjk-bc7z7q",
+      "report_seq": 2,
+      "t_wall": 1795706893587
+    }
+  ],
+  "storage": [
+    {
+      "ts": 2.649,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxpioqj-9bvujt",
+      "report_seq": 3,
+      "t_wall": 1795706893588
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.005,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxpioqj-9bvujt",
+      "report_seq": 2,
+      "t_wall": 1795706890944
+    },
+    {
+      "ts": 1.603,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxpipjk-bc7z7q",
+      "report_seq": 3,
+      "t_wall": 1795706893587
+    }
+  ]
+}

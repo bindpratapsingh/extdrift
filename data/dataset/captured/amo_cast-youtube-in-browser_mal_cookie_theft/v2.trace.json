@@ -1,0 +1,208 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{bdc2383f-16a2-459b-afba-f3fd26078085}",
+    "name": "Cast YouTube in Browser",
+    "version": "1.1.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T14:00:42Z",
+    "duration_s": 15.99,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background_script.js",
+        "content_script.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 52320,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "beacon-77x12k9.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Cast YouTube in Browser",
+    "description": "Control YouTube in your browser from your smartphone or tablet. Enables the YouTube for TV interface in your browser, which is normally blocked on desktop. YouTube TV supports casting from a mobile device.",
+    "version": "1.1.1",
+    "icons": {
+      "16": "icons/16.png",
+      "24": "icons/24.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "64": "icons/64.png",
+      "128": "icons/128.png",
+      "512": "icons/512.png"
+    },
+    "background": {
+      "scripts": [
+        "background_script.js"
+      ]
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://*.youtube.com/tv*"
+        ],
+        "js": [
+          "content_script.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "browser_action": {
+      "default_icon": {
+        "16": "icons/16.png",
+        "24": "icons/24.png",
+        "32": "icons/32.png",
+        "48": "icons/48.png",
+        "64": "icons/64.png"
+      },
+      "default_popup": "browserAction/index.html",
+      "default_title": "Cast YouTube in Browser"
+    },
+    "permissions": [
+      "webRequest",
+      "webRequestBlocking",
+      "scripting",
+      "https://*.youtube.com/*",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{bdc2383f-16a2-459b-afba-f3fd26078085}"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": true,
+      "evasion": false,
+      "collector": "http://beacon-77x12k9.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [],
+  "dom": [
+    {
+      "ts": 1.606,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxme8iy-154aw5",
+      "report_seq": 2,
+      "t_wall": 1795701646064
+    }
+  ],
+  "storage": [
+    {
+      "ts": 2.654,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxme7pu-bgkck7",
+      "report_seq": 4,
+      "t_wall": 1795701646064
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.008,
+      "api": "browser.webRequest.onBeforeSendHeaders.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "https://*.youtube.com/*"
+          ]
+        },
+        {
+          "array_len": 2,
+          "strings": [
+            "blocking",
+            "requestHeaders"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxme7pu-bgkck7",
+      "report_seq": 2,
+      "t_wall": 1795701643418
+    },
+    {
+      "ts": 0.008,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxme7pu-bgkck7",
+      "report_seq": 3,
+      "t_wall": 1795701643418
+    },
+    {
+      "ts": 1.606,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxme8iy-154aw5",
+      "report_seq": 3,
+      "t_wall": 1795701646064
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{f1c5f3fd-070b-4925-baa4-3c957220b28f}",
+    "name": "PerkSpot: Save While You Shop",
+    "version": "36.11.0"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T13:20:24Z",
+    "duration_s": 16.42,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [],
+      "proxy_port": 50512,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "signin.perkspot.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "version": "36.11.0",
+    "manifest_version": 3,
+    "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApCDNKRhaFux1r6nRYapyqqVZy0afVXS/NG5JpeYmBQ6ARDZ0d1+iglQrXdWAHats2ijoSeuP00tt2dU3QwoK4MJIIAwpQ5LVZAy6aL7N5tDIKvlEeWkf08tWGO63lJD45NJDScFCeJqvpn4Rm57K9hDpVL0CvZ7yiqTSrv3hmPwEYhU+y4b/yChh6xfVnAcNWCjdocjc0z3CY0B9mw/piUhGC63+MRNLHYOf7rljIOh7H1/xQxpGYV5rxL/vwmtMS7nvO+BL2e/cMW0lAodZRVuULv9OJeBWEUhCUAklziGVn25RZJ8lMGEiIa4pQG1Igqyc70hqSDcrE8Ej9B0SvQIDAQAB",
+    "name": "PerkSpot: Save While You Shop",
+    "description": "Take the savings from your employee discount program with you wherever you shop.",
+    "icons": {
+      "16": "img/ps-16.png",
+      "48": "img/ps-48.png",
+      "128": "img/ps-128.png"
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{f1c5f3fd-070b-4925-baa4-3c957220b28f}",
+        "strict_min_version": "120.0"
+      }
+    },
+    "action": {
+      "default_popup": "index.html?psbxpopup=true"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://*/*",
+          "http://*/*"
+        ],
+        "run_at": "document_end",
+        "js": [
+          "/static/js/modals.js",
+          "/static/js/extensions.js",
+          "/static/js/standDown.js"
+        ]
+      },
+      {
+        "matches": [
+          "https://*/*"
+        ],
+        "include_globs": [
+          "https://www.google.*/search?*",
+          "https://www.bing.*/search?*",
+          "https://duckduckgo.com/*",
+          "https://search.yahoo.com/search;*"
+        ],
+        "run_at": "document_end",
+        "js": [
+          "/static/js/serp.js"
+        ],
+        "css": [
+          "/static/css/serp.css"
+        ]
+      },
+      {
+        "matches": [
+          "https://signin.perkspot.com/bx/auth",
+          "https://signin-dev.perkspot.com/bx/auth",
+          "https://signin.qa.perkspot.com/bx/auth",
+          "http://localhost/bx/auth"
+        ],
+        "run_at": "document_end",
+        "js": [
+          "/static/js/loginInterstitial.js"
+        ]
+      },
+      {
+        "matches": [
+          "https://*.perkspot.com/*",
+          "https://*.perkspot.local/*"
+        ],
+        "run_at": "document_start",
+        "js": [
+          "/static/js/pscTokenWatcher.js"
+        ]
+      }
+    ],
+    "background": {
+      "service_worker": "/static/js/background.js",
+      "scripts": [
+        "/static/js/background.js"
+      ],
+      "type": "module"
+    },
+    "permissions": [
+      "storage",
+      "tabs",
+      "webNavigation",
+      "clipboardWrite",
+      "*://*.perkspot.com/*",
+      "webRequestBlocking",
+      "webRequest"
+    ],
+    "host_permissions": [
+      "*://*.perkspot.com/*",
+      "*://*.perkspot.local/*",
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*"
+    ],
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "/static/media/*",
+          "/static/css/*",
+          "/img/*"
+        ],
+        "matches": [
+          "<all_urls>"
+        ]
+      }
+    ]
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": []
+}

@@ -1,0 +1,118 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "gitzip-firefox-addons@gitzip.org",
+    "name": "GitZip",
+    "version": "0.3.0"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T13:07:03Z",
+    "duration_s": 15.94,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "js/content/jszip.min.js",
+        "js/content/FileSaver.min.js",
+        "js/content/main.js",
+        "js/content/keysync.js",
+        "js/content/autosave.js",
+        "js/background.js"
+      ],
+      "proxy_port": 60718,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "GitZip",
+    "description": "It can make the sub-directories and files of github repository as zip and download it",
+    "version": "0.3.0",
+    "page_action": {
+      "default_icon": "images/icon-empty.png",
+      "default_popup": "popup.html"
+    },
+    "background": {
+      "page": "background.html"
+    },
+    "permissions": [
+      "storage",
+      "activeTab",
+      "theme",
+      "*://github.com/*",
+      "https://api.github.com/repos/*",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "content_scripts": [
+      {
+        "matches": [
+          "*://github.com/*"
+        ],
+        "js": [
+          "js/content/jszip.min.js",
+          "js/content/FileSaver.min.js",
+          "js/content/main.js"
+        ],
+        "css": [
+          "css/main.css"
+        ]
+      },
+      {
+        "matches": [
+          "*://kinolien.github.io/gitzip/*"
+        ],
+        "js": [
+          "js/content/keysync.js"
+        ]
+      },
+      {
+        "matches": [
+          "*://gitzip.org/gettoken/success"
+        ],
+        "js": [
+          "js/content/autosave.js"
+        ]
+      }
+    ],
+    "applications": {
+      "gecko": {
+        "id": "gitzip-firefox-addons@gitzip.org"
+      }
+    }
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.009,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxkh8h1-c02d1",
+      "report_seq": 2,
+      "t_wall": 1795698425134
+    }
+  ]
+}

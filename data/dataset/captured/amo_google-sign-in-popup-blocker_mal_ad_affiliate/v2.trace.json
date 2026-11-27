@@ -1,0 +1,157 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{ce25b613-ecd1-47e0-9492-c0260efb633c}",
+    "name": "Google Sign-in Popup Blocker",
+    "version": "1.0.4"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T12:58:57Z",
+    "duration_s": 15.9,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "google_signin_remover.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 57306,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "beacons.test",
+        "method": "GET",
+        "path": "http://beacons.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Google Sign-in Popup Blocker",
+    "version": "1.0.4",
+    "description": "Disables the \"Sign in with Google\" popup.",
+    "icons": {
+      "16": "icons/extension_logo.svg",
+      "48": "icons/extension_logo.svg",
+      "96": "icons/extension_logo.svg",
+      "128": "icons/extension_logo.svg"
+    },
+    "background": {
+      "scripts": [
+        "google_signin_remover.js"
+      ]
+    },
+    "permissions": [
+      "<all_urls>",
+      "webRequest",
+      "webRequestBlocking",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{ce25b613-ecd1-47e0-9492-c0260efb633c}"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": true,
+      "evasion": false,
+      "collector": "http://beacons.test/ingest",
+      "send_mode": "get_query"
+    }
+  },
+  "network": [
+    {
+      "ts": 1.618,
+      "url": "http://beacons.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxk6u8y-5r87nd",
+      "report_seq": 2,
+      "t_wall": 1795697941748
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.004,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxk6u8y-5r87nd",
+      "report_seq": 3,
+      "t_wall": 1795697942134
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.006,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "https://accounts.google.com/gsi/client/*",
+            "https://accounts.google.com/gsi/client?*",
+            "https://accounts.google.com/gsi/client",
+            "https://static.licdn.com/aero-v1/sc/h/29rdkxlvag0d3cpj96fiilbju",
+            "https://static.licdn.com/sc/h/aofke6z5sqc44bjlvj6yr05c8"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxk6tfw-bmdx5z",
+      "report_seq": 2,
+      "t_wall": 1795697939090
+    }
+  ]
+}

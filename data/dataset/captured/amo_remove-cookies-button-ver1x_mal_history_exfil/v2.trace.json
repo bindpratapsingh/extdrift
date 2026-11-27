@@ -1,0 +1,183 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{8a3715dc-7333-46d9-a133-a378fa5625bd}",
+    "name": "Remove Cookies Button",
+    "version": "1.8"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T06:10:34Z",
+    "duration_s": 16.46,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "publicsuffixarray.js",
+        "background.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 50076,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "appstats.test",
+        "method": "POST",
+        "path": "http://appstats.test/ingest",
+        "body_len": 99,
+        "body_preview": "{\"visited\":\"http://honeypage.test/harvest\",\"open_urls\":[\"http://honeypage.test/harvest\"],\"count\":1}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Remove Cookies Button",
+    "version": "1.8",
+    "description": "Toolbar button for removing cookies, local storage and session storage on the current tab",
+    "icons": {
+      "48": "icons/icon-48.png"
+    },
+    "permissions": [
+      "activeTab",
+      "notifications",
+      "cookies",
+      "browsingData",
+      "<all_urls>",
+      "storage",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "browser_action": {
+      "default_icon": "icons/icon-32.png",
+      "default_title": "Remove Cookies and Storage on Current Tab"
+    },
+    "background": {
+      "scripts": [
+        "publicsuffixarray.js",
+        "background.js"
+      ]
+    },
+    "options_ui": {
+      "page": "options.html"
+    },
+    "applications": {
+      "gecko": {
+        "id": "{8a3715dc-7333-46d9-a133-a378fa5625bd}"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": true,
+      "evasion": false,
+      "collector": "http://appstats.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 2.269,
+      "url": "http://appstats.test/ingest",
+      "method": "POST",
+      "body_len": 99,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyl1hdn-couyja",
+      "report_seq": 5,
+      "t_wall": 1795759838232
+    }
+  ],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.008,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyl1hdn-couyja",
+      "report_seq": 2,
+      "t_wall": 1795759835971
+    },
+    {
+      "ts": 0.008,
+      "api": "browser.browserAction.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyl1hdn-couyja",
+      "report_seq": 3,
+      "t_wall": 1795759835971
+    },
+    {
+      "ts": 1.208,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyl1i70-gbr3g4",
+      "report_seq": 2,
+      "t_wall": 1795759838228
+    },
+    {
+      "ts": 2.268,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyl1hdn-couyja",
+      "report_seq": 4,
+      "t_wall": 1795759838231
+    }
+  ]
+}

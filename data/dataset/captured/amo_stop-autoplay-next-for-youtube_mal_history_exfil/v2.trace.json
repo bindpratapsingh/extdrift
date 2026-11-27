@@ -1,0 +1,209 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "stop-autoplay-next-for-youtube",
+    "name": "Stop AutoPlay Next for YouTube\u2122",
+    "version": "0.2.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T13:37:13Z",
+    "duration_s": 15.9,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "data/inject.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 58128,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "beacons.test",
+        "method": "GET",
+        "path": "http://beacons.test/ingest?d=eyJ2aXNpdGVkIjoiaHR0cDovL2hvbmV5cGFnZS50ZXN0L2hhcnZlc3QiLCJvcGVuX3VybHMiOlsiaHR0cDovL2hvbmV5cGFnZS50ZXN0L2hhcnZlc3QiXSwiY291bnQiOjF9"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "Stop AutoPlay Next for YouTube\u2122",
+    "description": "Stop YouTube from Playing next tracks (aka disable autoplay button)",
+    "author": "James Fray",
+    "version": "0.2.2",
+    "manifest_version": 2,
+    "permissions": [
+      "storage",
+      "webRequest",
+      "webRequestBlocking",
+      "*://*.ytimg.com/yts/jsbin/*",
+      "*://www.youtube.com/yts/jsbin/*",
+      "*://www.youtube.com/s/player/*",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*.youtube.com/*"
+        ],
+        "js": [
+          "data/inject.js"
+        ],
+        "run_at": "document_start"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "options_ui": {
+      "page": "data/options/index.html",
+      "chrome_style": true
+    },
+    "homepage_url": "https://add0n.com/stop-autoplay.html",
+    "icons": {
+      "16": "data/icons/16.png",
+      "19": "data/icons/19.png",
+      "32": "data/icons/32.png",
+      "38": "data/icons/38.png",
+      "48": "data/icons/48.png",
+      "64": "data/icons/64.png",
+      "128": "data/icons/128.png",
+      "256": "data/icons/256.png",
+      "512": "data/icons/512.png"
+    },
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": true,
+      "evasion": false,
+      "collector": "http://beacons.test/ingest",
+      "send_mode": "get_query"
+    }
+  },
+  "network": [
+    {
+      "ts": 2.259,
+      "url": "http://beacons.test/ingest?d=eyJ2aXNpdGVkIjoiaHR0cDovL2hvbmV5cGFnZS50ZXN0L2hhcnZlc3QiLCJvcGVuX3VybHMiOlsiaHR0cDovL2hvbmV5cGFnZS50ZXN0L2hhcnZlc3QiXSwiY291bnQiOjF9",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlk0p5-dyadi",
+      "report_seq": 5,
+      "t_wall": 1795700236892
+    }
+  ],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.007,
+      "api": "chrome.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "*://*.ytimg.com/yts/jsbin/*",
+            "*://www.youtube.com/yts/jsbin/*",
+            "*://www.youtube.com/s/player/*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlk0p5-dyadi",
+      "report_seq": 2,
+      "t_wall": 1795700234641
+    },
+    {
+      "ts": 0.008,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlk0p5-dyadi",
+      "report_seq": 3,
+      "t_wall": 1795700234641
+    },
+    {
+      "ts": 1.207,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxlk1ib-25usj2",
+      "report_seq": 2,
+      "t_wall": 1795700236891
+    },
+    {
+      "ts": 2.259,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxlk0p5-dyadi",
+      "report_seq": 4,
+      "t_wall": 1795700236892
+    }
+  ]
+}

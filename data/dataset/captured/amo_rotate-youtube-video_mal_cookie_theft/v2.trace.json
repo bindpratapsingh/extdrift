@@ -1,0 +1,422 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{075e8f87-f625-445c-926e-e2411df98fba}",
+    "name": "Rotate Youtube Video",
+    "version": "6.2.1.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T08:41:03Z",
+    "duration_s": 17.08,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "content-script/main.js",
+        "extdrift_cs.js",
+        "background.js",
+        "extdrift_bg.js"
+      ],
+      "proxy_port": 64253,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "tmp-5a4b3c2d1e.test",
+        "method": "POST",
+        "path": "http://tmp-5a4b3c2d1e.test/ingest",
+        "body_len": 63,
+        "body_preview": "{\"cookies\":1,\"page_cookie\":\"session=demo-session-token-abc123\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 3,
+    "name": "Rotate Youtube Video",
+    "version": "6.2.1.2",
+    "description": "Toolbar button for easier Rotate, Zoom, Mirror or ABLoop Youtube video",
+    "icons": {
+      "48": "icons/logo_48.png",
+      "64": "icons/logo_64.png",
+      "96": "icons/logo_96.png"
+    },
+    "options_ui": {
+      "page": "options/index.html",
+      "open_in_tab": true
+    },
+    "background": {
+      "page": "background.html"
+    },
+    "action": {
+      "default_popup": "popup/index.html"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://www.youtube.com/*"
+        ],
+        "css": [
+          "content-script/main.css"
+        ],
+        "js": [
+          "content-script/main.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "permissions": [
+      "tabs",
+      "webNavigation",
+      "storage",
+      "management",
+      "scripting",
+      "cookies"
+    ],
+    "host_permissions": [
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*",
+      "https://www.youtube.com/*"
+    ],
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "/tensorflow/model/model.json",
+          "/tensorflow/model/group1-shard1of3.bin",
+          "/tensorflow/model/group1-shard2of3.bin",
+          "/tensorflow/model/group1-shard3of3.bin"
+        ],
+        "matches": [
+          "https://www.youtube.com/*"
+        ]
+      }
+    ],
+    "content_security_policy": {
+      "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+    },
+    "commands": {
+      "show_options_page": {
+        "suggested_key": {
+          "default": "Ctrl+Shift+1",
+          "mac": "MacCtrl+Shift+1"
+        },
+        "description": "Show Options Page"
+      },
+      "rotate": {
+        "suggested_key": {
+          "default": "Ctrl+Shift+9",
+          "mac": "MacCtrl+Shift+9"
+        },
+        "description": "Rotate"
+      },
+      "mirror": {
+        "suggested_key": {
+          "default": "Ctrl+Shift+8",
+          "mac": "MacCtrl+Shift+8"
+        },
+        "description": "Mirror"
+      },
+      "zoom_in": {
+        "suggested_key": {
+          "default": "Ctrl+Shift+Period",
+          "mac": "MacCtrl+Shift+Period"
+        },
+        "description": "Zoom in"
+      },
+      "zoom_out": {
+        "suggested_key": {
+          "default": "Ctrl+Shift+Comma",
+          "mac": "MacCtrl+Shift+Comma"
+        },
+        "description": "Zoom out"
+      },
+      "move_left": {
+        "suggested_key": {
+          "default": "Ctrl+Shift+Left",
+          "mac": "MacCtrl+Shift+Left"
+        },
+        "description": "Move left"
+      },
+      "move_right": {
+        "suggested_key": {
+          "default": "Ctrl+Shift+Right",
+          "mac": "MacCtrl+Shift+Right"
+        },
+        "description": "Move right"
+      },
+      "move_up": {
+        "suggested_key": {
+          "default": "Ctrl+Shift+Up",
+          "mac": "MacCtrl+Shift+Up"
+        },
+        "description": "Move up"
+      },
+      "move_down": {
+        "suggested_key": {
+          "default": "Ctrl+Shift+Down",
+          "mac": "MacCtrl+Shift+Down"
+        },
+        "description": "Move down"
+      },
+      "reset": {
+        "suggested_key": {
+          "default": "Ctrl+Shift+7",
+          "mac": "MacCtrl+Shift+7"
+        },
+        "description": "Reset Zoom / Move / Mirror Options"
+      },
+      "centerZoomedVideo": {
+        "description": "Center Zoomed Video"
+      },
+      "setABLoopMarker": {
+        "description": "Set ABLoop Marker"
+      },
+      "setSingleABLoopMarker": {
+        "description": "Set Single ABLoop Marker"
+      },
+      "setSingleAToEndLoopMarker": {
+        "description": "Set Single A-to-End Loop Marker"
+      },
+      "startABLoop": {
+        "description": "Start/Restart ABLoop"
+      },
+      "stopABLoop": {
+        "description": "Stop ABLoop"
+      },
+      "toggleABLoopMenu": {
+        "description": "Toggle ABLoop Menu"
+      },
+      "clearAllMarkers": {
+        "description": "Clear All Markers"
+      }
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{075e8f87-f625-445c-926e-e2411df98fba}"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": true,
+      "evasion": false,
+      "collector": "http://tmp-5a4b3c2d1e.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 2.676,
+      "url": "http://tmp-5a4b3c2d1e.test/ingest",
+      "method": "POST",
+      "body_len": 63,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxaz6gm-7cyamh",
+      "report_seq": 12,
+      "t_wall": 1795682468842
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.608,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxaz7a6-9mva7w",
+      "report_seq": 2,
+      "t_wall": 1795682468838
+    }
+  ],
+  "storage": [
+    {
+      "ts": 2.674,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxaz6gm-7cyamh",
+      "report_seq": 11,
+      "t_wall": 1795682468840
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.008,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxaz6gm-7cyamh",
+      "report_seq": 2,
+      "t_wall": 1795682466174
+    },
+    {
+      "ts": 0.009,
+      "api": "chrome.permissions.onRemoved.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxaz6gm-7cyamh",
+      "report_seq": 3,
+      "t_wall": 1795682466175
+    },
+    {
+      "ts": 0.01,
+      "api": "chrome.permissions.contains",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "origins"
+          ],
+          "origins": [
+            "https://www.youtube.com/*"
+          ]
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxaz6gm-7cyamh",
+      "report_seq": 4,
+      "t_wall": 1795682466176
+    },
+    {
+      "ts": 0.01,
+      "api": "chrome.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxaz6gm-7cyamh",
+      "report_seq": 5,
+      "t_wall": 1795682466176
+    },
+    {
+      "ts": 0.01,
+      "api": "chrome.management.onEnabled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxaz6gm-7cyamh",
+      "report_seq": 6,
+      "t_wall": 1795682466176
+    },
+    {
+      "ts": 0.01,
+      "api": "chrome.tabs.onUpdated.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxaz6gm-7cyamh",
+      "report_seq": 7,
+      "t_wall": 1795682466176
+    },
+    {
+      "ts": 0.01,
+      "api": "chrome.webNavigation.onHistoryStateUpdated.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxaz6gm-7cyamh",
+      "report_seq": 8,
+      "t_wall": 1795682466176
+    },
+    {
+      "ts": 0.011,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxaz6gm-7cyamh",
+      "report_seq": 9,
+      "t_wall": 1795682466177
+    },
+    {
+      "ts": 0.013,
+      "api": "chrome.tabs.query",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "url"
+          ],
+          "url": [
+            "*://*.youtube.com/*"
+          ]
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxaz6gm-7cyamh",
+      "report_seq": 10,
+      "t_wall": 1795682466179
+    },
+    {
+      "ts": 1.608,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxaz7a6-9mva7w",
+      "report_seq": 3,
+      "t_wall": 1795682468838
+    }
+  ]
+}

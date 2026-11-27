@@ -1,0 +1,436 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "2026@spotify-adblock",
+    "name": "__MSG_name__",
+    "version": "2.0.7"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-25T18:00:40Z",
+    "duration_s": 15.83,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background/background.js",
+        "content/websocket_hook.js",
+        "content/content_script.js",
+        "content/share_panel.js",
+        "embed/embed_hook.js",
+        "embed/embed_content.js",
+        "content/embedded_spotify.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 64094,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "zq9-collector-7h.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 3,
+    "name": "__MSG_name__",
+    "author": "Spotify Adblock",
+    "short_name": "Spotify Adblock",
+    "description": "__MSG_description__",
+    "default_locale": "en",
+    "homepage_url": "https://open.spotify.com",
+    "version": "2.0.7",
+    "icons": {
+      "32": "images/icon-32.png",
+      "48": "images/icon-48.png",
+      "64": "images/icon-64.png",
+      "128": "images/icon-128.png"
+    },
+    "background": {
+      "scripts": [
+        "background/background.js"
+      ]
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://open.spotify.com/*"
+        ],
+        "js": [
+          "content/websocket_hook.js"
+        ],
+        "run_at": "document_start",
+        "world": "MAIN",
+        "all_frames": true
+      },
+      {
+        "matches": [
+          "https://open.spotify.com/*"
+        ],
+        "js": [
+          "content/content_script.js",
+          "content/share_panel.js"
+        ],
+        "css": [
+          "content/styles.css"
+        ],
+        "all_frames": true,
+        "run_at": "document_idle"
+      },
+      {
+        "matches": [
+          "https://open.spotify.com/embed/*"
+        ],
+        "js": [
+          "embed/embed_hook.js"
+        ],
+        "run_at": "document_start",
+        "world": "MAIN",
+        "all_frames": true
+      },
+      {
+        "matches": [
+          "https://open.spotify.com/embed/*"
+        ],
+        "js": [
+          "embed/embed_content.js"
+        ],
+        "run_at": "document_idle",
+        "all_frames": true
+      },
+      {
+        "matches": [
+          "*://*/*"
+        ],
+        "exclude_matches": [
+          "https://open.spotify.com/*"
+        ],
+        "js": [
+          "content/embedded_spotify.js"
+        ],
+        "run_at": "document_idle",
+        "all_frames": false
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "embed/rateus.html",
+          "images/icon-48.png",
+          "embed/modal.html"
+        ],
+        "matches": [
+          "https://open.spotify.com/*"
+        ]
+      },
+      {
+        "resources": [
+          "share/share.html",
+          "share/share.css",
+          "web_accessible_resources/noop-1s.mp4"
+        ],
+        "matches": [
+          "<all_urls>"
+        ]
+      }
+    ],
+    "action": {
+      "default_popup": "popup/popup.html",
+      "default_icon": {
+        "32": "images/icon-32.png",
+        "48": "images/icon-48.png",
+        "64": "images/icon-64.png",
+        "128": "images/icon-128.png"
+      },
+      "default_title": "Spotify Adblock"
+    },
+    "permissions": [
+      "declarativeNetRequest",
+      "scripting",
+      "storage",
+      "tabs",
+      "cookies"
+    ],
+    "declarative_net_request": {
+      "rule_resources": [
+        {
+          "id": "ruleset_0",
+          "enabled": true,
+          "path": "rules.json"
+        }
+      ]
+    },
+    "content_security_policy": {
+      "extension_pages": "script-src 'self'; object-src 'self'; frame-src *;"
+    },
+    "commands": {
+      "open_spotify": {
+        "suggested_key": {
+          "default": "Alt+S",
+          "windows": "Alt+S",
+          "mac": "Alt+S",
+          "chromeos": "Alt+S",
+          "linux": "Alt+S"
+        },
+        "description": "Press Alt + S to open Spotify (option + S for MacOS)"
+      }
+    },
+    "host_permissions": [
+      "*://*/*",
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*"
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "2026@spotify-adblock",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ]
+        }
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://zq9-collector-7h.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.006,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwwfiyzf-6hec3o",
+      "report_seq": 6,
+      "t_wall": 1795629641889
+    },
+    {
+      "ts": 0.012,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwwfiyzf-6hec3o",
+      "report_seq": 9,
+      "t_wall": 1795629641895
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.618,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwwfizsk-2d4xks",
+      "report_seq": 3,
+      "t_wall": 1795629644550
+    },
+    {
+      "ts": 2.009,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwwfizsk-2d4xks",
+      "report_seq": 5,
+      "t_wall": 1795629644941
+    }
+  ],
+  "storage": [
+    {
+      "ts": 0.006,
+      "api": "chrome.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        {
+          "array_len": 2,
+          "strings": [
+            "i",
+            "thankYouShown"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwwfizsk-2d4xks",
+      "report_seq": 2,
+      "t_wall": 1795629642938
+    },
+    {
+      "ts": 0.009,
+      "api": "chrome.storage.local.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "i"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwwfiyzf-6hec3o",
+      "report_seq": 7,
+      "t_wall": 1795629641892
+    },
+    {
+      "ts": 2.669,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwwfiyzf-6hec3o",
+      "report_seq": 10,
+      "t_wall": 1795629644552
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.006,
+      "api": "chrome.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwwfiyzf-6hec3o",
+      "report_seq": 2,
+      "t_wall": 1795629641889
+    },
+    {
+      "ts": 0.006,
+      "api": "chrome.storage.onChanged.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwwfiyzf-6hec3o",
+      "report_seq": 3,
+      "t_wall": 1795629641889
+    },
+    {
+      "ts": 0.006,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwwfiyzf-6hec3o",
+      "report_seq": 5,
+      "t_wall": 1795629641889
+    },
+    {
+      "ts": 0.006,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwwfiyzf-6hec3o",
+      "report_seq": 4,
+      "t_wall": 1795629641889
+    },
+    {
+      "ts": 0.011,
+      "api": "chrome.tabs.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "url",
+            "selected"
+          ],
+          "url": "https://open.spotify.com/"
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwwfiyzf-6hec3o",
+      "report_seq": 8,
+      "t_wall": 1795629641894
+    },
+    {
+      "ts": 1.618,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwwfizsk-2d4xks",
+      "report_seq": 4,
+      "t_wall": 1795629644550
+    }
+  ]
+}

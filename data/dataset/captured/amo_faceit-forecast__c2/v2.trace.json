@@ -1,0 +1,145 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "forecast-extension@terraminer.com",
+    "name": "FACEIT FORECAST",
+    "version": "2.0.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T07:12:36Z",
+    "duration_s": 15.92,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "src/background/worker.js",
+        "src/faceit/api/network-hook.js",
+        "forecast.js"
+      ],
+      "proxy_port": 60253,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "api.fforecast.net",
+        "method": "CONNECT"
+      },
+      {
+        "host": "api.fforecast.net",
+        "method": "CONNECT"
+      },
+      {
+        "host": "api.fforecast.dev",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 3,
+    "name": "FACEIT FORECAST",
+    "version": "2.0.1",
+    "description": "A convenient extension for detailed statistics on Faceit.",
+    "default_locale": "en",
+    "author": "TerraMiner",
+    "permissions": [
+      "storage"
+    ],
+    "optional_permissions": [
+      "clipboardWrite"
+    ],
+    "icons": {
+      "128": "src/visual/icons/logo128.png"
+    },
+    "action": {
+      "default_popup": "src/visual/popup.html",
+      "default_icon": {
+        "128": "src/visual/icons/logo128.png"
+      }
+    },
+    "content_security_policy": {
+      "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://cdn.fforecast.net https://cdn.fforecast.dev https://cdn2.fforecast.dev https://distribution.faceit-cdn.net https://assets.faceit-cdn.net; connect-src 'self' https://api.fforecast.net https://api.fforecast.dev https://api2.fforecast.dev https://auth.fforecast.net https://auth.fforecast.dev https://auth2.fforecast.dev https://cdn.fforecast.net https://cdn.fforecast.dev https://cdn2.fforecast.dev; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors https://www.faceit.com;"
+    },
+    "background": {
+      "scripts": [
+        "src/background/worker.js"
+      ],
+      "type": "module"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://www.faceit.com/*"
+        ],
+        "js": [
+          "src/faceit/api/network-hook.js"
+        ],
+        "run_at": "document_start",
+        "world": "MAIN"
+      },
+      {
+        "matches": [
+          "https://www.faceit.com/*"
+        ],
+        "js": [
+          "forecast.js"
+        ],
+        "run_at": "document_start"
+      }
+    ],
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "src/config/selectors.json",
+          "src/config/net.json",
+          "src/config/tuning.json",
+          "src/config/banners.json",
+          "src/config/metrics.json",
+          "src/config/mappool.json",
+          "src/config/selector-probe.json",
+          "_locales/en/forecast.json",
+          "src/visual/icons/logo128.png",
+          "src/visual/icons/logo.svg",
+          "src/visual/icons/rawlogo.svg",
+          "src/visual/icons/faceit-avatar-placeholder.svg",
+          "src/visual/popup.html"
+        ],
+        "matches": [
+          "https://www.faceit.com/*"
+        ]
+      }
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "forecast-extension@terraminer.com",
+        "strict_min_version": "128.0"
+      }
+    },
+    "host_permissions": [
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*"
+    ]
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": []
+}

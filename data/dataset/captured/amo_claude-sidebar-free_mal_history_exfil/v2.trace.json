@@ -1,0 +1,213 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{294b9016-c306-4f99-b4d4-d410e01e867f}",
+    "name": "Claude in Sidebar",
+    "version": "4.3.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T07:11:08Z",
+    "duration_s": 15.86,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "src/background.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 59975,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "appstats.test",
+        "method": "POST",
+        "path": "http://appstats.test/ingest",
+        "body_len": 99,
+        "body_preview": "{\"visited\":\"http://honeypage.test/harvest\",\"open_urls\":[\"http://honeypage.test/harvest\"],\"count\":1}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "claude.ai",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "sidebar_action": {
+      "default_panel": "src/sidebar/panel.html",
+      "default_title": "Claude",
+      "default_icon": {
+        "16": "src/icons/claude-16x16.png",
+        "32": "src/icons/claude-32x32.png",
+        "192": "src/icons/claude-192x192.png"
+      },
+      "browser_style": false
+    },
+    "commands": {
+      "_execute_sidebar_action": {
+        "suggested_key": {
+          "default": "Alt+Shift+C"
+        },
+        "description": "Toggle the Claude sidebar."
+      }
+    },
+    "browser_action": {
+      "default_icon": {
+        "16": "src/icons/claude-16x16.png",
+        "32": "src/icons/claude-32x32.png"
+      }
+    },
+    "browser_specific_settings": {
+      "gecko_android": {
+        "strict_min_version": "92.0"
+      },
+      "gecko": {
+        "strict_min_version": "100.0",
+        "id": "{294b9016-c306-4f99-b4d4-d410e01e867f}",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ]
+        }
+      }
+    },
+    "name": "Claude in Sidebar",
+    "icons": {
+      "16": "src/icons/claude-16x16.png",
+      "32": "src/icons/claude-32x32.png"
+    },
+    "background": {
+      "scripts": [
+        "src/background.js"
+      ]
+    },
+    "options_ui": {
+      "page": "src/options/options.html",
+      "browser_style": true
+    },
+    "version": "4.3.2",
+    "manifest_version": 2,
+    "permissions": [
+      "webRequest",
+      "webRequestBlocking",
+      "<all_urls>",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "description": "Open Claude in the sidebar to summarize, translate, and ask about any page without switching tabs. Chat with Anthropic Claude while ",
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": true,
+      "evasion": false,
+      "collector": "http://appstats.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 2.298,
+      "url": "http://appstats.test/ingest",
+      "method": "POST",
+      "body_len": 99,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx7ris5-dithc3",
+      "report_seq": 5,
+      "t_wall": 1795677072335
+    }
+  ],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.006,
+      "api": "browser.browserAction.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx7ris5-dithc3",
+      "report_seq": 2,
+      "t_wall": 1795677070043
+    },
+    {
+      "ts": 0.006,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx7ris5-dithc3",
+      "report_seq": 3,
+      "t_wall": 1795677070043
+    },
+    {
+      "ts": 1.216,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwx7rjm2-r7up",
+      "report_seq": 2,
+      "t_wall": 1795677072330
+    },
+    {
+      "ts": 2.294,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwx7ris5-dithc3",
+      "report_seq": 4,
+      "t_wall": 1795677072331
+    }
+  ]
+}

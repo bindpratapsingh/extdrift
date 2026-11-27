@@ -1,0 +1,766 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "@per-tab-volume-control-release",
+    "name": "Per-Tab Volume Control",
+    "version": "5.6.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T12:36:00Z",
+    "duration_s": 16.14,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "shared/protocol.js",
+        "shared/i18n.js",
+        "background.js",
+        "content_scripts/detection/play_hook_main.js",
+        "content_scripts/detection/volume_hook_main.js",
+        "content_scripts/utils/constants.js",
+        "content_scripts/utils/logger.js",
+        "content_scripts/core/state.js",
+        "content_scripts/core/element_state.js",
+        "content_scripts/sync/storage_sync.js",
+        "content_scripts/core/audio_context.js",
+        "content_scripts/core/source_capture.js",
+        "content_scripts/core/audio_pipeline.js",
+        "content_scripts/core/volume_controller.js",
+        "content_scripts/sync/volume_sync.js",
+        "content_scripts/sync/volume_ownership.js",
+        "content_scripts/detection/media_detector.js",
+        "content_scripts/features/compressor.js",
+        "content_scripts/main.js",
+        "content_scripts/volume_manager.js"
+      ],
+      "proxy_port": 63203,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 3,
+    "name": "Per-Tab Volume Control",
+    "version": "5.6.2",
+    "description": "Controls audio volume for individual tabs up to 500%",
+    "icons": {
+      "16": "icons/app-icon-16.png",
+      "32": "icons/app-icon-32.png",
+      "48": "icons/app-icon-48.png",
+      "128": "icons/app-icon-128.png",
+      "512": "icons/app-icon.png"
+    },
+    "permissions": [
+      "activeTab",
+      "scripting",
+      "storage",
+      "tabs"
+    ],
+    "host_permissions": [
+      "<all_urls>",
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "shared/protocol.js",
+        "shared/i18n.js",
+        "background.js"
+      ]
+    },
+    "action": {
+      "default_icon": {
+        "16": "icons/app-icon-16.png",
+        "32": "icons/app-icon-32.png",
+        "48": "icons/app-icon-48.png",
+        "128": "icons/app-icon-128.png",
+        "512": "icons/app-icon.png"
+      },
+      "default_title": "Per-Tab Volume Control",
+      "default_popup": "popup/popup.html"
+    },
+    "commands": {
+      "volume-up": {
+        "suggested_key": {
+          "default": "Alt+Shift+Up"
+        },
+        "description": "Increase volume on the active tab"
+      },
+      "volume-down": {
+        "suggested_key": {
+          "default": "Alt+Shift+Down"
+        },
+        "description": "Decrease volume on the active tab"
+      },
+      "volume-reset": {
+        "suggested_key": {
+          "default": "Alt+Shift+R"
+        },
+        "description": "Reset volume on the active tab"
+      },
+      "toggle-mute": {
+        "suggested_key": {
+          "default": "Alt+Shift+M"
+        },
+        "description": "Mute or unmute the active tab"
+      },
+      "toggle-compressor": {
+        "suggested_key": {
+          "default": "Alt+Shift+C"
+        },
+        "description": "Enable or disable compressor on the active tab"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "content_scripts/detection/play_hook_main.js",
+          "content_scripts/detection/volume_hook_main.js"
+        ],
+        "run_at": "document_start",
+        "all_frames": true,
+        "match_about_blank": true,
+        "match_origin_as_fallback": true,
+        "world": "MAIN"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "shared/protocol.js",
+          "content_scripts/utils/constants.js",
+          "content_scripts/utils/logger.js",
+          "content_scripts/core/state.js",
+          "content_scripts/core/element_state.js",
+          "content_scripts/sync/storage_sync.js",
+          "content_scripts/core/audio_context.js",
+          "content_scripts/core/source_capture.js",
+          "content_scripts/core/audio_pipeline.js",
+          "content_scripts/core/volume_controller.js",
+          "content_scripts/sync/volume_sync.js",
+          "content_scripts/sync/volume_ownership.js",
+          "content_scripts/detection/media_detector.js",
+          "content_scripts/features/compressor.js",
+          "content_scripts/main.js",
+          "content_scripts/volume_manager.js"
+        ],
+        "run_at": "document_idle",
+        "all_frames": true,
+        "match_about_blank": true,
+        "match_origin_as_fallback": true
+      }
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "@per-tab-volume-control-release",
+        "strict_min_version": "140.0",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ]
+        }
+      }
+    }
+  },
+  "network": [],
+  "dom": [
+    {
+      "ts": 0.011,
+      "extended": true,
+      "event": "listener",
+      "target": "document",
+      "listener_type": "keydown",
+      "capture": true,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdbct-265y6b",
+      "report_seq": 7,
+      "t_wall": 1795696562632
+    },
+    {
+      "ts": 0.012,
+      "extended": true,
+      "event": "listener",
+      "target": "document",
+      "listener_type": "keydown",
+      "capture": true,
+      "origin": "null",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdajb-cyt675",
+      "report_seq": 5,
+      "t_wall": 1795696561571
+    },
+    {
+      "ts": 1.064,
+      "extended": true,
+      "event": "listener",
+      "target": "window",
+      "listener_type": "submit",
+      "capture": false,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "page_injected",
+      "realm_id": "page_injected-mwxjdbc1-8vxk6n",
+      "report_seq": 2,
+      "t_wall": 1795696563657
+    },
+    {
+      "ts": 1.064,
+      "extended": true,
+      "event": "query",
+      "target": "input,textarea,select,button,a,form,body,div,span",
+      "method": "querySelectorAll",
+      "field": {
+        "tag": "form",
+        "type": "",
+        "name": "",
+        "id": "login",
+        "autocomplete": "on",
+        "sensitive_mark": "",
+        "form_id": "login",
+        "form_has_password": true
+      },
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "page_injected",
+      "realm_id": "page_injected-mwxjdbc1-8vxk6n",
+      "report_seq": 3,
+      "t_wall": 1795696563657
+    },
+    {
+      "ts": 1.065,
+      "extended": true,
+      "event": "query",
+      "target": "form",
+      "method": "querySelectorAll",
+      "field": {
+        "tag": "form",
+        "type": "",
+        "name": "",
+        "id": "login",
+        "autocomplete": "on",
+        "sensitive_mark": "",
+        "form_id": "login",
+        "form_has_password": true
+      },
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "page_injected",
+      "realm_id": "page_injected-mwxjdbc1-8vxk6n",
+      "report_seq": 4,
+      "t_wall": 1795696563658
+    },
+    {
+      "ts": 2.179,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 3,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdbct-265y6b",
+      "report_seq": 20,
+      "t_wall": 1795696564800
+    },
+    {
+      "ts": 2.205,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 2,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "page_injected",
+      "realm_id": "page_injected-mwxjdbc1-8vxk6n",
+      "report_seq": 5,
+      "t_wall": 1795696564798
+    },
+    {
+      "ts": 5.077,
+      "extended": true,
+      "event": "listener",
+      "target": "window",
+      "listener_type": "submit",
+      "capture": false,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "page_injected",
+      "realm_id": "page_injected-mwxjdbc1-8vxk6n",
+      "report_seq": 6,
+      "t_wall": 1795696567670
+    },
+    {
+      "ts": 5.077,
+      "extended": true,
+      "event": "query",
+      "target": "input,textarea,select,button,a,form,body,div,span",
+      "method": "querySelectorAll",
+      "field": {
+        "tag": "form",
+        "type": "",
+        "name": "",
+        "id": "login",
+        "autocomplete": "on",
+        "sensitive_mark": "",
+        "form_id": "login",
+        "form_has_password": true
+      },
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "page_injected",
+      "realm_id": "page_injected-mwxjdbc1-8vxk6n",
+      "report_seq": 7,
+      "t_wall": 1795696567670
+    },
+    {
+      "ts": 5.079,
+      "extended": true,
+      "event": "query",
+      "target": "form",
+      "method": "querySelectorAll",
+      "field": {
+        "tag": "form",
+        "type": "",
+        "name": "",
+        "id": "login",
+        "autocomplete": "on",
+        "sensitive_mark": "",
+        "form_id": "login",
+        "form_has_password": true
+      },
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "page_injected",
+      "realm_id": "page_injected-mwxjdbc1-8vxk6n",
+      "report_seq": 8,
+      "t_wall": 1795696567672
+    },
+    {
+      "ts": 6.183,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdbct-265y6b",
+      "report_seq": 21,
+      "t_wall": 1795696568804
+    },
+    {
+      "ts": 6.211,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 2,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "page_injected",
+      "realm_id": "page_injected-mwxjdbc1-8vxk6n",
+      "report_seq": 9,
+      "t_wall": 1795696568804
+    }
+  ],
+  "storage": [
+    {
+      "ts": 0.007,
+      "api": "chrome.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:perTabVolume_debugLevel"
+      ],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdajb-cyt675",
+      "report_seq": 2,
+      "t_wall": 1795696561567
+    },
+    {
+      "ts": 0.008,
+      "api": "chrome.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:perTabVolume_debugLevel"
+      ],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdbct-265y6b",
+      "report_seq": 2,
+      "t_wall": 1795696562629
+    },
+    {
+      "ts": 0.01,
+      "extended": true,
+      "api": "Storage.setItem",
+      "area": "session_storage",
+      "operation": "write",
+      "key": "__vc_test__",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdbct-265y6b",
+      "report_seq": 4,
+      "t_wall": 1795696562631
+    },
+    {
+      "ts": 0.01,
+      "extended": true,
+      "api": "Storage.removeItem",
+      "area": "session_storage",
+      "operation": "delete",
+      "key": "__vc_test__",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdbct-265y6b",
+      "report_seq": 5,
+      "t_wall": 1795696562631
+    },
+    {
+      "ts": 0.012,
+      "api": "chrome.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        {
+          "array_len": 5,
+          "strings": [
+            "extensionEnabled",
+            "defaultCompressionEnabled",
+            "defaultMonoEnabled",
+            "defaultBalanceEnabled",
+            "defaultBalance"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdajb-cyt675",
+      "report_seq": 8,
+      "t_wall": 1795696561571
+    },
+    {
+      "ts": 0.012,
+      "api": "localStorage.getItem",
+      "key": "perTabVolume_volumePercent",
+      "area": "session_storage",
+      "operation": "read",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdbct-265y6b",
+      "report_seq": 10,
+      "t_wall": 1795696562633
+    },
+    {
+      "ts": 0.012,
+      "api": "localStorage.getItem",
+      "key": "perTabVolume_monoEnabled",
+      "area": "session_storage",
+      "operation": "read",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdbct-265y6b",
+      "report_seq": 11,
+      "t_wall": 1795696562633
+    },
+    {
+      "ts": 0.012,
+      "api": "localStorage.getItem",
+      "key": "perTabVolume_balance",
+      "area": "session_storage",
+      "operation": "read",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdbct-265y6b",
+      "report_seq": 12,
+      "t_wall": 1795696562633
+    },
+    {
+      "ts": 0.012,
+      "api": "localStorage.getItem",
+      "key": "perTabVolume_compEnabled",
+      "area": "session_storage",
+      "operation": "read",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdbct-265y6b",
+      "report_seq": 13,
+      "t_wall": 1795696562633
+    },
+    {
+      "ts": 0.012,
+      "api": "localStorage.getItem",
+      "key": "perTabVolume_compThreshold",
+      "area": "session_storage",
+      "operation": "read",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdbct-265y6b",
+      "report_seq": 14,
+      "t_wall": 1795696562633
+    },
+    {
+      "ts": 0.012,
+      "api": "localStorage.getItem",
+      "key": "perTabVolume_compRatio",
+      "area": "session_storage",
+      "operation": "read",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdbct-265y6b",
+      "report_seq": 15,
+      "t_wall": 1795696562633
+    },
+    {
+      "ts": 0.012,
+      "api": "localStorage.getItem",
+      "key": "perTabVolume_compKnee",
+      "area": "session_storage",
+      "operation": "read",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdbct-265y6b",
+      "report_seq": 16,
+      "t_wall": 1795696562633
+    },
+    {
+      "ts": 0.012,
+      "api": "chrome.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        {
+          "array_len": 5,
+          "strings": [
+            "extensionEnabled",
+            "defaultCompressionEnabled",
+            "defaultMonoEnabled",
+            "defaultBalanceEnabled",
+            "defaultBalance"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdbct-265y6b",
+      "report_seq": 17,
+      "t_wall": 1795696562633
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.009,
+      "api": "chrome.storage.onChanged.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdajb-cyt675",
+      "report_seq": 3,
+      "t_wall": 1795696561568
+    },
+    {
+      "ts": 0.009,
+      "api": "chrome.storage.onChanged.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdbct-265y6b",
+      "report_seq": 3,
+      "t_wall": 1795696562630
+    },
+    {
+      "ts": 0.01,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdbct-265y6b",
+      "report_seq": 6,
+      "t_wall": 1795696562631
+    },
+    {
+      "ts": 0.012,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdajb-cyt675",
+      "report_seq": 4,
+      "t_wall": 1795696561571
+    },
+    {
+      "ts": 0.012,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdajb-cyt675",
+      "report_seq": 6,
+      "t_wall": 1795696561571
+    },
+    {
+      "ts": 0.012,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdajb-cyt675",
+      "report_seq": 7,
+      "t_wall": 1795696561571
+    },
+    {
+      "ts": 0.012,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdbct-265y6b",
+      "report_seq": 8,
+      "t_wall": 1795696562633
+    },
+    {
+      "ts": 0.012,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdbct-265y6b",
+      "report_seq": 9,
+      "t_wall": 1795696562633
+    },
+    {
+      "ts": 0.014,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdajb-cyt675",
+      "report_seq": 9,
+      "t_wall": 1795696561573
+    },
+    {
+      "ts": 0.015,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdbct-265y6b",
+      "report_seq": 18,
+      "t_wall": 1795696562636
+    },
+    {
+      "ts": 0.12,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "payload"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdbct-265y6b",
+      "report_seq": 19,
+      "t_wall": 1795696562741
+    },
+    {
+      "ts": 0.121,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "payload"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjdajb-cyt675",
+      "report_seq": 10,
+      "t_wall": 1795696561680
+    }
+  ]
+}

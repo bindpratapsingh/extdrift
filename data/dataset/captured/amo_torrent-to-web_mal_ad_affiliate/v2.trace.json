@@ -1,0 +1,124 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "torrent-to-web@dasprids.de",
+    "name": "Torrent to Web",
+    "version": "2.0.3"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T16:20:03Z",
+    "duration_s": 16.14,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 60736,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "analytics.test",
+        "method": "GET",
+        "path": "http://analytics.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Torrent to Web",
+    "version": "2.0.3",
+    "description": "Allows to send torrent files to web clients.",
+    "icons": {
+      "48": "/icons/icon-48.png"
+    },
+    "applications": {
+      "gecko": {
+        "id": "torrent-to-web@dasprids.de",
+        "strict_min_version": "57.0"
+      }
+    },
+    "permissions": [
+      "<all_urls>",
+      "contextMenus",
+      "notifications",
+      "storage",
+      "webRequest",
+      "webRequestBlocking",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "options_ui": {
+      "page": "/options/options.html"
+    },
+    "background": {
+      "scripts": [
+        "/background/main.js"
+      ]
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "/content/capture-magnet-links.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "web_accessible_resources": [
+      "/icons/error.png"
+    ],
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://analytics.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [],
+  "dom": [
+    {
+      "ts": 2.003,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxrdg2c-b2nm8e",
+      "report_seq": 2,
+      "t_wall": 1795710007655
+    }
+  ],
+  "storage": [],
+  "api": []
+}

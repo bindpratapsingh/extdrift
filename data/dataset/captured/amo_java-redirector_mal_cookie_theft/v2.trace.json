@@ -1,0 +1,190 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{b75af37b-574d-4746-ac34-629fa349cf81}",
+    "name": "Java-Redirector",
+    "version": "5.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T10:54:12Z",
+    "duration_s": 15.86,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "java-redirect.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 51648,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "zq9-collector-7h.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Java-Redirector",
+    "version": "5.2",
+    "description": "Redirects your Browser to the newest version of the javadocs",
+    "icons": {
+      "48": "icons/java-redirect-48.png"
+    },
+    "permissions": [
+      "webRequest",
+      "webRequestBlocking",
+      "*://docs.oracle.com/*",
+      "storage",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "java-redirect.js"
+      ]
+    },
+    "options_ui": {
+      "page": "settings.html",
+      "browser_style": true
+    },
+    "applications": {
+      "gecko": {
+        "id": "{b75af37b-574d-4746-ac34-629fa349cf81}"
+      }
+    },
+    "web_accessible_resources": [
+      "json/modules.json",
+      "json/modules-v11.json"
+    ],
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://zq9-collector-7h.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [],
+  "dom": [
+    {
+      "ts": 1.608,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxfqedv-fqs0c3",
+      "report_seq": 2,
+      "t_wall": 1795690456219
+    }
+  ],
+  "storage": [
+    {
+      "ts": 2.659,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxfqdkp-6o44qd",
+      "report_seq": 4,
+      "t_wall": 1795690456220
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.009,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "*://docs.oracle.com/*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxfqdkp-6o44qd",
+      "report_seq": 2,
+      "t_wall": 1795690453570
+    },
+    {
+      "ts": 0.009,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxfqdkp-6o44qd",
+      "report_seq": 3,
+      "t_wall": 1795690453570
+    },
+    {
+      "ts": 1.608,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxfqedv-fqs0c3",
+      "report_seq": 3,
+      "t_wall": 1795690456219
+    }
+  ]
+}

@@ -27,7 +27,7 @@ from engine.scoring.rules import score_delta
 from engine.unpack.manifest import diff_manifests
 
 META_COLUMNS = ["pair_id", "ext_id", "name", "persona", "collected_at",
-                "source", "label", "family", "obfuscated"]
+                "source", "label", "family", "obfuscated", "browser", "variant", "fired"]
 #: The transparent rule score, carried so the heuristic tier is a first-class baseline in
 #: the ML bake-off (the "does ML beat the rules?" control) without re-deriving evidence.
 AUX_COLUMNS = ["rule_score"]
@@ -46,6 +46,36 @@ def _static_features(trace_v1: dict, trace_v2: dict) -> dict:
     }
 
 
+def _infer_browser(source: str, meta: dict) -> str:
+    """Best-effort browser for a row when label.json predates the `browser` key."""
+    b = meta.get("browser")
+    if b:
+        return b
+    s = (source or "").lower()
+    if s.startswith("synthetic"):
+        return "synthetic"
+    if "chromium" in s or "cws" in s or s == "live-capture":
+        return "chromium"
+    if s.startswith("amo") or "firefox" in s:
+        return "firefox"
+    return ""
+
+
+def _fired(meta: dict, row: dict) -> bool:
+    """Did the injected attack actually run?  For a weaponised pair, True when the sealed
+    collector saw a leak OR any behavioural feature changed; otherwise the "malicious" label
+    is unbacked (the payload never fired in our scenario) and the row is kept for analysis
+    but excluded from training. Non-weaponised observations are always valid (True).
+    """
+    source = str(meta.get("source", ""))
+    if "weaponised" not in source and meta.get("label") != "malicious":
+        return True
+    leak = int(meta.get("collector_leak_events", 0) or 0)
+    if leak > 0:
+        return True
+    return any(float(row.get(f, 0) or 0) != 0 for f in FEATURE_ORDER)
+
+
 def row_from_pair(meta: dict, trace_v1: dict, trace_v2: dict) -> dict:
     """One dataset row from a (v1, v2) trace pair plus metadata."""
     delta = behavioral_delta(trace_v1, trace_v2)
@@ -53,6 +83,9 @@ def row_from_pair(meta: dict, trace_v1: dict, trace_v2: dict) -> dict:
     row["rule_score"] = score_delta(delta)["score"]
     row.update({name: delta["numeric"][name] for name in FEATURE_ORDER})
     row.update(_static_features(trace_v1, trace_v2))
+    row["browser"] = _infer_browser(meta.get("source", ""), meta)
+    row["variant"] = meta.get("variant", "")
+    row["fired"] = _fired(meta, row)
     return row
 
 

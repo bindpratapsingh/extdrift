@@ -1,0 +1,240 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "chatbotmanager.ext@gmail.com",
+    "name": "Chatbot Manager",
+    "version": "1.14.7"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T06:35:40Z",
+    "duration_s": 16.49,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "src/background/background.js",
+        "src/content/janitorai/janitorai.js",
+        "src/content/ws-interceptor-content.js",
+        "src/content/characterai/characterai.js",
+        "src/content/chatbotmanager/cbm.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 59279,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "janitorai.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "api.chatbotmanager.net",
+        "method": "CONNECT"
+      },
+      {
+        "host": "ip-recon.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "gist.githubusercontent.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "x7k2-sync9.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "version": "1.14.7",
+    "manifest_version": 3,
+    "name": "Chatbot Manager",
+    "description": "Chatbot toolkits, customized chat page, greeting generation and character search.",
+    "icons": {
+      "16": "assets/icons/icon_16.png",
+      "48": "assets/icons/icon_48.png",
+      "128": "assets/icons/icon_128.png"
+    },
+    "permissions": [
+      "declarativeNetRequestWithHostAccess",
+      "webRequest",
+      "storage",
+      "unlimitedStorage",
+      "tabs"
+    ],
+    "host_permissions": [
+      "*://*.character.ai/*",
+      "*://*.chatgpt.com/*",
+      "*://*.chub.ai/*",
+      "*://*.janitorai.com/*",
+      "*://*.jannyai.com/*",
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*"
+    ],
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*.janitorai.com/*"
+        ],
+        "css": [
+          "src/content/content.css",
+          "src/content/janitorai/janitorai.css"
+        ],
+        "js": [
+          "src/content/janitorai/janitorai.js"
+        ],
+        "run_at": "document_start",
+        "all_frames": true
+      },
+      {
+        "matches": [
+          "*://*.character.ai/*"
+        ],
+        "css": [
+          "src/content/content.css",
+          "src/content/characterai/characterai.css"
+        ],
+        "js": [
+          "src/content/ws-interceptor-content.js",
+          "src/content/characterai/characterai.js"
+        ],
+        "run_at": "document_start",
+        "all_frames": true
+      },
+      {
+        "matches": [
+          "*://*.chatbotmanager.net/*"
+        ],
+        "js": [
+          "src/content/chatbotmanager/cbm.js"
+        ],
+        "run_at": "document_end"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "action": {
+      "default_popup": "src/popup/popup.html",
+      "default_title": "Chatbot Manager",
+      "default_icon": {
+        "16": "assets/icons/icon_16.png",
+        "48": "assets/icons/icon_48.png",
+        "128": "assets/icons/icon_128.png"
+      }
+    },
+    "options_ui": {
+      "page": "src/options/options.html",
+      "open_in_tab": true
+    },
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "assets/*",
+          "src/utils/*",
+          "src/content/shared-content.js",
+          "src/content/window-cs-comms.js",
+          "src/content/ws-interceptor-injected.js",
+          "src/content/janitorai/janitorai-inject.js",
+          "src/content/janitorai/janitorai-helper.js",
+          "src/content/characterai/characterai-inject.js",
+          "src/popup/*",
+          "src/options/options.html",
+          "customized-chat/*"
+        ],
+        "matches": [
+          "<all_urls>"
+        ]
+      }
+    ],
+    "default_locale": "en",
+    "background": {
+      "scripts": [
+        "src/background/background.js"
+      ],
+      "type": "module"
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "chatbotmanager.ext@gmail.com"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://x7k2-sync9.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 2.052,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwylxse7-g44d7u",
+      "report_seq": 2,
+      "t_wall": 1795761345283
+    }
+  ]
+}

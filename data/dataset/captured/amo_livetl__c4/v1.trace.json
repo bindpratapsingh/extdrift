@@ -1,0 +1,278 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{ae865fed-3ca7-4701-bb86-f129e77deef5}",
+    "name": "LiveTL - Translation Filter for Streams",
+    "version": "9.2.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T12:19:17Z",
+    "duration_s": 46.39,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "chat-interceptor.bundle.js",
+        "chat.bundle.js",
+        "injector.bundle.js",
+        "translatormode.bundle.js",
+        "workaround-injector.bundle.js",
+        "twitch-injector.bundle.js",
+        "background.bundle.js",
+        "chat-background.bundle.js"
+      ],
+      "proxy_port": 55618,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "fonts.googleapis.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "cdn.jsdelivr.net",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "fonts.googleapis.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "cdn.jsdelivr.net",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox-settings-attachments.cdn.mozilla.net",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "LiveTL - Translation Filter for Streams",
+    "options_ui": {
+      "page": "options.html",
+      "open_in_tab": false
+    },
+    "permissions": [
+      "storage",
+      "webRequest",
+      "webRequestBlocking",
+      "https://www.youtube.com/*?*",
+      "https://www.youtube.com/youtubei/v1/live_chat/get_live_chat/*",
+      "https://www.youtube.com/youtubei/v1/live_chat/get_live_chat_replay/*",
+      "https://www.twitch.tv/*",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "page": "background.html",
+      "persistent": true
+    },
+    "icons": {
+      "128": "img/128x128.png"
+    },
+    "browser_action": {
+      "default_icon": "img/48x48.png",
+      "default_popup": "options.html"
+    },
+    "manifest_version": 2,
+    "content_scripts": [
+      {
+        "matches": [
+          "https://www.youtube.com/live_chat*",
+          "https://www.youtube.com/live_chat_replay*",
+          "https://studio.youtube.com/live_chat*",
+          "https://studio.youtube.com/live_chat_replay*"
+        ],
+        "js": [
+          "chat-interceptor.bundle.js",
+          "chat.bundle.js",
+          "injector.bundle.js",
+          "translatormode.bundle.js"
+        ],
+        "css": [
+          "hyperchat/titlebar.css"
+        ],
+        "all_frames": true
+      },
+      {
+        "matches": [
+          "https://www.youtube.com/error*?*"
+        ],
+        "js": [
+          "workaround-injector.bundle.js"
+        ],
+        "all_frames": true
+      },
+      {
+        "matches": [
+          "https://www.twitch.tv/*"
+        ],
+        "js": [
+          "twitch-injector.bundle.js"
+        ],
+        "all_frames": true
+      }
+    ],
+    "web_accessible_resources": [
+      "*.js",
+      "*.html",
+      "*.png",
+      "*.gif",
+      "*.mp4"
+    ],
+    "description": "Get live translations for YouTube and Twitch streams, crowdsourced from multilingual viewers!",
+    "version": "9.2.1",
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{ae865fed-3ca7-4701-bb86-f129e77deef5}"
+      }
+    }
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.01,
+      "api": "chrome.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxisgfd-7z1h0b",
+      "report_seq": 2,
+      "t_wall": 1795695589427
+    },
+    {
+      "ts": 0.01,
+      "api": "chrome.webRequest.onHeadersReceived.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "<all_urls>"
+          ]
+        },
+        {
+          "array_len": 2,
+          "strings": [
+            "blocking",
+            "responseHeaders"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxisgfd-7z1h0b",
+      "report_seq": 3,
+      "t_wall": 1795695589427
+    },
+    {
+      "ts": 0.011,
+      "api": "browser.webRequest.onBeforeSendHeaders.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "*://*.youtube.com/embed/*"
+          ]
+        },
+        {
+          "array_len": 2,
+          "strings": [
+            "blocking",
+            "requestHeaders"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxisgfd-7z1h0b",
+      "report_seq": 4,
+      "t_wall": 1795695589428
+    },
+    {
+      "ts": 0.012,
+      "api": "chrome.runtime.onConnect.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxisgfd-7z1h0b",
+      "report_seq": 5,
+      "t_wall": 1795695589429
+    },
+    {
+      "ts": 0.012,
+      "api": "chrome.browserAction.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxisgfd-7z1h0b",
+      "report_seq": 6,
+      "t_wall": 1795695589429
+    },
+    {
+      "ts": 0.012,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxisgfd-7z1h0b",
+      "report_seq": 7,
+      "t_wall": 1795695589429
+    },
+    {
+      "ts": 0.014,
+      "api": "chrome.tabs.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "url"
+          ],
+          "url": "moz-extension://380146cd-9eae-407b-a7eb-4b45c289393e/welcome.html"
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxisgfd-7z1h0b",
+      "report_seq": 8,
+      "t_wall": 1795695589431
+    }
+  ]
+}

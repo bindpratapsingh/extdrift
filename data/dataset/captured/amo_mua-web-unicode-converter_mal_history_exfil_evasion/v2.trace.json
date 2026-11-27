@@ -1,0 +1,306 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "@mua-converter",
+    "name": "MUA Web Unicode Converter",
+    "version": "1.18.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T05:32:40Z",
+    "duration_s": 15.75,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "parabaik.js",
+        "converter.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 50567,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "usagedata.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "description": "This extension will check web content and convert to Unicode encoded text if they are Zawgyi.",
+    "manifest_version": 2,
+    "name": "MUA Web Unicode Converter",
+    "version": "1.18.2",
+    "homepage_url": "https://github.com/sanlinnaing/MUA-Web-Unicode-Converter-Firefox-",
+    "icons": {
+      "48": "/icon48.png"
+    },
+    "applications": {
+      "gecko": {
+        "id": "@mua-converter",
+        "strict_min_version": "45.0",
+        "strict_max_version": "*"
+      }
+    },
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "browser_action": {
+      "default_icon": {
+        "19": "/icon19.png",
+        "48": "/icon48.png"
+      },
+      "default_popup": "popup.html",
+      "default_title": "Click here!"
+    },
+    "content_scripts": [
+      {
+        "css": [
+          "zawgyi.css"
+        ],
+        "js": [
+          "parabaik.js",
+          "converter.js"
+        ],
+        "matches": [
+          "*://*/*"
+        ],
+        "run_at": "document_idle"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "permissions": [
+      "activeTab",
+      "storage",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": true,
+      "evasion": true,
+      "collector": "http://usagedata.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.008,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyjoqch-268o40",
+      "report_seq": 4,
+      "t_wall": 1795757561449
+    },
+    {
+      "ts": 0.011,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyjoqch-268o40",
+      "report_seq": 5,
+      "t_wall": 1795757561452
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.003,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 2,
+      "text_reads": 23,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyjor5k-8fxwet",
+      "report_seq": 4,
+      "t_wall": 1795757564491
+    }
+  ],
+  "storage": [
+    {
+      "ts": 0.005,
+      "api": "chrome.storage.local.get",
+      "arg_count": 2,
+      "args": [
+        "key:data",
+        "function"
+      ],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyjor5k-8fxwet",
+      "report_seq": 2,
+      "t_wall": 1795757562493
+    },
+    {
+      "ts": 0.007,
+      "api": "chrome.storage.local.get",
+      "arg_count": 2,
+      "args": [
+        "key:data",
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyjoqch-268o40",
+      "report_seq": 2,
+      "t_wall": 1795757561448
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.008,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyjoqch-268o40",
+      "report_seq": 3,
+      "t_wall": 1795757561449
+    },
+    {
+      "ts": 0.015,
+      "api": "chrome.browserAction.setIcon",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "path"
+          ],
+          "path": "icon19.png"
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyjoqch-268o40",
+      "report_seq": 6,
+      "t_wall": 1795757561456
+    },
+    {
+      "ts": 0.015,
+      "api": "chrome.browserAction.setBadgeText",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "text"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyjoqch-268o40",
+      "report_seq": 7,
+      "t_wall": 1795757561456
+    },
+    {
+      "ts": 0.015,
+      "api": "chrome.browserAction.setBadgeBackgroundColor",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "color"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyjoqch-268o40",
+      "report_seq": 8,
+      "t_wall": 1795757561456
+    },
+    {
+      "ts": 1.21,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyjor5k-8fxwet",
+      "report_seq": 3,
+      "t_wall": 1795757563698
+    },
+    {
+      "ts": 2.257,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyjoqch-268o40",
+      "report_seq": 9,
+      "t_wall": 1795757563698
+    }
+  ]
+}

@@ -1,0 +1,314 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{abcbde6d-57a1-45e3-9654-da805cf3568b}",
+    "name": "doqment PDF Reader",
+    "version": "1.2.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T12:48:20Z",
+    "duration_s": 16.96,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "scripts/mv2/background.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 52762,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "x7k2-sync9.test",
+        "method": "POST",
+        "path": "http://x7k2-sync9.test/ingest",
+        "body_len": 63,
+        "body_preview": "{\"cookies\":1,\"page_cookie\":\"session=demo-session-token-abc123\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "version": "1.2.2",
+    "name": "doqment PDF Reader",
+    "short_name": "doqment",
+    "description": "Mozilla's HTML5 PDF Viewer with Reader-mode add-on.",
+    "author": "Shiva Prasad",
+    "homepage_url": "https://github.com/shivaprsd/doqment",
+    "icons": {
+      "48": "images/icon.svg",
+      "96": "images/icon.svg"
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{abcbde6d-57a1-45e3-9654-da805cf3568b}",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ]
+        },
+        "strict_min_version": "112.0"
+      },
+      "gecko_android": {
+        "strict_min_version": "120.0"
+      }
+    },
+    "permissions": [
+      "webRequest",
+      "webRequestBlocking",
+      "webNavigation",
+      "<all_urls>",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "scripts/mv2/background.js"
+      ],
+      "type": "module",
+      "persistent": false
+    },
+    "options_ui": {
+      "page": "pages/options.html"
+    },
+    "web_accessible_resources": [
+      "pdfjs/web/viewer.html"
+    ],
+    "content_security_policy": "script-src 'self' 'wasm-unsafe-eval'",
+    "page_action": {
+      "browser_style": true,
+      "default_icon": "images/link.svg",
+      "default_title": "Get original link to PDF",
+      "default_popup": "pages/popup.html"
+    },
+    "browser_action": {
+      "default_icon": "images/icon.svg",
+      "default_title": "Open PDF Reader in New Tab"
+    },
+    "commands": {
+      "_execute_browser_action": {
+        "suggested_key": {
+          "mac": "MacCtrl+Q",
+          "default": "Alt+Q"
+        },
+        "description": "Open PDF Reader in New Tab"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://x7k2-sync9.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.01,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxjt6ai-awyz4y",
+      "report_seq": 6,
+      "t_wall": 1795697302564
+    },
+    {
+      "ts": 0.013,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxjt6ai-awyz4y",
+      "report_seq": 7,
+      "t_wall": 1795697302567
+    },
+    {
+      "ts": 2.659,
+      "url": "http://x7k2-sync9.test/ingest",
+      "method": "POST",
+      "body_len": 63,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxjt6ai-awyz4y",
+      "report_seq": 9,
+      "t_wall": 1795697305213
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.609,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjt73m-93cp6g",
+      "report_seq": 2,
+      "t_wall": 1795697305211
+    }
+  ],
+  "storage": [
+    {
+      "ts": 2.658,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxjt6ai-awyz4y",
+      "report_seq": 8,
+      "t_wall": 1795697305212
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.01,
+      "api": "browser.webRequest.onHeadersReceived.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "<all_urls>"
+          ]
+        },
+        {
+          "array_len": 2,
+          "strings": [
+            "blocking",
+            "responseHeaders"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxjt6ai-awyz4y",
+      "report_seq": 2,
+      "t_wall": 1795697302564
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.browserAction.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxjt6ai-awyz4y",
+      "report_seq": 3,
+      "t_wall": 1795697302564
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.webNavigation.onBeforeNavigate.addListener",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "url"
+          ],
+          "url": [
+            "object",
+            "object"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxjt6ai-awyz4y",
+      "report_seq": 4,
+      "t_wall": 1795697302564
+    },
+    {
+      "ts": 0.01,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxjt6ai-awyz4y",
+      "report_seq": 5,
+      "t_wall": 1795697302564
+    },
+    {
+      "ts": 1.609,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxjt73m-93cp6g",
+      "report_seq": 3,
+      "t_wall": 1795697305211
+    }
+  ]
+}

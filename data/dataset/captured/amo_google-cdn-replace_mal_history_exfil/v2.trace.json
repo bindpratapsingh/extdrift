@@ -1,0 +1,215 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "google-cdn-replace",
+    "name": "Replace Google CDN",
+    "version": "0.8.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T12:29:57Z",
+    "duration_s": 15.94,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "js/background.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 60274,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "p2p-9q8w7e6r.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "Replace Google CDN",
+    "version": "0.8.1",
+    "manifest_version": 2,
+    "icons": {
+      "128": "icons/128.png"
+    },
+    "description": "\u5c06 Google CDN \u66ff\u6362\u4e3a\u56fd\u5185\u955c\u50cf",
+    "background": {
+      "scripts": [
+        "js/background.js"
+      ]
+    },
+    "permissions": [
+      "webRequest",
+      "webRequestBlocking",
+      "<all_urls>",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "author": "https://github.com/justjavac",
+    "homepage_url": "https://github.com/justjavac/ReplaceGoogleCDN",
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://p2p-9q8w7e6r.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.006,
+      "api": "chrome.webRequest.onHeadersReceived.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "<all_urls>"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "responseHeaders"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxj5im5-9uzakr",
+      "report_seq": 2,
+      "t_wall": 1795696198787
+    },
+    {
+      "ts": 0.006,
+      "api": "chrome.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "*://ajax.googleapis.com/*",
+            "*://fonts.googleapis.com/*",
+            "*://themes.googleusercontent.com/*",
+            "*://fonts.gstatic.com/*",
+            "*://www.google.com/recaptcha/*",
+            "*://secure.gravatar.com/*",
+            "*://maxcdn.bootstrapcdn.com/bootstrap/*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxj5im5-9uzakr",
+      "report_seq": 3,
+      "t_wall": 1795696198787
+    },
+    {
+      "ts": 0.006,
+      "api": "chrome.tabs.onRemoved.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxj5im5-9uzakr",
+      "report_seq": 4,
+      "t_wall": 1795696198787
+    },
+    {
+      "ts": 0.006,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxj5im5-9uzakr",
+      "report_seq": 5,
+      "t_wall": 1795696198787
+    },
+    {
+      "ts": 1.211,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxj5jf6-dvj2p9",
+      "report_seq": 2,
+      "t_wall": 1795696201037
+    },
+    {
+      "ts": 2.256,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxj5im5-9uzakr",
+      "report_seq": 6,
+      "t_wall": 1795696201037
+    }
+  ]
+}

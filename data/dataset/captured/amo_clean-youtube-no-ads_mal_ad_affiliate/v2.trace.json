@@ -1,0 +1,222 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "no.ads@youtube.com",
+    "name": "Clean YouTube\u2122 - No ADS",
+    "version": "0.3"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T05:46:41Z",
+    "duration_s": 15.79,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "extdrift_cs.js",
+        "js/utube.js"
+      ],
+      "proxy_port": 56860,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "datapipe.test",
+        "method": "GET",
+        "path": "http://datapipe.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "version": "0.3",
+    "manifest_version": 2,
+    "name": "Clean YouTube\u2122 - No ADS",
+    "background": {
+      "page": "js/background.html"
+    },
+    "description": "Removes all kinds of advertisement and banners from YouTube",
+    "permissions": [
+      "storage",
+      "webRequest",
+      "*://*.youtube.com/*",
+      "webRequestBlocking",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "applications": {
+      "gecko": {
+        "id": "no.ads@youtube.com"
+      }
+    },
+    "content_scripts": [
+      {
+        "all_frames": true,
+        "run_at": "document_start",
+        "css": [
+          "data/inject.css"
+        ],
+        "matches": [
+          "*://*.youtube.com/*"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "icons": {
+      "32": "icons/icon-32.png",
+      "64": "icons/icon-64.png",
+      "128": "icons/icon-128.png"
+    },
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://datapipe.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [],
+  "dom": [
+    {
+      "ts": 0.315,
+      "extended": true,
+      "event": "modify",
+      "kind": "attribute",
+      "node_tag": "script",
+      "target": "script#base",
+      "origin": "moz-extension://2000f6e6-3b17-45a2-99e3-ff76502cbbb7",
+      "attribute": "src",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyk6rmj-1y45l",
+      "report_seq": 4,
+      "t_wall": 1795758403222
+    },
+    {
+      "ts": 2.009,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyk6sfk-eufw9h",
+      "report_seq": 2,
+      "t_wall": 1795758405961
+    },
+    {
+      "ts": 2.068,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyk6rmj-1y45l",
+      "report_seq": 6,
+      "t_wall": 1795758404975
+    }
+  ],
+  "storage": [
+    {
+      "ts": 0.308,
+      "api": "chrome.storage.local.get",
+      "arg_count": 2,
+      "args": [
+        "null",
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyk6rmj-1y45l",
+      "report_seq": 3,
+      "t_wall": 1795758403215
+    },
+    {
+      "ts": 3.321,
+      "api": "chrome.storage.local.set",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "version"
+          ]
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyk6rmj-1y45l",
+      "report_seq": 7,
+      "t_wall": 1795758406228
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.007,
+      "api": "chrome.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyk6rmj-1y45l",
+      "report_seq": 2,
+      "t_wall": 1795758402914
+    },
+    {
+      "ts": 0.315,
+      "api": "chrome.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "http://*/*",
+            "https://*/*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyk6rmj-1y45l",
+      "report_seq": 5,
+      "t_wall": 1795758403222
+    }
+  ]
+}

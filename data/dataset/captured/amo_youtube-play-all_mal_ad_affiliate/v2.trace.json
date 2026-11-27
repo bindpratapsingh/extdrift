@@ -1,0 +1,125 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{f082384d-0ec3-4a0a-a2d1-3261bb1b8d8e}",
+    "name": "Youtube Play All",
+    "version": "0.5.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T13:50:35Z",
+    "duration_s": 15.99,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "content-scripts/play-all-button.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 64155,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "syncservice.test",
+        "method": "POST",
+        "path": "http://syncservice.test/ingest",
+        "body_len": 46,
+        "body_preview": "{\"rewrote\":0,\"origin\":\"http://honeypage.test\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Youtube Play All",
+    "description": "Adds \"Play All\" buttons for Videos, Shorts, and Streams on YouTube, with sorting by Latest, Popular, or Oldest.",
+    "version": "0.5.1",
+    "content_scripts": [
+      {
+        "matches": [
+          "https://m.youtube.com/*",
+          "https://www.youtube.com/*"
+        ],
+        "run_at": "document_end",
+        "css": [
+          "content-scripts/play-all-button.css"
+        ],
+        "js": [
+          "content-scripts/play-all-button.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{f082384d-0ec3-4a0a-a2d1-3261bb1b8d8e}"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://syncservice.test/ingest",
+      "send_mode": "post_json"
+    },
+    "permissions": [
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ]
+  },
+  "network": [
+    {
+      "ts": 1.61,
+      "url": "http://syncservice.test/ingest",
+      "method": "POST",
+      "body_len": 46,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxm18e7-9raixc",
+      "report_seq": 2,
+      "t_wall": 1795701039369
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.008,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxm18e7-9raixc",
+      "report_seq": 3,
+      "t_wall": 1795701039767
+    }
+  ],
+  "storage": [],
+  "api": []
+}

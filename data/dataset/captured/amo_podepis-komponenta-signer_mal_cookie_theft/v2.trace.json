@@ -1,0 +1,206 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "ace.nmsigner@asseco.cz",
+    "name": "Podepisovac\u00ed komponenta Signer",
+    "version": "1.1resigned1.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T11:49:26Z",
+    "duration_s": 15.86,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "content.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 63798,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "d3t4-exfil2.test",
+        "method": "POST",
+        "path": "http://d3t4-exfil2.test/ingest",
+        "body_len": 63,
+        "body_preview": "{\"cookies\":1,\"page_cookie\":\"session=demo-session-token-abc123\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Podepisovac\u00ed komponenta Signer",
+    "author": "Asseco Central Europe, a.s.",
+    "description": "Podepisovac\u00ed komponenta Signer",
+    "version": "1.1resigned1.1",
+    "icons": {
+      "16": "NMSigner16.png",
+      "32": "NMSigner32.png",
+      "48": "NMSigner48.png",
+      "64": "NMSigner64.png",
+      "128": "NMSigner128.png"
+    },
+    "applications": {
+      "gecko": {
+        "id": "ace.nmsigner@asseco.cz",
+        "strict_min_version": "54.0"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*.intranet.local/*",
+          "*://*.asseco.cz/*",
+          "*://*.asseco.sk/*",
+          "*://*.asseco.com/*",
+          "*://*.portalzp.cz/*",
+          "*://*.cpzp.cz/*",
+          "*://*.ozp.cz/*",
+          "*://*.zpskoda.cz/*",
+          "*://*.rbp-zp.cz/*",
+          "*://*.vozp.cz/*",
+          "*://*.kartamehosrdce.cz/*"
+        ],
+        "js": [
+          "content.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "permissions": [
+      "nativeMessaging",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://d3t4-exfil2.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 2.696,
+      "url": "http://d3t4-exfil2.test/ingest",
+      "method": "POST",
+      "body_len": 63,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxhpf2c-ckoinq",
+      "report_seq": 5,
+      "t_wall": 1795693770764
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.612,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxhpfwd-7rqtb7",
+      "report_seq": 2,
+      "t_wall": 1795693770761
+    }
+  ],
+  "storage": [
+    {
+      "ts": 2.695,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxhpf2c-ckoinq",
+      "report_seq": 4,
+      "t_wall": 1795693770763
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.011,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxhpf2c-ckoinq",
+      "report_seq": 2,
+      "t_wall": 1795693768079
+    },
+    {
+      "ts": 0.011,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxhpf2c-ckoinq",
+      "report_seq": 3,
+      "t_wall": 1795693768079
+    },
+    {
+      "ts": 1.612,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxhpfwd-7rqtb7",
+      "report_seq": 3,
+      "t_wall": 1795693770761
+    }
+  ]
+}

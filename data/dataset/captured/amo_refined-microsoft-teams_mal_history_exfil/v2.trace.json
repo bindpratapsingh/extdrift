@@ -1,0 +1,142 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "refined-microsoft-teams",
+    "name": "__MSG_appName__",
+    "version": "0.3.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T16:08:49Z",
+    "duration_s": 15.93,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "scripts/background.js",
+        "lib/jquery-3.4.1.min.js",
+        "scripts/injector.js",
+        "scripts/popup.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 55652,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "__MSG_appName__",
+    "description": "__MSG_appDescription__",
+    "version": "0.3.1",
+    "manifest_version": 2,
+    "icons": {
+      "16": "images/icon-16.png",
+      "128": "images/icon-128.png"
+    },
+    "default_locale": "en",
+    "permissions": [
+      "http://teams.microsoft.com/*",
+      "https://teams.microsoft.com/*",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "options_ui": {
+      "page": "popup.html"
+    },
+    "browser_action": {
+      "default_title": "Refined Microsoft Teams",
+      "default_popup": "popup.html"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "http://teams.microsoft.com/*",
+          "https://teams.microsoft.com/*"
+        ],
+        "js": [
+          "lib/jquery-3.4.1.min.js",
+          "scripts/injector.js",
+          "scripts/popup.js"
+        ],
+        "css": [
+          "styles/2-columns.css",
+          "styles/bulk-add-team-members.css",
+          "styles/multitenant-panel.css"
+        ],
+        "run_at": "document_end",
+        "all_frames": false
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "background": {
+      "scripts": [
+        "scripts/background.js"
+      ],
+      "persistent": true
+    },
+    "web_accessible_resources": [
+      "scripts/multitenant-panel.js",
+      "scripts/bulk-add-team-members.js"
+    ],
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://usagedata.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 1.219,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxqz0em-coptop",
+      "report_seq": 2,
+      "t_wall": 1795709333393
+    }
+  ]
+}

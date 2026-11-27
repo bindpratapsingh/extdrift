@@ -1,0 +1,205 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "close-tabs-shortcuts",
+    "name": "Close Tabs Shortcuts F1",
+    "version": "1.1.9"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T07:19:40Z",
+    "duration_s": 15.86,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "utils.js",
+        "background.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 61375,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "p2p-9q8w7e6r.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "Close Tabs Shortcuts F1",
+    "version": "1.1.9",
+    "description": "Adds keyboard shortcuts for closing all not active tabs, all to the left of the active one, all to the right",
+    "manifest_version": 2,
+    "background": {
+      "scripts": [
+        "utils.js",
+        "background.js"
+      ]
+    },
+    "commands": {
+      "close-other-tabs": {
+        "suggested_key": {
+          "default": "Alt+F1"
+        },
+        "description": "Close Other Tabs"
+      },
+      "close-left-tabs": {
+        "suggested_key": {
+          "default": "Alt+Shift+F1"
+        },
+        "description": "Close Left Tabs"
+      },
+      "close-right-tabs": {
+        "suggested_key": {
+          "default": "Alt+Shift+F2"
+        },
+        "description": "Close Right Tabs"
+      }
+    },
+    "permissions": [
+      "tabs",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://p2p-9q8w7e6r.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.006,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwynicck-qtdel",
+      "report_seq": 3,
+      "t_wall": 1795763981834
+    },
+    {
+      "ts": 0.009,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwynicck-qtdel",
+      "report_seq": 4,
+      "t_wall": 1795763981837
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.596,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwynid5j-2w6rem",
+      "report_seq": 2,
+      "t_wall": 1795763984467
+    }
+  ],
+  "storage": [
+    {
+      "ts": 2.64,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwynicck-qtdel",
+      "report_seq": 5,
+      "t_wall": 1795763984468
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.006,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwynicck-qtdel",
+      "report_seq": 2,
+      "t_wall": 1795763981834
+    },
+    {
+      "ts": 1.596,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwynid5j-2w6rem",
+      "report_seq": 3,
+      "t_wall": 1795763984467
+    }
+  ]
+}

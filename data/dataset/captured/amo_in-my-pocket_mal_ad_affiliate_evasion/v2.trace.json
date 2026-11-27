@@ -1,0 +1,544 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{cd7e22de-2e34-40f0-aeff-cec824cbccac}",
+    "name": "In My Pocket",
+    "version": "0.12.27"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T11:59:15Z",
+    "duration_s": 15.96,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "./background/sentry.js",
+        "./background/background.js",
+        "./background/upgrade.js",
+        "./background/context_menus.js",
+        "./background/page_actions.js",
+        "./background/keyboard.js",
+        "./background/uninstall.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 49717,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "eventsink.test",
+        "method": "POST",
+        "path": "http://eventsink.test/ingest",
+        "body_len": 46,
+        "body_preview": "{\"rewrote\":0,\"origin\":\"http://honeypage.test\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "In My Pocket",
+    "version": "0.12.27",
+    "description": "For all people who are missing the old Firefox Pocket addon, here is an unofficial client for the Pocket service. My goal is to provide a useful, but still lightweight means to access your Pocket account from your browser. Enjoy!",
+    "homepage_url": "https://inmypocketaddon.com",
+    "icons": {
+      "48": "assets/icons/icon-48.png",
+      "96": "assets/icons/icon-96.png"
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{cd7e22de-2e34-40f0-aeff-cec824cbccac}",
+        "strict_min_version": "62.0"
+      }
+    },
+    "permissions": [
+      "<all_urls>",
+      "activeTab",
+      "contextMenus",
+      "notifications",
+      "storage",
+      "tabs",
+      "webRequest",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "./background/sentry.js",
+        "./background/background.js",
+        "./background/upgrade.js",
+        "./background/context_menus.js",
+        "./background/page_actions.js",
+        "./background/keyboard.js",
+        "./background/uninstall.js"
+      ]
+    },
+    "options_ui": {
+      "page": "./options/options.html"
+    },
+    "sidebar_action": {
+      "default_panel": "popup/popup.html?ui=sidebar",
+      "default_icon": "assets/icons/browser-action-light.svg",
+      "open_at_install": false
+    },
+    "browser_action": {
+      "default_icon": "assets/icons/browser-action-light.svg",
+      "theme_icons": [
+        {
+          "light": "assets/icons/browser-action-dark.svg",
+          "dark": "assets/icons/browser-action-light.svg",
+          "size": 16
+        },
+        {
+          "light": "assets/icons/browser-action-dark.svg",
+          "dark": "assets/icons/browser-action-light.svg",
+          "size": 32
+        }
+      ],
+      "default_popup": "./popup/popup.html?ui=popup"
+    },
+    "page_action": {
+      "default_icon": "assets/icons/page-action-disabled.svg",
+      "default_title": "Add to pocket"
+    },
+    "commands": {
+      "toggle-page-status": {
+        "suggested_key": {
+          "default": "Alt+W"
+        },
+        "description": "Adds the current page to the item list, or archive it if it's already there"
+      },
+      "_execute_browser_action": {
+        "suggested_key": {
+          "default": "Alt+Q"
+        },
+        "description": "Open Pocket list in popup"
+      },
+      "_execute_sidebar_action": {
+        "suggested_key": {
+          "default": "Alt+Shift+Q"
+        },
+        "description": "Open Pocket list in sidebar"
+      },
+      "open-first-item": {
+        "suggested_key": {
+          "default": "Alt+F"
+        },
+        "description": "Opens the first item of the list"
+      },
+      "open-random-item": {
+        "suggested_key": {
+          "default": "Alt+R"
+        },
+        "description": "Opens a random item of the list"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://eventsink.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.006,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxi22h8-et0e0e",
+      "report_seq": 2,
+      "t_wall": 1795694358290
+    },
+    {
+      "ts": 0.007,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxi22h8-et0e0e",
+      "report_seq": 3,
+      "t_wall": 1795694358291
+    },
+    {
+      "ts": 1.616,
+      "url": "http://eventsink.test/ingest",
+      "method": "POST",
+      "body_len": 46,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxi22h8-et0e0e",
+      "report_seq": 4,
+      "t_wall": 1795694359900
+    }
+  ],
+  "dom": [
+    {
+      "ts": 0.016,
+      "extended": true,
+      "event": "element_created",
+      "target": "iframe",
+      "origin": "moz-extension://84d768e4-9235-4d48-9947-77fb09e47aa8",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxi21nv-3fw7ye",
+      "report_seq": 18,
+      "t_wall": 1795694357243
+    },
+    {
+      "ts": 0.016,
+      "event": "inject",
+      "target": "iframe",
+      "origin": "moz-extension://84d768e4-9235-4d48-9947-77fb09e47aa8",
+      "node_tag": "iframe",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxi21nv-3fw7ye",
+      "report_seq": 19,
+      "t_wall": 1795694357243
+    },
+    {
+      "ts": 2.013,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxi22h8-et0e0e",
+      "report_seq": 5,
+      "t_wall": 1795694360297
+    }
+  ],
+  "storage": [
+    {
+      "ts": 0.01,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:settings"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxi21nv-3fw7ye",
+      "report_seq": 2,
+      "t_wall": 1795694357237
+    },
+    {
+      "ts": 0.012,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:access_token"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxi21nv-3fw7ye",
+      "report_seq": 4,
+      "t_wall": 1795694357239
+    },
+    {
+      "ts": 0.015,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:settings"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxi21nv-3fw7ye",
+      "report_seq": 13,
+      "t_wall": 1795694357242
+    },
+    {
+      "ts": 0.015,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:uuid"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxi21nv-3fw7ye",
+      "report_seq": 15,
+      "t_wall": 1795694357242
+    },
+    {
+      "ts": 0.016,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:settings"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxi21nv-3fw7ye",
+      "report_seq": 16,
+      "t_wall": 1795694357243
+    },
+    {
+      "ts": 0.016,
+      "api": "browser.storage.local.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "uuid"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxi21nv-3fw7ye",
+      "report_seq": 17,
+      "t_wall": 1795694357243
+    },
+    {
+      "ts": 0.024,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:settings"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxi21nv-3fw7ye",
+      "report_seq": 20,
+      "t_wall": 1795694357251
+    },
+    {
+      "ts": 1.039,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:access_token"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxi21nv-3fw7ye",
+      "report_seq": 21,
+      "t_wall": 1795694358266
+    },
+    {
+      "ts": 1.04,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:settings"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxi21nv-3fw7ye",
+      "report_seq": 22,
+      "t_wall": 1795694358267
+    },
+    {
+      "ts": 1.04,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:settings"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxi21nv-3fw7ye",
+      "report_seq": 23,
+      "t_wall": 1795694358267
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.012,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxi21nv-3fw7ye",
+      "report_seq": 3,
+      "t_wall": 1795694357239
+    },
+    {
+      "ts": 0.013,
+      "api": "browser.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxi21nv-3fw7ye",
+      "report_seq": 5,
+      "t_wall": 1795694357240
+    },
+    {
+      "ts": 0.013,
+      "api": "browser.notifications.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxi21nv-3fw7ye",
+      "report_seq": 6,
+      "t_wall": 1795694357240
+    },
+    {
+      "ts": 0.013,
+      "api": "browser.contextMenus.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxi21nv-3fw7ye",
+      "report_seq": 7,
+      "t_wall": 1795694357240
+    },
+    {
+      "ts": 0.013,
+      "api": "browser.contextMenus.onShown.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxi21nv-3fw7ye",
+      "report_seq": 8,
+      "t_wall": 1795694357240
+    },
+    {
+      "ts": 0.013,
+      "api": "browser.pageAction.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxi21nv-3fw7ye",
+      "report_seq": 9,
+      "t_wall": 1795694357240
+    },
+    {
+      "ts": 0.013,
+      "api": "browser.tabs.onUpdated.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxi21nv-3fw7ye",
+      "report_seq": 10,
+      "t_wall": 1795694357240
+    },
+    {
+      "ts": 0.013,
+      "api": "browser.tabs.onActivated.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxi21nv-3fw7ye",
+      "report_seq": 11,
+      "t_wall": 1795694357240
+    },
+    {
+      "ts": 0.014,
+      "api": "browser.runtime.setUninstallURL",
+      "arg_count": 1,
+      "args": [
+        "https://bit.ly/inmypocketuninstall"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxi21nv-3fw7ye",
+      "report_seq": 12,
+      "t_wall": 1795694357241
+    },
+    {
+      "ts": 0.015,
+      "api": "browser.notifications.create",
+      "arg_count": 2,
+      "args": [
+        "0001",
+        {
+          "keys": [
+            "type",
+            "title",
+            "message"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxi21nv-3fw7ye",
+      "report_seq": 14,
+      "t_wall": 1795694357242
+    }
+  ]
+}

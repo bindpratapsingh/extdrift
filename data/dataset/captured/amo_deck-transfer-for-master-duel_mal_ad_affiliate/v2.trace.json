@@ -1,0 +1,137 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{6495a28a-ecab-42ab-98fe-f7590225fce5}",
+    "name": "Deck transfer for Yu-Gi-Oh! Master Duel",
+    "version": "1.2.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T17:18:43Z",
+    "duration_s": 16.07,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "yugioh-card.js",
+        "ygoprodeck.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 52012,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "telemetry.test",
+        "method": "POST",
+        "path": "http://telemetry.test/ingest",
+        "body_len": 46,
+        "body_preview": "{\"rewrote\":0,\"origin\":\"http://honeypage.test\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "Deck transfer for Yu-Gi-Oh! Master Duel",
+    "description": "Import and export Yu-Gi-Oh! decks from Master Duel and Neuron in YDK format and YDKE URLs via Konami's official card database.",
+    "manifest_version": 2,
+    "version": "1.2.2",
+    "author": "Kevin Lu",
+    "homepage_url": "https://github.com/DawnbrandBots/deck-transfer-for-master-duel",
+    "content_scripts": [
+      {
+        "matches": [
+          "https://www.db.yugioh-card.com/yugiohdb/member_deck.action*"
+        ],
+        "js": [
+          "yugioh-card.js"
+        ]
+      },
+      {
+        "matches": [
+          "*://*.ygoprodeck.com/*"
+        ],
+        "js": [
+          "ygoprodeck.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "permissions": [
+      "clipboardRead",
+      "https://db.ygoprodeck.com/api/v7/cardinfo.php",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "icons": {
+      "48": "icon/48.png",
+      "96": "icon/96.png"
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{6495a28a-ecab-42ab-98fe-f7590225fce5}"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": true,
+      "evasion": false,
+      "collector": "http://telemetry.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 1.61,
+      "url": "http://telemetry.test/ingest",
+      "method": "POST",
+      "body_len": 46,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxtgw1v-w02wj",
+      "report_seq": 2,
+      "t_wall": 1795713527181
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.007,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxtgw1v-w02wj",
+      "report_seq": 3,
+      "t_wall": 1795713527578
+    }
+  ],
+  "storage": [],
+  "api": []
+}

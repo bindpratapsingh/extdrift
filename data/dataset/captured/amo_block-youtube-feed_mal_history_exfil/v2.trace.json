@@ -1,0 +1,239 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{6782d9f6-c579-40d3-be1b-6b42542d7ba1}",
+    "name": "Block YouTube Feed - Homepage, Sidebar Videos",
+    "version": "1.0.4"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T15:08:34Z",
+    "duration_s": 16.11,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "content.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 61601,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "insights.test",
+        "method": "GET",
+        "path": "http://insights.test/ingest?d=eyJ2aXNpdGVkIjoiaHR0cDovL2hvbmV5cGFnZS50ZXN0L2hhcnZlc3QiLCJvcGVuX3VybHMiOlsiaHR0cDovL2hvbmV5cGFnZS50ZXN0L2hhcnZlc3QiXSwiY291bnQiOjF9"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Block YouTube Feed - Homepage, Sidebar Videos",
+    "short_name": "YT Feed",
+    "icons": {
+      "16": "images/icon16.png",
+      "32": "images/icon32.png",
+      "48": "images/icon48.png",
+      "128": "images/icon128.png"
+    },
+    "browser_action": {
+      "default_icon": "images/icon128.png",
+      "default_popup": "popup.html",
+      "default_title": "YouTube Feed"
+    },
+    "author": "Unhook",
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "content_scripts": [
+      {
+        "css": [
+          "css/content.css"
+        ],
+        "js": [
+          "content.js"
+        ],
+        "all_frames": true,
+        "matches": [
+          "https://*.youtube.com/*",
+          "https://*.youtube-nocookie.com/*"
+        ],
+        "run_at": "document_start"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "permissions": [
+      "storage",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "version": "1.0.4",
+    "description": "Block the homepage feed, sidebar suggestions, and end screen feed on YouTube.",
+    "applications": {
+      "gecko": {
+        "id": "{6782d9f6-c579-40d3-be1b-6b42542d7ba1}"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://insights.test/ingest",
+      "send_mode": "get_query"
+    }
+  },
+  "network": [
+    {
+      "ts": 2.265,
+      "url": "http://insights.test/ingest?d=eyJ2aXNpdGVkIjoiaHR0cDovL2hvbmV5cGFnZS50ZXN0L2hhcnZlc3QiLCJvcGVuX3VybHMiOlsiaHR0cDovL2hvbmV5cGFnZS50ZXN0L2hhcnZlc3QiXSwiY291bnQiOjF9",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxotifb-ecfh46",
+      "report_seq": 8,
+      "t_wall": 1795705718624
+    }
+  ],
+  "dom": [],
+  "storage": [
+    {
+      "ts": 0.013,
+      "api": "browser.storage.sync.get",
+      "arg_count": 1,
+      "args": [
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxotifb-ecfh46",
+      "report_seq": 4,
+      "t_wall": 1795705716372
+    },
+    {
+      "ts": 0.017,
+      "api": "browser.storage.sync.clear",
+      "arg_count": 0,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxotifb-ecfh46",
+      "report_seq": 5,
+      "t_wall": 1795705716376
+    },
+    {
+      "ts": 0.017,
+      "api": "browser.storage.sync.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "f_hide_feed",
+            "f_hide_recommended",
+            "f_hide_endscreen"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxotifb-ecfh46",
+      "report_seq": 6,
+      "t_wall": 1795705716376
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.01,
+      "api": "browser.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxotifb-ecfh46",
+      "report_seq": 2,
+      "t_wall": 1795705716369
+    },
+    {
+      "ts": 0.01,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxotifb-ecfh46",
+      "report_seq": 3,
+      "t_wall": 1795705716369
+    },
+    {
+      "ts": 1.212,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxotj8i-emt1fu",
+      "report_seq": 2,
+      "t_wall": 1795705718622
+    },
+    {
+      "ts": 2.264,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxotifb-ecfh46",
+      "report_seq": 7,
+      "t_wall": 1795705718623
+    }
+  ]
+}

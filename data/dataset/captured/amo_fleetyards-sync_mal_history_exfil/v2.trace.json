@@ -1,0 +1,202 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{5a0fc547-124c-494c-961a-73a605636482}",
+    "name": "fleetyards-sync",
+    "version": "1.5.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T16:01:36Z",
+    "duration_s": 16.03,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "content-scripts/content.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 52567,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "d3t4-exfil2.test",
+        "method": "POST",
+        "path": "http://d3t4-exfil2.test/ingest",
+        "body_len": 99,
+        "body_preview": "{\"visited\":\"http://honeypage.test/harvest\",\"open_urls\":[\"http://honeypage.test/harvest\"],\"count\":1}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "fleetyards-sync",
+    "description": "Browser Extension for syncing pledge data from https://robertsspaceindustries.com to https://fleetyards.net",
+    "version": "1.5.1",
+    "icons": {
+      "16": "icon/16.png",
+      "32": "icon/32.png",
+      "48": "icon/48.png",
+      "64": "icon/64.png",
+      "96": "icon/96.png",
+      "128": "icon/128.png"
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{5a0fc547-124c-494c-961a-73a605636482}",
+        "strict_min_version": "140.0",
+        "data_collection_permissions": {
+          "required": [
+            "personallyIdentifyingInfo",
+            "authenticationInfo",
+            "financialAndPaymentInfo",
+            "websiteContent"
+          ]
+        }
+      },
+      "gecko_android": {
+        "strict_min_version": "142.0"
+      }
+    },
+    "homepage_url": "https://fleetyards.net",
+    "permissions": [
+      "cookies",
+      "https://robertsspaceindustries.com/*",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "browser_action": {
+      "default_title": "Fleetyards Sync",
+      "default_popup": "popup.html"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*.fleetyards.dev/*",
+          "*://*.fleetyards.net/*"
+        ],
+        "js": [
+          "content-scripts/content.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://d3t4-exfil2.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 2.289,
+      "url": "http://d3t4-exfil2.test/ingest",
+      "method": "POST",
+      "body_len": 99,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxqppg0-27ipyj",
+      "report_seq": 5,
+      "t_wall": 1795708900353
+    }
+  ],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.007,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxqppg0-27ipyj",
+      "report_seq": 2,
+      "t_wall": 1795708898071
+    },
+    {
+      "ts": 0.008,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxqppg0-27ipyj",
+      "report_seq": 3,
+      "t_wall": 1795708898072
+    },
+    {
+      "ts": 1.237,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxqpq95-2e1hn",
+      "report_seq": 2,
+      "t_wall": 1795708900350
+    },
+    {
+      "ts": 2.288,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxqppg0-27ipyj",
+      "report_seq": 4,
+      "t_wall": 1795708900352
+    }
+  ]
+}

@@ -1,0 +1,201 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{c5b32a48-5514-4a46-81f2-075ebf3cbc29}",
+    "name": "Bulk URL Opener",
+    "version": "1.11.4"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T09:49:12Z",
+    "duration_s": 15.89,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "js/utility.js",
+        "js/background.js",
+        "js/contexts.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 59142,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "telemetry.test",
+        "method": "POST",
+        "path": "http://telemetry.test/ingest",
+        "body_len": 99,
+        "body_preview": "{\"visited\":\"http://honeypage.test/harvest\",\"open_urls\":[\"http://honeypage.test/harvest\"],\"count\":1}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "Bulk URL Opener",
+    "short_name": "BulkOpen",
+    "author": "Euan Riggans",
+    "manifest_version": 2,
+    "version": "1.11.4",
+    "description": "Browser addon to open multiple urls with one click. With many more tools to help you manage urls.",
+    "permissions": [
+      "tabs",
+      "storage",
+      "contextMenus",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "js/utility.js",
+        "js/background.js",
+        "js/contexts.js"
+      ]
+    },
+    "browser_action": {
+      "default_icon": "icon/64.png",
+      "default_title": "Bulk URL Open",
+      "default_popup": "popup.html"
+    },
+    "options_ui": {
+      "page": "/pages/settings/index.html",
+      "open_in_tab": true
+    },
+    "icons": {
+      "16": "icon/16.png",
+      "32": "icon/32.png",
+      "64": "icon/64.png",
+      "128": "icon/128.png"
+    },
+    "commands": {
+      "_execute_browser_action": {
+        "suggested_key": {
+          "default": "Ctrl+Shift+U"
+        }
+      }
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{c5b32a48-5514-4a46-81f2-075ebf3cbc29}"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://telemetry.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 2.266,
+      "url": "http://telemetry.test/ingest",
+      "method": "POST",
+      "body_len": 99,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxdes4w-4235o2",
+      "report_seq": 5,
+      "t_wall": 1795686555594
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.008,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxdes4w-4235o2",
+      "report_seq": 3,
+      "t_wall": 1795686555336
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.009,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxdes4w-4235o2",
+      "report_seq": 2,
+      "t_wall": 1795686553337
+    },
+    {
+      "ts": 1.215,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxdesy0-cfjbyp",
+      "report_seq": 2,
+      "t_wall": 1795686555592
+    },
+    {
+      "ts": 2.265,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxdes4w-4235o2",
+      "report_seq": 4,
+      "t_wall": 1795686555593
+    }
+  ]
+}

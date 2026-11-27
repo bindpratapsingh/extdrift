@@ -1,0 +1,756 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "French-GC@grammalecte.net",
+    "name": "Grammalecte [fr]",
+    "version": "2.1.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-25T13:18:01Z",
+    "duration_s": 17.44,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "grammalecte/graphspell/helpers.js",
+        "background.js",
+        "content_scripts/editor.js",
+        "content_scripts/html_src.js",
+        "content_scripts/panel.js",
+        "grammalecte/fr/textformatter.js",
+        "content_scripts/panel_tf.js",
+        "content_scripts/panel_gc.js",
+        "content_scripts/message_box.js",
+        "content_scripts/menu.js",
+        "content_scripts/init.js"
+      ],
+      "proxy_port": 61853,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "grammalecte.net",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Grammalecte [fr]",
+    "short_name": "Grammalecte [fr]",
+    "version": "2.1.1",
+    "applications": {
+      "gecko": {
+        "id": "French-GC@grammalecte.net",
+        "strict_min_version": "67.0"
+      }
+    },
+    "minimum_chrome_version": "73",
+    "author": "Olivier R.",
+    "homepage_url": "https://grammalecte.net/",
+    "description": "Correcteur grammatical, orthographique et typographique pour le fran\u00e7ais.",
+    "default_locale": "fr",
+    "icons": {
+      "16": "img/logo-16.png",
+      "32": "img/logo-32.png",
+      "48": "img/logo-48.png",
+      "64": "img/logo-64.png",
+      "80": "img/logo-80.png",
+      "96": "img/logo-96.png"
+    },
+    "browser_action": {
+      "default_icon": "img/logo-32.png",
+      "default_popup": "panel/main.html",
+      "default_title": "Grammalecte [fr]",
+      "browser_style": false
+    },
+    "background": {
+      "scripts": [
+        "grammalecte/graphspell/helpers.js",
+        "background.js"
+      ]
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "exclude_matches": [
+          "*://*.wikisource.org/*",
+          "*://*.wikipedia.org/*",
+          "*://*.wiktionary.org/*"
+        ],
+        "js": [
+          "content_scripts/editor.js",
+          "content_scripts/html_src.js",
+          "content_scripts/panel.js",
+          "grammalecte/fr/textformatter.js",
+          "content_scripts/panel_tf.js",
+          "content_scripts/panel_gc.js",
+          "content_scripts/message_box.js",
+          "content_scripts/menu.js",
+          "content_scripts/init.js"
+        ],
+        "run_at": "document_end"
+      },
+      {
+        "matches": [
+          "*://*.wikisource.org/*",
+          "*://*.wikipedia.org/*",
+          "*://*.wiktionary.org/*"
+        ],
+        "js": [
+          "content_scripts/editor.js",
+          "content_scripts/html_src.js",
+          "content_scripts/panel.js",
+          "grammalecte/fr/textformatter.js",
+          "content_scripts/panel_tf.js",
+          "content_scripts/panel_gc.js",
+          "content_scripts/message_box.js",
+          "content_scripts/menu.js",
+          "content_scripts/init.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "commands": {
+      "grammar_checker": {
+        "suggested_key": {
+          "default": "Ctrl+Shift+F"
+        },
+        "description": "Ouvre le correcteur grammatical"
+      },
+      "conjugueur_tab": {
+        "suggested_key": {
+          "default": "Ctrl+Shift+6"
+        },
+        "description": "Ouvre le conjugueur"
+      },
+      "lexicon_editor": {
+        "suggested_key": {
+          "default": "Ctrl+Shift+7"
+        },
+        "description": "Ouvre l\u2019\u00e9diteur lexical"
+      }
+    },
+    "web_accessible_resources": [
+      "content_scripts/api.js",
+      "content_scripts/panel.css",
+      "content_scripts/panel_tf.css",
+      "content_scripts/panel_gc.css",
+      "content_scripts/panel_lxg.css",
+      "content_scripts/panel_conj.css",
+      "content_scripts/message_box.css",
+      "content_scripts/menu.css",
+      "grammalecte/graphspell/_dictionaries/fr-allvars.json",
+      "grammalecte/graphspell/_dictionaries/fr-classic.json",
+      "grammalecte/graphspell/_dictionaries/fr-reform.json",
+      "grammalecte/fr/conj_data.json",
+      "grammalecte/fr/mfsp_data.json",
+      "grammalecte/fr/phonet_data.json",
+      "grammalecte/fr/tests_data.json",
+      "img/logo-16.png"
+    ],
+    "permissions": [
+      "*://localhost/*",
+      "*://dic.grammalecte.net/*",
+      "activeTab",
+      "contextMenus",
+      "cookies",
+      "downloads",
+      "clipboardWrite",
+      "storage",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "chrome_settings_overrides": {
+      "search_provider": {
+        "name": "Grammalecte",
+        "search_url": "https://grammalecte.net/dictionary.php?prj=fr&lemma={searchTerms}",
+        "keyword": "gram",
+        "favicon_url": "https://grammalecte.net/favicon.ico",
+        "is_default": false
+      }
+    }
+  },
+  "network": [],
+  "dom": [
+    {
+      "ts": 0.01,
+      "event": "inject",
+      "target": "script",
+      "origin": "http://honeypage.test",
+      "node_tag": "script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mww5fjg9-fqmbtm",
+      "report_seq": 7,
+      "t_wall": 1795612685635
+    },
+    {
+      "ts": 0.01,
+      "extended": true,
+      "event": "modify",
+      "kind": "attribute",
+      "node_tag": "script",
+      "target": "script",
+      "origin": "http://honeypage.test",
+      "attribute": "src",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mww5fjg9-fqmbtm",
+      "report_seq": 6,
+      "t_wall": 1795612685635
+    },
+    {
+      "ts": 0.01,
+      "extended": true,
+      "event": "element_created",
+      "target": "script",
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mww5fjg9-fqmbtm",
+      "report_seq": 5,
+      "t_wall": 1795612685635
+    },
+    {
+      "ts": 0.015,
+      "event": "inject",
+      "target": "div#grammalecte_menu_main_button_shadow_host",
+      "origin": "http://honeypage.test",
+      "node_tag": "div",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mww5fjg9-fqmbtm",
+      "report_seq": 9,
+      "t_wall": 1795612685640
+    }
+  ],
+  "storage": [
+    {
+      "ts": 0.007,
+      "api": "chrome.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:autorefresh_option"
+      ],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mww5fjg9-fqmbtm",
+      "report_seq": 2,
+      "t_wall": 1795612685632
+    },
+    {
+      "ts": 0.013,
+      "api": "chrome.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:ui_options"
+      ],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mww5fjg9-fqmbtm",
+      "report_seq": 8,
+      "t_wall": 1795612685638
+    },
+    {
+      "ts": 0.022,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:ui_options"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww5fili-ceh0qe",
+      "report_seq": 2,
+      "t_wall": 1795612684540
+    },
+    {
+      "ts": 0.027,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:autorefresh_option"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww5fili-ceh0qe",
+      "report_seq": 3,
+      "t_wall": 1795612684545
+    },
+    {
+      "ts": 0.028,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:gc_options"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww5fili-ceh0qe",
+      "report_seq": 4,
+      "t_wall": 1795612684546
+    },
+    {
+      "ts": 0.028,
+      "api": "browser.storage.local.get",
+      "arg_count": 2,
+      "args": [
+        "key:main_dic_name",
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww5fili-ceh0qe",
+      "report_seq": 5,
+      "t_wall": 1795612684546
+    },
+    {
+      "ts": 0.028,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:personal_dictionary"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww5fili-ceh0qe",
+      "report_seq": 6,
+      "t_wall": 1795612684546
+    },
+    {
+      "ts": 0.029,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:community_dictionary"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww5fili-ceh0qe",
+      "report_seq": 7,
+      "t_wall": 1795612684547
+    },
+    {
+      "ts": 0.029,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:oPersonalDictionary"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww5fili-ceh0qe",
+      "report_seq": 8,
+      "t_wall": 1795612684547
+    },
+    {
+      "ts": 0.029,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:sc_options"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww5fili-ceh0qe",
+      "report_seq": 9,
+      "t_wall": 1795612684547
+    },
+    {
+      "ts": 0.044,
+      "api": "browser.storage.local.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "ui_options"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww5fili-ceh0qe",
+      "report_seq": 23,
+      "t_wall": 1795612684562
+    },
+    {
+      "ts": 0.044,
+      "api": "browser.storage.local.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "autorefresh_option"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww5fili-ceh0qe",
+      "report_seq": 24,
+      "t_wall": 1795612684562
+    },
+    {
+      "ts": 0.045,
+      "api": "browser.storage.local.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "ui_options"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww5fili-ceh0qe",
+      "report_seq": 25,
+      "t_wall": 1795612684563
+    },
+    {
+      "ts": 0.045,
+      "api": "browser.storage.local.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "autorefresh_option"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww5fili-ceh0qe",
+      "report_seq": 26,
+      "t_wall": 1795612684563
+    },
+    {
+      "ts": 0.047,
+      "api": "browser.storage.local.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "sc_options"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww5fili-ceh0qe",
+      "report_seq": 27,
+      "t_wall": 1795612684565
+    },
+    {
+      "ts": 0.182,
+      "api": "browser.storage.local.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "gc_options"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww5fili-ceh0qe",
+      "report_seq": 28,
+      "t_wall": 1795612684700
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.009,
+      "api": "chrome.runtime.connect",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "name"
+          ],
+          "name": "content-script port"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mww5fjg9-fqmbtm",
+      "report_seq": 3,
+      "t_wall": 1795612685634
+    },
+    {
+      "ts": 0.01,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mww5fjg9-fqmbtm",
+      "report_seq": 4,
+      "t_wall": 1795612685635
+    },
+    {
+      "ts": 0.029,
+      "api": "browser.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww5fili-ceh0qe",
+      "report_seq": 10,
+      "t_wall": 1795612684547
+    },
+    {
+      "ts": 0.029,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww5fili-ceh0qe",
+      "report_seq": 11,
+      "t_wall": 1795612684548
+    },
+    {
+      "ts": 0.03,
+      "api": "browser.runtime.onConnect.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww5fili-ceh0qe",
+      "report_seq": 12,
+      "t_wall": 1795612684548
+    },
+    {
+      "ts": 0.03,
+      "api": "browser.contextMenus.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "id",
+            "title",
+            "contexts"
+          ],
+          "id": "grammar_checker_editable"
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww5fili-ceh0qe",
+      "report_seq": 13,
+      "t_wall": 1795612684548
+    },
+    {
+      "ts": 0.031,
+      "api": "browser.contextMenus.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "id",
+            "title",
+            "contexts"
+          ],
+          "id": "grammar_checker_selection"
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww5fili-ceh0qe",
+      "report_seq": 14,
+      "t_wall": 1795612684549
+    },
+    {
+      "ts": 0.031,
+      "api": "browser.contextMenus.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "id",
+            "title",
+            "contexts"
+          ],
+          "id": "grammar_checker_iframe"
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww5fili-ceh0qe",
+      "report_seq": 15,
+      "t_wall": 1795612684549
+    },
+    {
+      "ts": 0.032,
+      "api": "browser.contextMenus.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "id",
+            "title",
+            "contexts"
+          ],
+          "id": "conjugueur_tab"
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww5fili-ceh0qe",
+      "report_seq": 18,
+      "t_wall": 1795612684550
+    },
+    {
+      "ts": 0.032,
+      "api": "browser.contextMenus.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "id",
+            "title",
+            "contexts"
+          ],
+          "id": "lexicon_editor"
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww5fili-ceh0qe",
+      "report_seq": 20,
+      "t_wall": 1795612684550
+    },
+    {
+      "ts": 0.032,
+      "api": "browser.contextMenus.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "id",
+            "title",
+            "contexts"
+          ],
+          "id": "grammar_checker_page"
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww5fili-ceh0qe",
+      "report_seq": 16,
+      "t_wall": 1795612684550
+    },
+    {
+      "ts": 0.032,
+      "api": "browser.contextMenus.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "id",
+            "title",
+            "contexts"
+          ],
+          "id": "conjugueur_window"
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww5fili-ceh0qe",
+      "report_seq": 19,
+      "t_wall": 1795612684550
+    },
+    {
+      "ts": 0.032,
+      "api": "browser.tabs.onRemoved.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww5fili-ceh0qe",
+      "report_seq": 22,
+      "t_wall": 1795612684550
+    },
+    {
+      "ts": 0.032,
+      "api": "browser.contextMenus.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww5fili-ceh0qe",
+      "report_seq": 21,
+      "t_wall": 1795612684550
+    },
+    {
+      "ts": 0.032,
+      "api": "browser.contextMenus.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "id",
+            "type",
+            "contexts"
+          ],
+          "id": "separator_tools"
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mww5fili-ceh0qe",
+      "report_seq": 17,
+      "t_wall": 1795612684550
+    }
+  ]
+}

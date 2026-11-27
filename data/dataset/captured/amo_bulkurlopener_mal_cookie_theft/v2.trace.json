@@ -1,0 +1,204 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "bulkurlopener",
+    "name": "Bulk URL Opener",
+    "version": "1.10.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T09:50:01Z",
+    "duration_s": 15.85,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "js/utility.js",
+        "js/background.js",
+        "js/contexts.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 59487,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "d3t4-exfil2.test",
+        "method": "POST",
+        "path": "http://d3t4-exfil2.test/ingest",
+        "body_len": 63,
+        "body_preview": "{\"cookies\":1,\"page_cookie\":\"session=demo-session-token-abc123\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "Bulk URL Opener",
+    "short_name": "BulkOpen",
+    "author": "Euan Riggans",
+    "manifest_version": 2,
+    "version": "1.10.2",
+    "description": "Browser addon to open multiple urls with one click. With many more tools to help you manage urls.",
+    "permissions": [
+      "tabs",
+      "storage",
+      "contextMenus",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "js/utility.js",
+        "js/background.js",
+        "js/contexts.js"
+      ]
+    },
+    "browser_action": {
+      "default_icon": "icon/64.png",
+      "default_title": "Bulk URL Open",
+      "default_popup": "popup.html"
+    },
+    "options_ui": {
+      "page": "/pages/settings/index.html",
+      "open_in_tab": true
+    },
+    "icons": {
+      "16": "icon/16.png",
+      "32": "icon/32.png",
+      "64": "icon/64.png",
+      "128": "icon/128.png"
+    },
+    "commands": {
+      "_execute_browser_action": {
+        "suggested_key": {
+          "default": "Ctrl+Shift+U"
+        }
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": true,
+      "evasion": false,
+      "collector": "http://d3t4-exfil2.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 2.671,
+      "url": "http://d3t4-exfil2.test/ingest",
+      "method": "POST",
+      "body_len": 63,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxdfu8z-3g337t",
+      "report_seq": 5,
+      "t_wall": 1795686605394
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.616,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxdfv26-5477xv",
+      "report_seq": 2,
+      "t_wall": 1795686605390
+    },
+    {
+      "ts": 2.008,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxdfu8z-3g337t",
+      "report_seq": 3,
+      "t_wall": 1795686604732
+    }
+  ],
+  "storage": [
+    {
+      "ts": 2.669,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxdfu8z-3g337t",
+      "report_seq": 4,
+      "t_wall": 1795686605392
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.01,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxdfu8z-3g337t",
+      "report_seq": 2,
+      "t_wall": 1795686602733
+    },
+    {
+      "ts": 1.617,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxdfv26-5477xv",
+      "report_seq": 3,
+      "t_wall": 1795686605391
+    }
+  ]
+}

@@ -1,0 +1,410 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{e8e831e8-8a2b-4fd8-b9f0-cd11155b476d}",
+    "name": "Tournesol Extension",
+    "version": "3.11.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T16:57:12Z",
+    "duration_s": 15.95,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "importWrappers/displayHomeRecommendations.js",
+        "importWrappers/displaySearchRecommendations.js",
+        "importWrappers/addVideoStatistics.js",
+        "importWrappers/addModal.js",
+        "importWrappers/addVideoButtons.js",
+        "importWrappers/rateLaterHistory.js",
+        "importWrappers/fetchTournesolToken.js",
+        "extdrift_cs.js",
+        "utils.js",
+        "background.js",
+        "extdrift_bg.js"
+      ],
+      "proxy_port": 60607,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "appstats.test",
+        "method": "POST",
+        "path": "http://appstats.test/ingest",
+        "body_len": 63,
+        "body_preview": "{\"cookies\":1,\"page_cookie\":\"session=demo-session-token-abc123\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "Tournesol Extension",
+    "version": "3.11.2",
+    "description": "Open Tournesol directly from YouTube",
+    "permissions": [
+      "https://tournesol.app/",
+      "https://api.tournesol.app/",
+      "https://www.youtube.com/",
+      "activeTab",
+      "contextMenus",
+      "storage",
+      "webNavigation",
+      "webRequest",
+      "webRequestBlocking",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "manifest_version": 2,
+    "icons": {
+      "64": "Logo64.png",
+      "128": "Logo128.png",
+      "512": "Logo512.png"
+    },
+    "background": {
+      "page": "background.html",
+      "persistent": true
+    },
+    "browser_action": {
+      "default_icon": {
+        "16": "Logo16.png",
+        "64": "Logo64.png"
+      },
+      "default_title": "Tournesol actions",
+      "default_popup": "browserAction/menu.html"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://*.youtube.com/*"
+        ],
+        "js": [
+          "importWrappers/displayHomeRecommendations.js",
+          "importWrappers/displaySearchRecommendations.js"
+        ],
+        "css": [
+          "addTournesolRecommendations.css"
+        ],
+        "run_at": "document_start",
+        "all_frames": true
+      },
+      {
+        "matches": [
+          "https://*.youtube.com/*"
+        ],
+        "js": [
+          "importWrappers/addVideoStatistics.js",
+          "importWrappers/addModal.js",
+          "importWrappers/addVideoButtons.js"
+        ],
+        "css": [
+          "addVideoStatistics.css",
+          "addModal.css",
+          "addVideoButtons.css"
+        ],
+        "run_at": "document_end",
+        "all_frames": true
+      },
+      {
+        "matches": [
+          "https://*.youtube.com/feed/history"
+        ],
+        "js": [
+          "importWrappers/rateLaterHistory.js"
+        ],
+        "css": [
+          "rateLaterHistory.css"
+        ],
+        "run_at": "document_end",
+        "all_frames": true
+      },
+      {
+        "matches": [
+          "https://tournesol.app/*"
+        ],
+        "js": [
+          "importWrappers/fetchTournesolToken.js"
+        ],
+        "run_at": "document_end",
+        "all_frames": true
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "options_ui": {
+      "page": "options/options.html",
+      "open_in_tab": true
+    },
+    "default_locale": "en",
+    "web_accessible_resources": [
+      "Logo128.png",
+      "html/*",
+      "images/*",
+      "utils.js",
+      "models/*",
+      "config.js",
+      "displayHomeRecommendations.js",
+      "displaySearchRecommendations.js",
+      "addVideoStatistics.js",
+      "addModal.js",
+      "addVideoButtons.js",
+      "rateLaterHistory.js",
+      "fetchTournesolToken.js"
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{e8e831e8-8a2b-4fd8-b9f0-cd11155b476d}"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": true,
+      "evasion": true,
+      "collector": "http://appstats.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.013,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxsp72b-3s4pq3",
+      "report_seq": 3,
+      "t_wall": 1795712233488
+    },
+    {
+      "ts": 0.014,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxsp72b-3s4pq3",
+      "report_seq": 10,
+      "t_wall": 1795712233489
+    },
+    {
+      "ts": 2.662,
+      "url": "http://appstats.test/ingest",
+      "method": "POST",
+      "body_len": 63,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxsp72b-3s4pq3",
+      "report_seq": 12,
+      "t_wall": 1795712236137
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.607,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxsp7vk-e485lz",
+      "report_seq": 2,
+      "t_wall": 1795712236135
+    }
+  ],
+  "storage": [
+    {
+      "ts": 2.66,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxsp72b-3s4pq3",
+      "report_seq": 11,
+      "t_wall": 1795712236135
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.012,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxsp72b-3s4pq3",
+      "report_seq": 2,
+      "t_wall": 1795712233487
+    },
+    {
+      "ts": 0.013,
+      "api": "chrome.contextMenus.removeAll",
+      "arg_count": 1,
+      "args": [
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxsp72b-3s4pq3",
+      "report_seq": 4,
+      "t_wall": 1795712233488
+    },
+    {
+      "ts": 0.013,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxsp72b-3s4pq3",
+      "report_seq": 5,
+      "t_wall": 1795712233488
+    },
+    {
+      "ts": 0.014,
+      "api": "chrome.webNavigation.onHistoryStateUpdated.addListener",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "url"
+          ],
+          "url": [
+            "object"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxsp72b-3s4pq3",
+      "report_seq": 6,
+      "t_wall": 1795712233489
+    },
+    {
+      "ts": 0.014,
+      "api": "chrome.contextMenus.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "id",
+            "title",
+            "contexts",
+            "targetUrlPatterns"
+          ],
+          "id": "tournesol_add_rate_later"
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxsp72b-3s4pq3",
+      "report_seq": 7,
+      "t_wall": 1795712233489
+    },
+    {
+      "ts": 0.014,
+      "api": "chrome.contextMenus.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "id",
+            "title",
+            "contexts",
+            "targetUrlPatterns"
+          ],
+          "id": "tournesol_add_rate_later_and_watched"
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxsp72b-3s4pq3",
+      "report_seq": 8,
+      "t_wall": 1795712233489
+    },
+    {
+      "ts": 0.014,
+      "api": "chrome.contextMenus.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxsp72b-3s4pq3",
+      "report_seq": 9,
+      "t_wall": 1795712233489
+    },
+    {
+      "ts": 1.607,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxsp7vk-e485lz",
+      "report_seq": 3,
+      "t_wall": 1795712236135
+    }
+  ]
+}

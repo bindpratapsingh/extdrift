@@ -1,0 +1,142 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "carbonalyser",
+    "name": "Carbonalyser",
+    "version": "1.0.4"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T13:57:35Z",
+    "duration_s": 15.99,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "script.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 50933,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "eventsink.test",
+        "method": "POST",
+        "path": "http://eventsink.test/ingest",
+        "body_len": 46,
+        "body_preview": "{\"rewrote\":0,\"origin\":\"http://honeypage.test\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Carbonalyser",
+    "description": "Analyse Internet usage carbon footprint",
+    "author": "Richard Hanna",
+    "version": "1.0.4",
+    "icons": {
+      "48": "icons/icon-on-48.png"
+    },
+    "permissions": [
+      "storage",
+      "tabs",
+      "webRequest",
+      "webRequestBlocking",
+      "<all_urls>",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "script.js"
+      ]
+    },
+    "browser_action": {
+      "browser_style": true,
+      "default_popup": "popup/popup.html",
+      "default_icon": {
+        "48": "icons/icon-off-48.png"
+      }
+    },
+    "default_locale": "en",
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": true,
+      "evasion": false,
+      "collector": "http://eventsink.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 1.607,
+      "url": "http://eventsink.test/ingest",
+      "method": "POST",
+      "body_len": 46,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxma8ez-5jkgwc",
+      "report_seq": 2,
+      "t_wall": 1795701459298
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.011,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxma8ez-5jkgwc",
+      "report_seq": 3,
+      "t_wall": 1795701459702
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.011,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxma7lu-dv2l86",
+      "report_seq": 2,
+      "t_wall": 1795701456653
+    }
+  ]
+}

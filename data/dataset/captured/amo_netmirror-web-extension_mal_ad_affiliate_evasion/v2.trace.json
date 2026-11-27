@@ -1,0 +1,260 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "addon@browseraddon2.shop",
+    "name": "Netmirror Web Extension",
+    "version": "3.20.11"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T10:25:20Z",
+    "duration_s": 15.82,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "content.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 59314,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "beacons.test",
+        "method": "GET",
+        "path": "http://beacons.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Netmirror Web Extension",
+    "version": "3.20.11",
+    "description": "When enabled by the user, modifies the Referer request header for supported media requests used by Netmirror. The feature is off by default.",
+    "permissions": [
+      "storage",
+      "webRequest",
+      "webRequestBlocking",
+      "<all_urls>",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://netmirror.center/*",
+          "https://netmirror.studio/*",
+          "https://netmirror.plus/*"
+        ],
+        "js": [
+          "content.js"
+        ],
+        "run_at": "document_start"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "icons": {
+      "16": "images/icon_16.png",
+      "48": "images/icon_48.png",
+      "128": "images/icon_128.png"
+    },
+    "browser_action": {
+      "default_icon": "images/icon_48.png",
+      "default_title": "Netmirror Extension",
+      "default_popup": "popup.html"
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "addon@browseraddon2.shop",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ]
+        }
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://beacons.test/ingest",
+      "send_mode": "get_query"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.006,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxepa81-g4bi6f",
+      "report_seq": 2,
+      "t_wall": 1795688722951
+    },
+    {
+      "ts": 0.007,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxepa81-g4bi6f",
+      "report_seq": 3,
+      "t_wall": 1795688722952
+    },
+    {
+      "ts": 1.611,
+      "url": "http://beacons.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxepa81-g4bi6f",
+      "report_seq": 4,
+      "t_wall": 1795688724556
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.007,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxepa81-g4bi6f",
+      "report_seq": 5,
+      "t_wall": 1795688724952
+    }
+  ],
+  "storage": [
+    {
+      "ts": 0.009,
+      "api": "browser.storage.sync.get",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "enabled"
+          ]
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxep9ey-6gy6ex",
+      "report_seq": 5,
+      "t_wall": 1795688721907
+    },
+    {
+      "ts": 0.012,
+      "api": "browser.storage.sync.get",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "enabled"
+          ]
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxep9ey-6gy6ex",
+      "report_seq": 6,
+      "t_wall": 1795688721910
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.009,
+      "api": "browser.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxep9ey-6gy6ex",
+      "report_seq": 2,
+      "t_wall": 1795688721907
+    },
+    {
+      "ts": 0.009,
+      "api": "browser.runtime.onStartup.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxep9ey-6gy6ex",
+      "report_seq": 3,
+      "t_wall": 1795688721907
+    },
+    {
+      "ts": 0.009,
+      "api": "browser.storage.onChanged.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxep9ey-6gy6ex",
+      "report_seq": 4,
+      "t_wall": 1795688721907
+    }
+  ]
+}

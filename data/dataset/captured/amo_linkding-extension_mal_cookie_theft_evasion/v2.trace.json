@@ -1,0 +1,341 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{61a05c39-ad45-4086-946f-32adb0a40a9d}",
+    "name": "linkding extension",
+    "version": "1.15.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T16:17:26Z",
+    "duration_s": 16.02,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "build/background.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 59540,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "usagedata.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "linkding extension",
+    "version": "1.15.2",
+    "description": "Companion extension for the linkding bookmark service",
+    "homepage_url": "https://github.com/sissbruecker/linkding-extension/",
+    "icons": {
+      "48": "icons/logo_48x48.png",
+      "96": "icons/logo_96x96.png",
+      "128": "icons/logo_128x128.png"
+    },
+    "background": {
+      "scripts": [
+        "build/background.js"
+      ]
+    },
+    "omnibox": {
+      "keyword": "ld"
+    },
+    "browser_action": {
+      "default_icon": {
+        "19": "icons/button_19x19.png",
+        "32": "icons/button_32x32.png",
+        "38": "icons/button_38x38.png"
+      },
+      "default_title": "Add bookmark (Alt+Shift+L)",
+      "default_popup": "popup/index.html"
+    },
+    "commands": {
+      "_execute_browser_action": {
+        "suggested_key": {
+          "default": "Alt+Shift+L"
+        },
+        "description": "Open a popup to bookmark current page."
+      }
+    },
+    "options_ui": {
+      "page": "options/index.html"
+    },
+    "permissions": [
+      "tabs",
+      "storage",
+      "contextMenus",
+      "http://*/*",
+      "https://*/*",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{61a05c39-ad45-4086-946f-32adb0a40a9d}"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://usagedata.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.01,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxra2dp-6huiat",
+      "report_seq": 7,
+      "t_wall": 1795709847959
+    },
+    {
+      "ts": 0.013,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxra2dp-6huiat",
+      "report_seq": 9,
+      "t_wall": 1795709847962
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.626,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxra36z-bcmale",
+      "report_seq": 2,
+      "t_wall": 1795709850629
+    }
+  ],
+  "storage": [
+    {
+      "ts": 1.036,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        {
+          "array_len": 1,
+          "strings": [
+            "ld_ext_config"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxra2dp-6huiat",
+      "report_seq": 10,
+      "t_wall": 1795709848985
+    },
+    {
+      "ts": 1.045,
+      "api": "localStorage.getItem",
+      "key": "ld_ext_config",
+      "area": "local_storage",
+      "operation": "read",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxra2dp-6huiat",
+      "report_seq": 11,
+      "t_wall": 1795709848994
+    },
+    {
+      "ts": 2.682,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxra2dp-6huiat",
+      "report_seq": 13,
+      "t_wall": 1795709850631
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.01,
+      "api": "browser.tabs.onActivated.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxra2dp-6huiat",
+      "report_seq": 2,
+      "t_wall": 1795709847959
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.tabs.onUpdated.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxra2dp-6huiat",
+      "report_seq": 3,
+      "t_wall": 1795709847959
+    },
+    {
+      "ts": 0.01,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxra2dp-6huiat",
+      "report_seq": 6,
+      "t_wall": 1795709847959
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxra2dp-6huiat",
+      "report_seq": 4,
+      "t_wall": 1795709847959
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.contextMenus.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxra2dp-6huiat",
+      "report_seq": 5,
+      "t_wall": 1795709847959
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.contextMenus.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "id",
+            "title",
+            "contexts"
+          ],
+          "id": "save-to-linkding"
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxra2dp-6huiat",
+      "report_seq": 8,
+      "t_wall": 1795709847959
+    },
+    {
+      "ts": 1.047,
+      "api": "browser.browserAction.setBadgeText",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "text",
+            "tabId"
+          ],
+          "tabId": 1
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwxra2dp-6huiat",
+      "report_seq": 12,
+      "t_wall": 1795709848996
+    },
+    {
+      "ts": 1.627,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxra36z-bcmale",
+      "report_seq": 3,
+      "t_wall": 1795709850630
+    }
+  ]
+}

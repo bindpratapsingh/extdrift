@@ -1,0 +1,259 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "banchecker@kuzmenko.io",
+    "name": "Ban Checker for Steam",
+    "version": "1.4.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T17:06:55Z",
+    "duration_s": 15.86,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "service_worker.js",
+        "checkbans.js",
+        "options.js",
+        "checkbans-old.js",
+        "replaceurl.js",
+        "gcpd730.js",
+        "csrating.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 64059,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "ip-recon.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "d3t4-exfil2.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "Ban Checker for Steam",
+    "description": "Automatically check bans of people you recently played with, your friends, and group members.",
+    "version": "1.4.2",
+    "icons": {
+      "16": "icons/ow16.png",
+      "48": "icons/ow48.png",
+      "128": "icons/ow128.png"
+    },
+    "permissions": [
+      "storage",
+      "alarms",
+      "contextMenus",
+      "cookies"
+    ],
+    "host_permissions": [
+      "*://steamcommunity.com/*",
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*",
+      "https://api.steampowered.com/*"
+    ],
+    "optional_permissions": [
+      "notifications"
+    ],
+    "options_ui": {
+      "page": "options.html"
+    },
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "options.html",
+          "icons/*.svg"
+        ],
+        "matches": [
+          "<all_urls>"
+        ]
+      }
+    ],
+    "content_scripts": [
+      {
+        "js": [
+          "checkbans.js",
+          "options.js"
+        ],
+        "css": [
+          "display.css"
+        ],
+        "run_at": "document_end",
+        "matches": [
+          "*://steamcommunity.com/id/*/friends*",
+          "*://steamcommunity.com/profiles/*/friends*",
+          "*://steamcommunity.com/id/*/following*",
+          "*://steamcommunity.com/profiles/*/following*",
+          "*://steamcommunity.com/id/*/groups*",
+          "*://steamcommunity.com/profiles/*/groups*"
+        ]
+      },
+      {
+        "js": [
+          "checkbans-old.js"
+        ],
+        "run_at": "document_end",
+        "matches": [
+          "*://steamcommunity.com/groups/*/members*"
+        ]
+      },
+      {
+        "js": [
+          "replaceurl.js"
+        ],
+        "run_at": "document_end",
+        "matches": [
+          "*://steamcommunity.com/groups/*"
+        ]
+      },
+      {
+        "js": [
+          "options.js",
+          "gcpd730.js"
+        ],
+        "css": [
+          "display.css"
+        ],
+        "run_at": "document_end",
+        "matches": [
+          "*://steamcommunity.com/id/*/gcpd/730*tab=matchhistorycompetitive",
+          "*://steamcommunity.com/profiles/*/gcpd/730*tab=matchhistorycompetitive",
+          "*://steamcommunity.com/id/*/gcpd/730*tab=matchhistorypremier",
+          "*://steamcommunity.com/profiles/*/gcpd/730*tab=matchhistorypremier",
+          "*://steamcommunity.com/id/*/gcpd/730*tab=matchhistorycompetitivepermap",
+          "*://steamcommunity.com/profiles/*/gcpd/730*tab=matchhistorycompetitivepermap",
+          "*://steamcommunity.com/id/*/gcpd/730*tab=matchhistorywingman",
+          "*://steamcommunity.com/profiles/*/gcpd/730*tab=matchhistorywingman",
+          "*://steamcommunity.com/id/*/gcpd/730*tab=matchhistoryscrimmage",
+          "*://steamcommunity.com/profiles/*/gcpd/730*tab=matchhistoryscrimmage",
+          "*://steamcommunity.com/id/*/gcpd/730*tab=matchhistoryophydra",
+          "*://steamcommunity.com/profiles/*/gcpd/730*tab=matchhistoryophydra",
+          "*://steamcommunity.com/id/*/gcpd/730*tab=playerreports",
+          "*://steamcommunity.com/profiles/*/gcpd/730*tab=playerreports",
+          "*://steamcommunity.com/id/*/gcpd/730*tab=playercommends",
+          "*://steamcommunity.com/profiles/*/gcpd/730*tab=playercommends"
+        ]
+      },
+      {
+        "js": [
+          "csrating.js"
+        ],
+        "run_at": "document_end",
+        "matches": [
+          "*://steamcommunity.com/id/*/gcpd/730?tab=majors",
+          "*://steamcommunity.com/profiles/*/gcpd/730?tab=majors"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "background": {
+      "scripts": [
+        "service_worker.js"
+      ]
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "banchecker@kuzmenko.io"
+      }
+    },
+    "manifest_version": 3,
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://d3t4-exfil2.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [],
+  "dom": [
+    {
+      "ts": 1.601,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxt1ptm-5vmsln",
+      "report_seq": 2,
+      "t_wall": 1795712819259
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 1.601,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxt1ptm-5vmsln",
+      "report_seq": 3,
+      "t_wall": 1795712819259
+    }
+  ]
+}

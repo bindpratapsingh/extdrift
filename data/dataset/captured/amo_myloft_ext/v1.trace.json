@@ -1,0 +1,182 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "myloftprod@myloft.xyz",
+    "name": "MyLOFT",
+    "version": "3.2.55"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T16:41:23Z",
+    "duration_s": 16.22,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "src/bg/service_worker.js",
+        "src/content/inject-icon.js",
+        "src/content/search-keyword-analytics.js",
+        "src/content/external-message-bridge.js"
+      ],
+      "proxy_port": 54133,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "app.myloft.xyz",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "MyLOFT",
+    "version": "3.2.55",
+    "manifest_version": 3,
+    "author": "Eclat Engineering Pvt. Ltd.",
+    "description": "__MSG_manifest_description__",
+    "homepage_url": "https://app.myloft.xyz/",
+    "icons": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "myloftprod@myloft.xyz",
+        "strict_min_version": "126.0",
+        "data_collection_permissions": {
+          "required": [
+            "browsingActivity",
+            "websiteContent",
+            "websiteActivity",
+            "searchTerms"
+          ],
+          "optional": [
+            "technicalAndInteraction"
+          ]
+        }
+      }
+    },
+    "default_locale": "en",
+    "background": {
+      "scripts": [
+        "src/bg/service_worker.js"
+      ],
+      "type": "module"
+    },
+    "action": {
+      "default_icon": "icons/icon19.png",
+      "default_title": "__MSG_browser_action_title__",
+      "default_popup": "src/browser_action/browser_action.html"
+    },
+    "options_ui": {
+      "page": "src/options/options.html",
+      "open_in_tab": false
+    },
+    "permissions": [
+      "webRequest",
+      "webRequestAuthProvider",
+      "scripting",
+      "activeTab",
+      "proxy",
+      "privacy",
+      "cookies",
+      "idle",
+      "notifications",
+      "storage",
+      "unlimitedStorage",
+      "alarms",
+      "webNavigation"
+    ],
+    "host_permissions": [
+      "*://*/*",
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*"
+    ],
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*/*"
+        ],
+        "js": [
+          "src/content/inject-icon.js",
+          "src/content/search-keyword-analytics.js"
+        ]
+      },
+      {
+        "matches": [
+          "https://app.myloft.xyz/*"
+        ],
+        "js": [
+          "src/content/external-message-bridge.js"
+        ],
+        "run_at": "document_start"
+      }
+    ],
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "src/domain-rules/domain-rules.html",
+          "src/private-browsing-permission/permission-required.html",
+          "src/private-browsing-permission/permission-required.js",
+          "/icons/*",
+          "/src/notifiers/*",
+          "/assets/*",
+          "/src/content/findDoi.css"
+        ],
+        "matches": [
+          "<all_urls>"
+        ]
+      }
+    ],
+    "content_security_policy": {
+      "extension_pages": "script-src 'self'; object-src 'self'; default-src 'self'  https://*.myloft.xyz https://*.remotexs.cn https://*.eclateng.com https://*.remotexs.co https://*.remotexs.xyz; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com data:;"
+    }
+  },
+  "network": [],
+  "dom": [],
+  "storage": [
+    {
+      "ts": 0.008,
+      "api": "chrome.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:searchConfigs"
+      ],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxs4wc2-6edv84",
+      "report_seq": 3,
+      "t_wall": 1795711286458
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.008,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxs4wc2-6edv84",
+      "report_seq": 2,
+      "t_wall": 1795711286458
+    }
+  ]
+}

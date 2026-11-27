@@ -1,0 +1,294 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{f6722e33-ebc5-423c-a7ad-60a200bc9c9a}",
+    "name": "Paywall-blocker",
+    "version": "1.3"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T07:02:57Z",
+    "duration_s": 15.8,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "telegraaf_injector.js",
+        "gva_injector.js",
+        "knack_inject_code.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 53791,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "metrics.test",
+        "method": "GET",
+        "path": "http://metrics.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "Paywall-blocker",
+    "version": "1.3",
+    "version_name": "1.2",
+    "description": "Remove paywall from newsletters",
+    "manifest_version": 2,
+    "permissions": [
+      "webRequest",
+      "webRequestBlocking",
+      "browsingData",
+      "tabs",
+      "*://*.demorgen.be/*",
+      "*://*.tijd.be/*",
+      "*://*.twipecloud.net/*",
+      "*://*.telegraaf.nl/*",
+      "*://*.bloomberg.com/*",
+      "*://*.bwbx.io/*",
+      "*://*.knack.be/*",
+      "*://*.gva.be/*",
+      "*://*.1platform.be/*",
+      "*://*.medium.com/*",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "background.js"
+      ],
+      "persistent": true
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*.telegraaf.nl/*"
+        ],
+        "js": [
+          "telegraaf_injector.js"
+        ],
+        "run_at": "document_start"
+      },
+      {
+        "matches": [
+          "*://www.gva.be/cnt/*"
+        ],
+        "js": [
+          "gva_injector.js"
+        ],
+        "run_at": "document_end"
+      },
+      {
+        "matches": [
+          "*://www.knack.be/*"
+        ],
+        "js": [
+          "knack_inject_code.js"
+        ],
+        "run_at": "document_end"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "web_accessible_resources": [
+      "gva_injector.js",
+      "gva_custom.js",
+      "knack_inject_code.js",
+      "telegraaf_injector.js"
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{f6722e33-ebc5-423c-a7ad-60a200bc9c9a}"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://metrics.test/ingest",
+      "send_mode": "get_query"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.006,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwymwv09-atg58w",
+      "report_seq": 2,
+      "t_wall": 1795762979583
+    },
+    {
+      "ts": 0.008,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwymwv09-atg58w",
+      "report_seq": 3,
+      "t_wall": 1795762979585
+    },
+    {
+      "ts": 1.611,
+      "url": "http://metrics.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwymwv09-atg58w",
+      "report_seq": 4,
+      "t_wall": 1795762981188
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.008,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwymwv09-atg58w",
+      "report_seq": 5,
+      "t_wall": 1795762981585
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.005,
+      "api": "browser.webRequest.onBeforeSendHeaders.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "https://www.tijd.be/*"
+          ]
+        },
+        {
+          "array_len": 2,
+          "strings": [
+            "blocking",
+            "requestHeaders"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwymwu7c-9aawhi",
+      "report_seq": 2,
+      "t_wall": 1795762978541
+    },
+    {
+      "ts": 0.007,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "*://www.demorgen.be/temptation/resolve*",
+            "*://assets.bwbx.io/s3/fence/*",
+            "*://fragments.1platform.be/v2/article-detail/cdn/*.js",
+            "*://markup.gva.be/extra/assets/customer-journey/cj-react-flows.umd.js*",
+            "*://www.telegraaf.nl/cdn/statics/TextArticlePage.*.js"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwymwu7c-9aawhi",
+      "report_seq": 4,
+      "t_wall": 1795762978543
+    },
+    {
+      "ts": 0.007,
+      "api": "browser.webRequest.onBeforeSendHeaders.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "https://medium.com/*",
+            "https://*.medium.com/*"
+          ]
+        },
+        {
+          "array_len": 2,
+          "strings": [
+            "blocking",
+            "requestHeaders"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwymwu7c-9aawhi",
+      "report_seq": 3,
+      "t_wall": 1795762978543
+    }
+  ]
+}

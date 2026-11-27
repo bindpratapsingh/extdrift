@@ -1,0 +1,163 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{f957b9dd-119f-432f-becf-49deef9c3ca9}",
+    "name": "Reddit Ad Remover",
+    "version": "1.1.8"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-26T10:28:00Z",
+    "duration_s": 16.02,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "removeads.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 60415,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "p2p-9q8w7e6r.test",
+        "method": "GET",
+        "path": "http://p2p-9q8w7e6r.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Reddit Ad Remover",
+    "version": "1.1.8",
+    "description": "Removes Reddit 'promoted' posts and advertisements in the feed, sidebar and comment section",
+    "icons": {
+      "48": "icons/RAR_icon_v1_48.png"
+    },
+    "options_ui": {
+      "page": "options.html",
+      "browser_style": true
+    },
+    "permissions": [
+      "storage",
+      "*://*.reddit.com/*",
+      "contextMenus",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "browser_action": {
+      "browser_style": true,
+      "default_icon": {
+        "48": "icons/RAR_icon_v1_48.png",
+        "96": "icons/RAR_icon_v1_96.png"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*.reddit.com/*"
+        ],
+        "js": [
+          "removeads.js"
+        ],
+        "run_at": "document_start",
+        "all_frames": true,
+        "match_about_blank": true
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{f957b9dd-119f-432f-becf-49deef9c3ca9}"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://p2p-9q8w7e6r.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.006,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxespfo-ef56k8",
+      "report_seq": 2,
+      "t_wall": 1795688882634
+    },
+    {
+      "ts": 0.008,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxespfo-ef56k8",
+      "report_seq": 3,
+      "t_wall": 1795688882636
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.008,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwxespfo-ef56k8",
+      "report_seq": 4,
+      "t_wall": 1795688884636
+    }
+  ],
+  "storage": [],
+  "api": []
+}

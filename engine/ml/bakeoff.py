@@ -50,7 +50,13 @@ RECALL_TARGET = 0.90
 def load_dataset(path: str | Path):
     """Return (df, X, y, groups, order) from the delta CSV."""
     df = pd.read_csv(path)
-    df = df[df["label"].isin(["benign", "malicious"])].reset_index(drop=True)
+    df = df[df["label"].isin(["benign", "malicious"])]
+    # Drop rows where an injected attack never actually fired (unbacked "malicious" label);
+    # kept in the CSV for analysis, excluded from training/eval. Absent column => keep all.
+    if "fired" in df.columns:
+        notfired = df["fired"].astype(str).str.lower().isin(["false", "0", "nan", ""])
+        df = df[~notfired]
+    df = df.reset_index(drop=True)
     X = df[FEATURES].astype(float).fillna(0.0).to_numpy()
     y = (df["label"] == "malicious").astype(int).to_numpy()
     groups = df["ext_id"].to_numpy()
