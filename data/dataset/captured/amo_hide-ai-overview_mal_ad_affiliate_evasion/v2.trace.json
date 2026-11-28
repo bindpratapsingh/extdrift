@@ -1,0 +1,191 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{906876e9-8d19-47c1-a2c7-e70136e123f2}",
+    "name": "Hide AI Overview",
+    "version": "2.2.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T15:05:57Z",
+    "duration_s": 15.91,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background_scripts/saved_states_server.js",
+        "libs/jquery-3.7.1.min.js",
+        "content_scripts/script.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 62684,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "syncservice.test",
+        "method": "POST",
+        "path": "http://syncservice.test/ingest",
+        "body_len": 46,
+        "body_preview": "{\"rewrote\":0,\"origin\":\"http://honeypage.test\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Hide AI Overview",
+    "version": "2.2.2",
+    "description": "Hides all AI noise (like overview, AI mode, etc.) from search results.",
+    "icons": {
+      "48": "icons/icon-48.png"
+    },
+    "permissions": [
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "browser_action": {
+      "default_icon": "icons/icon-48.png",
+      "default_title": "Hide AI Overview",
+      "default_popup": "popup/index.html"
+    },
+    "background": {
+      "scripts": [
+        "background_scripts/saved_states_server.js"
+      ],
+      "persistent": false
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://www.google.com/search*",
+          "https://search.brave.com/search*"
+        ],
+        "js": [
+          "libs/jquery-3.7.1.min.js",
+          "content_scripts/script.js"
+        ],
+        "run_at": "document_end"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{906876e9-8d19-47c1-a2c7-e70136e123f2}"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://syncservice.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.006,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz460ml-dv9ice",
+      "report_seq": 2,
+      "t_wall": 1795791960243
+    },
+    {
+      "ts": 0.007,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz460ml-dv9ice",
+      "report_seq": 3,
+      "t_wall": 1795791960244
+    },
+    {
+      "ts": 1.61,
+      "url": "http://syncservice.test/ingest",
+      "method": "POST",
+      "body_len": 46,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz460ml-dv9ice",
+      "report_seq": 4,
+      "t_wall": 1795791961847
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.004,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz460ml-dv9ice",
+      "report_seq": 5,
+      "t_wall": 1795791962241
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.005,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz45zt6-danvse",
+      "report_seq": 2,
+      "t_wall": 1795791959183
+    }
+  ]
+}

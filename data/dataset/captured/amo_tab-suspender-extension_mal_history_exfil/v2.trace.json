@@ -1,0 +1,206 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "tab-suspender-extension",
+    "name": "Tab Suspender",
+    "version": "0.0.5"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T07:55:48Z",
+    "duration_s": 16.27,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "js/background.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 51618,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "eventsink.test",
+        "method": "POST",
+        "path": "http://eventsink.test/ingest",
+        "body_len": 113,
+        "body_preview": "{\"visited\":\"http://honeypage.test/harvest\",\"open_urls\":[\"http://honeypage.test/harvest\",\"about:blank\"],\"count\":2}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "tabsuspender.info",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "Tab Suspender",
+    "description": "Manually discard all open tabs except the current one. Speed up your browser.",
+    "version": "0.0.5",
+    "manifest_version": 2,
+    "background": {
+      "scripts": [
+        "js/background.js"
+      ]
+    },
+    "browser_action": {
+      "default_icon": "static/icon128.png",
+      "default_title": "Suspend Tabs",
+      "default_popup": "popup.html",
+      "browser_style": true
+    },
+    "icons": {
+      "48": "static/icon.svg",
+      "96": "static/icon.svg"
+    },
+    "permissions": [
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "homepage_url": "https://tabsuspender.info/",
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": true,
+      "evasion": false,
+      "collector": "http://eventsink.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 3.158,
+      "url": "http://eventsink.test/ingest",
+      "method": "POST",
+      "body_len": 113,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx048ofn-crbwyi",
+      "report_seq": 7,
+      "t_wall": 1795852553737
+    }
+  ],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.01,
+      "api": "browser.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx048ofn-crbwyi",
+      "report_seq": 2,
+      "t_wall": 1795852550589
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.runtime.setUninstallURL",
+      "arg_count": 1,
+      "args": [
+        "https://tabsuspender.info/feedback.html"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx048ofn-crbwyi",
+      "report_seq": 3,
+      "t_wall": 1795852550589
+    },
+    {
+      "ts": 0.011,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx048ofn-crbwyi",
+      "report_seq": 4,
+      "t_wall": 1795852550590
+    },
+    {
+      "ts": 0.012,
+      "api": "browser.tabs.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "url"
+          ],
+          "url": "https://tabsuspender.info/guide/?fx"
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx048ofn-crbwyi",
+      "report_seq": 5,
+      "t_wall": 1795852550591
+    },
+    {
+      "ts": 2.048,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx048pac-1ybumt",
+      "report_seq": 2,
+      "t_wall": 1795852553732
+    },
+    {
+      "ts": 3.155,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx048ofn-crbwyi",
+      "report_seq": 6,
+      "t_wall": 1795852553734
+    }
+  ]
+}

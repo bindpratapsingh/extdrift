@@ -1,0 +1,166 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{ece8c031-8bef-41e4-be94-edabb2339bda}",
+    "name": "CAI Tools",
+    "version": "2.4.4"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T14:43:44Z",
+    "duration_s": 15.9,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 52720,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "usagedata.test",
+        "method": "GET",
+        "path": "http://usagedata.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "CAI Tools",
+    "description": "Extra features for Character.AI. Background, Font and Memory Manager, chat/character cloning, import/export characters, save chats!",
+    "version": "2.4.4",
+    "icons": {
+      "128": "/logo128.png"
+    },
+    "permissions": [
+      "https://characterai.io/*",
+      "https://*.character.ai/*",
+      "https://www.patreon.com/*",
+      "https://*.caitools.info/*",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "/scripts/background.js"
+      ]
+    },
+    "web_accessible_resources": [
+      "/assets/*",
+      "/style/*",
+      "/scripts/intercept.js",
+      "/ReadOffline.html"
+    ],
+    "content_scripts": [
+      {
+        "matches": [
+          "https://*.character.ai/*"
+        ],
+        "js": [
+          "/scripts/crc32.min.js",
+          "/scripts/jszip.min.js",
+          "/scripts/content.js"
+        ],
+        "css": [
+          "/style/main.css"
+        ],
+        "run_at": "document_end"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{ece8c031-8bef-41e4-be94-edabb2339bda}"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://usagedata.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.005,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz3dg2p-l2q9i",
+      "report_seq": 2,
+      "t_wall": 1795790627238
+    },
+    {
+      "ts": 0.007,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz3dg2p-l2q9i",
+      "report_seq": 3,
+      "t_wall": 1795790627240
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.008,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz3dg2p-l2q9i",
+      "report_seq": 4,
+      "t_wall": 1795790629241
+    }
+  ],
+  "storage": [],
+  "api": []
+}

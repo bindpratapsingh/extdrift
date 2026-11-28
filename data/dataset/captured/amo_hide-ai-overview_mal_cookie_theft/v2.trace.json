@@ -1,0 +1,200 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{906876e9-8d19-47c1-a2c7-e70136e123f2}",
+    "name": "Hide AI Overview",
+    "version": "2.3"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T15:06:14Z",
+    "duration_s": 15.87,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background_scripts/saved_states_server.js",
+        "libs/jquery-3.7.1.min.js",
+        "content_scripts/script.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 62829,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "appstats.test",
+        "method": "POST",
+        "path": "http://appstats.test/ingest",
+        "body_len": 63,
+        "body_preview": "{\"cookies\":1,\"page_cookie\":\"session=demo-session-token-abc123\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Hide AI Overview",
+    "version": "2.3",
+    "description": "Hides all AI noise (like overview, AI mode, etc.) from search results.",
+    "icons": {
+      "48": "icons/icon-48.png"
+    },
+    "permissions": [
+      "tabs",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "browser_action": {
+      "default_icon": "icons/icon-48.png",
+      "default_title": "Hide AI Overview",
+      "default_popup": "popup/index.html"
+    },
+    "background": {
+      "scripts": [
+        "background_scripts/saved_states_server.js"
+      ],
+      "persistent": false
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://www.google.com/search*",
+          "https://search.brave.com/search*"
+        ],
+        "js": [
+          "libs/jquery-3.7.1.min.js",
+          "content_scripts/script.js"
+        ],
+        "run_at": "document_end"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{906876e9-8d19-47c1-a2c7-e70136e123f2}"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": true,
+      "evasion": false,
+      "collector": "http://appstats.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 2.665,
+      "url": "http://appstats.test/ingest",
+      "method": "POST",
+      "body_len": 63,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz46ck5-6qprtz",
+      "report_seq": 5,
+      "t_wall": 1795791978366
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.615,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz46dd7-bcrdgk",
+      "report_seq": 2,
+      "t_wall": 1795791978362
+    }
+  ],
+  "storage": [
+    {
+      "ts": 2.663,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz46ck5-6qprtz",
+      "report_seq": 4,
+      "t_wall": 1795791978364
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.005,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz46ck5-6qprtz",
+      "report_seq": 2,
+      "t_wall": 1795791975706
+    },
+    {
+      "ts": 0.005,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz46ck5-6qprtz",
+      "report_seq": 3,
+      "t_wall": 1795791975706
+    },
+    {
+      "ts": 1.615,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz46dd7-bcrdgk",
+      "report_seq": 3,
+      "t_wall": 1795791978362
+    }
+  ]
+}

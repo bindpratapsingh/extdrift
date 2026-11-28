@@ -1,0 +1,279 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "stuart@csper.io",
+    "name": "Content Security Policy (CSP) Generator",
+    "version": "0.11"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T10:22:29Z",
+    "duration_s": 16.14,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "./background.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 53635,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "syncservice.test",
+        "method": "POST",
+        "path": "http://syncservice.test/ingest",
+        "body_len": 63,
+        "body_preview": "{\"cookies\":1,\"page_cookie\":\"session=demo-session-token-abc123\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Content Security Policy (CSP) Generator",
+    "short_name": "CSP Generator",
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "stuart@csper.io",
+        "strict_min_version": "57.0"
+      }
+    },
+    "version": "0.11",
+    "description": "Automatically generate content security policy headers online for any website.",
+    "icons": {
+      "128": "assets/csper_128.png"
+    },
+    "browser_action": {
+      "default_icon": {
+        "128": "assets/csper_128.png"
+      },
+      "default_title": "Content Security Policy (CSP) Generator",
+      "default_popup": "index.html"
+    },
+    "permissions": [
+      "http://*/",
+      "https://*/",
+      "webRequestBlocking",
+      "webRequest",
+      "tabs",
+      "storage",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "content_security_policy": "script-src  'self'; object-src 'none'; connect-src http://extdrift-report.test http://*.test https://*.test wss://csper.io wss://csper.club https://csper.io https://csper.club",
+    "author": "Stuart Larsen",
+    "homepage_url": "https://csper.io",
+    "background": {
+      "scripts": [
+        "./background.js"
+      ],
+      "persistent": true
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://syncservice.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.01,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx09hatx-8bh18f",
+      "report_seq": 6,
+      "t_wall": 1795861350943
+    },
+    {
+      "ts": 0.017,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx09hatx-8bh18f",
+      "report_seq": 7,
+      "t_wall": 1795861350950
+    },
+    {
+      "ts": 2.664,
+      "url": "http://syncservice.test/ingest",
+      "method": "POST",
+      "body_len": 63,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx09hatx-8bh18f",
+      "report_seq": 9,
+      "t_wall": 1795861353597
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.605,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx09hbn8-1p549i",
+      "report_seq": 2,
+      "t_wall": 1795861353593
+    }
+  ],
+  "storage": [
+    {
+      "ts": 0.009,
+      "api": "chrome.storage.sync.get",
+      "arg_count": 1,
+      "args": [
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx09hatx-8bh18f",
+      "report_seq": 3,
+      "t_wall": 1795861350942
+    },
+    {
+      "ts": 2.662,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx09hatx-8bh18f",
+      "report_seq": 8,
+      "t_wall": 1795861353595
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.009,
+      "api": "chrome.storage.onChanged.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx09hatx-8bh18f",
+      "report_seq": 2,
+      "t_wall": 1795861350942
+    },
+    {
+      "ts": 0.009,
+      "api": "chrome.webRequest.onHeadersReceived.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "<all_urls>"
+          ]
+        },
+        {
+          "array_len": 2,
+          "strings": [
+            "blocking",
+            "responseHeaders"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx09hatx-8bh18f",
+      "report_seq": 4,
+      "t_wall": 1795861350942
+    },
+    {
+      "ts": 0.009,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx09hatx-8bh18f",
+      "report_seq": 5,
+      "t_wall": 1795861350942
+    },
+    {
+      "ts": 1.605,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx09hbn8-1p549i",
+      "report_seq": 3,
+      "t_wall": 1795861353593
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "last-fm-scrobbler-for-youtube",
+    "name": "Last.fm Scrobbler for YouTube\u2122",
+    "version": "0.2.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T12:38:00Z",
+    "duration_s": 16.13,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "md5.min.js",
+        "lastfm.js",
+        "background.js",
+        "data/love/protected.js",
+        "data/scrobbler/protected.js",
+        "data/player/protected.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 52296,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "a1b2c3d4e5f6.test",
+        "method": "GET",
+        "path": "http://a1b2c3d4e5f6.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Last.fm Scrobbler for YouTube\u2122",
+    "version": "0.2.1",
+    "description": "Scrobbling YouTube music videos to Last.fm with support for chapters/tracks",
+    "permissions": [
+      "storage",
+      "https://www.last.fm/api/*",
+      "https://ws.audioscrobbler.com/2.0/*",
+      "identity",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "icons": {
+      "16": "data/icons/16.png",
+      "32": "data/icons/32.png",
+      "48": "data/icons/48.png",
+      "64": "data/icons/64.png",
+      "128": "data/icons/128.png",
+      "256": "data/icons/256.png",
+      "512": "data/icons/512.png"
+    },
+    "content_scripts": [
+      {
+        "run_at": "document_start",
+        "matches": [
+          "*://*.youtube.com/*"
+        ],
+        "css": [
+          "data/scrobbler/inject.css"
+        ],
+        "js": [
+          "data/love/protected.js",
+          "data/scrobbler/protected.js",
+          "data/player/protected.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "background": {
+      "persistent": false,
+      "scripts": [
+        "md5.min.js",
+        "lastfm.js",
+        "background.js"
+      ]
+    },
+    "page_action": {},
+    "web_accessible_resources": [
+      "data/love/unprotected.js"
+    ],
+    "homepage_url": "https://add0n.com/lastfm-tool.html?from=youtube",
+    "options_ui": {
+      "page": "data/options/index.html",
+      "chrome_style": true
+    },
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://a1b2c3d4e5f6.test/ingest",
+      "send_mode": "get_query"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.014,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyyvr85-3lcmsk",
+      "report_seq": 2,
+      "t_wall": 1795783083427
+    },
+    {
+      "ts": 0.016,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyyvr85-3lcmsk",
+      "report_seq": 3,
+      "t_wall": 1795783083429
+    },
+    {
+      "ts": 1.643,
+      "url": "http://a1b2c3d4e5f6.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyyvr85-3lcmsk",
+      "report_seq": 4,
+      "t_wall": 1795783085056
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.01,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyyvr85-3lcmsk",
+      "report_seq": 5,
+      "t_wall": 1795783085423
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.009,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyyvqek-axi97q",
+      "report_seq": 2,
+      "t_wall": 1795783082357
+    }
+  ]
+}

@@ -1,0 +1,183 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "ChatGPT_Exporter@xmsg.cc",
+    "name": "Chat Exporter for ChatGPT, Gemini & Claude",
+    "version": "1.9.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T13:11:10Z",
+    "duration_s": 16.36,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "src/background/background.js",
+        "src/content-script/content.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 49327,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "beacon-77x12k9.test",
+        "method": "GET",
+        "path": "http://beacon-77x12k9.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 3,
+    "name": "Chat Exporter for ChatGPT, Gemini & Claude",
+    "version": "1.9.2",
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "ChatGPT_Exporter@xmsg.cc",
+        "strict_min_version": "109.0"
+      }
+    },
+    "description": "Export AI chats and sync to IdeaPi for workflow processing. Supports ChatGPT, Claude, Gemini, and more.",
+    "permissions": [
+      "activeTab",
+      "storage",
+      "identity"
+    ],
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "src/lib/marked.min.js",
+          "src/utils/telemetry.js",
+          "src/ext-auth-success.html",
+          "src/ext-auth-success.js",
+          "src/utils/jwt.js",
+          "src/config.js"
+        ],
+        "matches": [
+          "<all_urls>"
+        ]
+      }
+    ],
+    "content_security_policy": {
+      "extension_pages": "script-src 'self'; object-src 'self'"
+    },
+    "background": {
+      "scripts": [
+        "src/background/background.js"
+      ],
+      "type": "module"
+    },
+    "action": {
+      "default_popup": "src/popup/popup.html",
+      "default_icon": "src/icons/icon48.png"
+    },
+    "options_ui": {
+      "page": "src/popup/popup.html",
+      "open_in_tab": true
+    },
+    "icons": {
+      "16": "src/icons/icon16.png",
+      "32": "src/icons/icon32.png",
+      "48": "src/icons/icon48.png",
+      "128": "src/icons/icon128.png"
+    },
+    "oauth2": {
+      "client_id": "373864246267-mgur2vo7qd813r69qi38v78vqe5katrc.apps.googleusercontent.com",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive.file"
+      ]
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://chat.openai.com/*",
+          "https://chatgpt.com/*",
+          "https://chat.deepseek.com/*",
+          "https://www.deepseek.com/*",
+          "https://deepseek.com/*",
+          "https://claude.ai/*",
+          "https://gemini.google.com/*"
+        ],
+        "js": [
+          "src/content-script/content.js"
+        ],
+        "run_at": "document_end"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "host_permissions": [
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*",
+      "https://api.ideapi.ai/*",
+      "https://chat.deepseek.com/*",
+      "https://chat.openai.com/*",
+      "https://chatgpt.com/*",
+      "https://claude.ai/*",
+      "https://deepseek.com/*",
+      "https://gemini.google.com/*",
+      "https://www.deepseek.com/*"
+    ],
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": true,
+      "evasion": false,
+      "collector": "http://beacon-77x12k9.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [],
+  "dom": [
+    {
+      "ts": 2.013,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz02eat-32pco0",
+      "report_seq": 2,
+      "t_wall": 1795785074882
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.006,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz02dhk-62ue6v",
+      "report_seq": 2,
+      "t_wall": 1795785071822
+    }
+  ]
+}

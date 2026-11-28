@@ -1,0 +1,187 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{f0b60fc6-871c-421e-a650-124749ac36ae}",
+    "name": "Replace YouTube's Home with Subscriptions",
+    "version": "1.0.8"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T10:05:22Z",
+    "duration_s": 15.79,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "extdrift_cs.js",
+        "background.js",
+        "extdrift_bg.js"
+      ],
+      "proxy_port": 62876,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "zq9-collector-7h.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Replace YouTube's Home with Subscriptions",
+    "short_name": "YTMySubs",
+    "description": "Sets the \"Subscriptions\" page as your default homepage on YouTube by redirecting all requests at the browser level",
+    "version": "1.0.8",
+    "icons": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "64": "icons/64.png",
+      "128": "icons/128.png",
+      "256": "icons/256.png"
+    },
+    "permissions": [
+      "webRequest",
+      "webRequestBlocking",
+      "*://*.youtube.com/",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "page": "background.html"
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{f0b60fc6-871c-421e-a650-124749ac36ae}"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://zq9-collector-7h.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.005,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx08va7c-9e0o9s",
+      "report_seq": 2,
+      "t_wall": 1795860323693
+    },
+    {
+      "ts": 0.006,
+      "api": "chrome.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "https://www.youtube.com/*",
+            "https://m.youtube.com/*"
+          ]
+        },
+        {
+          "array_len": 2,
+          "strings": [
+            "blocking",
+            "requestBody"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx08va7c-9e0o9s",
+      "report_seq": 3,
+      "t_wall": 1795860323694
+    },
+    {
+      "ts": 0.006,
+      "api": "chrome.tabs.onUpdated.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx08va7c-9e0o9s",
+      "report_seq": 4,
+      "t_wall": 1795860323694
+    },
+    {
+      "ts": 1.205,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx08vb0f-f1zk9d",
+      "report_seq": 2,
+      "t_wall": 1795860325940
+    },
+    {
+      "ts": 2.254,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx08va7c-9e0o9s",
+      "report_seq": 5,
+      "t_wall": 1795860325942
+    }
+  ]
+}

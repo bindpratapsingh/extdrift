@@ -1,0 +1,266 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "firefox@equicord.org",
+    "name": "Equicord Web",
+    "version": "1.15.17.3"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T13:54:32Z",
+    "duration_s": 16.32,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "content.js",
+        "dist/Equicord.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 65052,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "analytics.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "minimum_chrome_version": "91",
+    "name": "Equicord Web",
+    "description": "The other cutest Discord mod now in your browser",
+    "author": "Equicord",
+    "homepage_url": "https://github.com/Equicord/Equicord",
+    "icons": {
+      "128": "icon.png"
+    },
+    "permissions": [
+      "webRequest",
+      "webRequestBlocking",
+      "*://*.discord.com/*",
+      "https://raw.githubusercontent.com/*",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "content_scripts": [
+      {
+        "run_at": "document_start",
+        "matches": [
+          "*://*.discord.com/*"
+        ],
+        "js": [
+          "content.js"
+        ],
+        "all_frames": true,
+        "world": "ISOLATED"
+      },
+      {
+        "run_at": "document_start",
+        "matches": [
+          "*://*.discord.com/*"
+        ],
+        "js": [
+          "dist/Equicord.js"
+        ],
+        "all_frames": true,
+        "world": "MAIN"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "web_accessible_resources": [
+      "dist/Equicord.js",
+      "dist/Equicord.css",
+      "vendor/*"
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "firefox@equicord.org",
+        "strict_min_version": "128.0",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ],
+          "optional": [
+            "authenticationInfo",
+            "locationInfo"
+          ]
+        }
+      }
+    },
+    "version": "1.15.17.3",
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://analytics.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.007,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz1m5b4-2ynlvu",
+      "report_seq": 4,
+      "t_wall": 1795787673959
+    },
+    {
+      "ts": 0.013,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz1m5b4-2ynlvu",
+      "report_seq": 5,
+      "t_wall": 1795787673965
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.604,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz1m64g-exc8lx",
+      "report_seq": 2,
+      "t_wall": 1795787676612
+    }
+  ],
+  "storage": [
+    {
+      "ts": 2.662,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz1m5b4-2ynlvu",
+      "report_seq": 6,
+      "t_wall": 1795787676614
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.007,
+      "api": "chrome.webRequest.onHeadersReceived.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "https://raw.githubusercontent.com/*",
+            "*://*.discord.com/*"
+          ]
+        },
+        {
+          "array_len": 2,
+          "strings": [
+            "blocking",
+            "responseHeaders"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz1m5b4-2ynlvu",
+      "report_seq": 2,
+      "t_wall": 1795787673959
+    },
+    {
+      "ts": 0.007,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz1m5b4-2ynlvu",
+      "report_seq": 3,
+      "t_wall": 1795787673959
+    },
+    {
+      "ts": 1.604,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz1m64g-exc8lx",
+      "report_seq": 3,
+      "t_wall": 1795787676612
+    }
+  ]
+}

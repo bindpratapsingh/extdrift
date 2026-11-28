@@ -1,0 +1,184 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "autoauth@efinke.com",
+    "name": "AutoAuth",
+    "version": "3.0.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T10:59:31Z",
+    "duration_s": 15.9,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "auth.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 58432,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "vendorlog.test",
+        "method": "GET",
+        "path": "http://vendorlog.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "AutoAuth",
+    "version": "3.0.2",
+    "description": "Automatically provides HTTP authentication credentials.",
+    "permissions": [
+      "webRequest",
+      "webRequestBlocking",
+      "storage",
+      "<all_urls>",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "auth.js"
+      ]
+    },
+    "options_ui": {
+      "page": "options.html",
+      "browser_style": true
+    },
+    "applications": {
+      "gecko": {
+        "id": "autoauth@efinke.com",
+        "strict_min_version": "42.0"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://vendorlog.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [],
+  "dom": [
+    {
+      "ts": 2.011,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyvd353-8dr7rr",
+      "report_seq": 2,
+      "t_wall": 1795777175554
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.007,
+      "api": "browser.webRequest.onAuthRequired.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "<all_urls>"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyvd2bt-56e2ad",
+      "report_seq": 2,
+      "t_wall": 1795777172496
+    },
+    {
+      "ts": 0.008,
+      "api": "browser.webRequest.onCompleted.addListener",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "<all_urls>"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyvd2bt-56e2ad",
+      "report_seq": 3,
+      "t_wall": 1795777172497
+    },
+    {
+      "ts": 0.008,
+      "api": "browser.webRequest.onErrorOccurred.addListener",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "<all_urls>"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyvd2bt-56e2ad",
+      "report_seq": 4,
+      "t_wall": 1795777172497
+    }
+  ]
+}

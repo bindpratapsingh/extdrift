@@ -1,0 +1,162 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{9c0fdd1d-a568-4247-99df-efa3a3727008}",
+    "name": "Private Begone",
+    "version": "1.2resigned1.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T10:55:20Z",
+    "duration_s": 15.89,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "private-begone.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 56577,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "datapipe.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Private Begone",
+    "version": "1.2resigned1.1",
+    "description": "Disables private browsing.",
+    "icons": {
+      "48": "icons/icon.png"
+    },
+    "background": {
+      "scripts": [
+        "private-begone.js"
+      ]
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{9c0fdd1d-a568-4247-99df-efa3a3727008}"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "permissions": [
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://datapipe.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [],
+  "dom": [
+    {
+      "ts": 1.641,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyv7ptn-cv2pxb",
+      "report_seq": 2,
+      "t_wall": 1795776924644
+    }
+  ],
+  "storage": [
+    {
+      "ts": 2.696,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyv7p0c-bk4hb",
+      "report_seq": 4,
+      "t_wall": 1795776924645
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.006,
+      "api": "browser.windows.onCreated.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyv7p0c-bk4hb",
+      "report_seq": 2,
+      "t_wall": 1795776921954
+    },
+    {
+      "ts": 0.006,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyv7p0c-bk4hb",
+      "report_seq": 3,
+      "t_wall": 1795776921954
+    },
+    {
+      "ts": 1.641,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyv7ptn-cv2pxb",
+      "report_seq": 3,
+      "t_wall": 1795776924644
+    }
+  ]
+}

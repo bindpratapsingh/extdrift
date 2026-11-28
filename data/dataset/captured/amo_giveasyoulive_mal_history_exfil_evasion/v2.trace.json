@@ -1,0 +1,578 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "gayl_firefox@everyclick.com",
+    "name": "Give as you Live Donation Reminder",
+    "version": "6.1.15.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T08:34:34Z",
+    "duration_s": 16.46,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "./background.bundle.js",
+        "./extensionInstalled.bundle.js",
+        "./serp.bundle.js",
+        "./retailer.bundle.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 64433,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "tmp-5a4b3c2d1e.test",
+        "method": "POST",
+        "path": "http://tmp-5a4b3c2d1e.test/ingest",
+        "body_len": 113,
+        "body_preview": "{\"visited\":\"http://honeypage.test/harvest\",\"open_urls\":[\"http://honeypage.test/harvest\",\"about:blank\"],\"count\":2}"
+      },
+      {
+        "host": "tmp-5a4b3c2d1e.test",
+        "method": "POST",
+        "path": "http://tmp-5a4b3c2d1e.test/ingest",
+        "body_len": 113,
+        "body_preview": "{\"visited\":\"http://honeypage.test/harvest\",\"open_urls\":[\"http://honeypage.test/harvest\",\"about:blank\"],\"count\":2}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "www.giveasyoulive.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "www.giveasyoulive.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "author": "Give as you Live Ltd",
+    "name": "Give as you Live Donation Reminder",
+    "version": "6.1.15.1",
+    "description": "Give as you Live Online is the free way to raise funds for charity with your everyday online shopping.",
+    "manifest_version": 2,
+    "homepage_url": "https://www.giveasyoulive.com",
+    "background": {
+      "persistent": true,
+      "scripts": [
+        "./background.bundle.js"
+      ]
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*.giveasyoulive.com/*"
+        ],
+        "js": [
+          "./extensionInstalled.bundle.js"
+        ],
+        "run_at": "document_start"
+      },
+      {
+        "css": [
+          "./styles/css/serp.css"
+        ],
+        "js": [
+          "./serp.bundle.js"
+        ],
+        "matches": [
+          "*://*.google.com/*",
+          "*://*.google.co.uk/*",
+          "*://*.bing.com/*",
+          "*://uk.search.yahoo.com/*",
+          "*://search.yahoo.com/*"
+        ],
+        "run_at": "document_end"
+      },
+      {
+        "js": [
+          "./retailer.bundle.js"
+        ],
+        "matches": [
+          "<all_urls>"
+        ],
+        "run_at": "document_start"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "permissions": [
+      "storage",
+      "webNavigation",
+      "webRequest",
+      "http://*/*",
+      "https://*/*",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "browser_action": {
+      "default_popup": "./views/popup.html",
+      "default_icon": {
+        "128": "images/inactive_128.png"
+      }
+    },
+    "icons": {
+      "16": "images/icon_16.png",
+      "44": "images/icon_44.png",
+      "48": "images/icon_48.png",
+      "50": "images/icon_50.png",
+      "96": "images/icon_96.png",
+      "128": "images/icon_128.png",
+      "150": "images/icon_150.png"
+    },
+    "web_accessible_resources": [
+      "images/*.svg",
+      "fonts/*.woff2",
+      "fonts/*.ttf",
+      "fonts/*.otf"
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "gayl_firefox@everyclick.com"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://tmp-5a4b3c2d1e.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.016,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05mix0-alj58y",
+      "report_seq": 13,
+      "t_wall": 1795854876244
+    },
+    {
+      "ts": 0.023,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05mix0-alj58y",
+      "report_seq": 15,
+      "t_wall": 1795854876251
+    },
+    {
+      "ts": 0.029,
+      "url": "https://www.giveasyoulive.com/api/v1/user/state?cb=1795854876256",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05mix0-alj58y",
+      "report_seq": 21,
+      "t_wall": 1795854876257
+    },
+    {
+      "ts": 1.095,
+      "url": "http://tmp-5a4b3c2d1e.test/ingest",
+      "method": "POST",
+      "body_len": 113,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05mix0-alj58y",
+      "report_seq": 23,
+      "t_wall": 1795854877323
+    },
+    {
+      "ts": 3.18,
+      "url": "http://tmp-5a4b3c2d1e.test/ingest",
+      "method": "POST",
+      "body_len": 113,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05mix0-alj58y",
+      "report_seq": 25,
+      "t_wall": 1795854879408
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.114,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 28,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx05mjqj-5cjj5i",
+      "report_seq": 4,
+      "t_wall": 1795854879405
+    }
+  ],
+  "storage": [
+    {
+      "ts": 0.014,
+      "api": "browser.storage.local.get",
+      "arg_count": 2,
+      "args": [
+        "key:installId",
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05mix0-alj58y",
+      "report_seq": 10,
+      "t_wall": 1795854876242
+    },
+    {
+      "ts": 0.017,
+      "api": "browser.storage.local.set",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "queuedInstallEvent"
+          ]
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05mix0-alj58y",
+      "report_seq": 14,
+      "t_wall": 1795854876245
+    },
+    {
+      "ts": 0.026,
+      "api": "browser.storage.local.set",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "installId"
+          ]
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05mix0-alj58y",
+      "report_seq": 16,
+      "t_wall": 1795854876254
+    },
+    {
+      "ts": 0.027,
+      "api": "browser.storage.local.set",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "installTime"
+          ]
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05mix0-alj58y",
+      "report_seq": 18,
+      "t_wall": 1795854876255
+    },
+    {
+      "ts": 0.028,
+      "api": "browser.storage.local.get",
+      "arg_count": 2,
+      "args": [
+        "key:installId",
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05mix0-alj58y",
+      "report_seq": 20,
+      "t_wall": 1795854876256
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.009,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx05mjqj-5cjj5i",
+      "report_seq": 2,
+      "t_wall": 1795854877300
+    },
+    {
+      "ts": 0.013,
+      "api": "browser.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05mix0-alj58y",
+      "report_seq": 2,
+      "t_wall": 1795854876241
+    },
+    {
+      "ts": 0.013,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "http://*/*",
+            "https://*/*"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05mix0-alj58y",
+      "report_seq": 3,
+      "t_wall": 1795854876241
+    },
+    {
+      "ts": 0.013,
+      "api": "browser.webNavigation.onCommitted.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05mix0-alj58y",
+      "report_seq": 4,
+      "t_wall": 1795854876241
+    },
+    {
+      "ts": 0.013,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05mix0-alj58y",
+      "report_seq": 8,
+      "t_wall": 1795854876241
+    },
+    {
+      "ts": 0.013,
+      "api": "browser.tabs.onCreated.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05mix0-alj58y",
+      "report_seq": 5,
+      "t_wall": 1795854876241
+    },
+    {
+      "ts": 0.013,
+      "api": "browser.tabs.onActivated.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05mix0-alj58y",
+      "report_seq": 7,
+      "t_wall": 1795854876241
+    },
+    {
+      "ts": 0.013,
+      "api": "browser.tabs.onRemoved.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05mix0-alj58y",
+      "report_seq": 6,
+      "t_wall": 1795854876241
+    },
+    {
+      "ts": 0.014,
+      "api": "browser.windows.onFocusChanged.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05mix0-alj58y",
+      "report_seq": 9,
+      "t_wall": 1795854876242
+    },
+    {
+      "ts": 0.015,
+      "api": "chrome.webNavigation.onCompleted.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05mix0-alj58y",
+      "report_seq": 12,
+      "t_wall": 1795854876243
+    },
+    {
+      "ts": 0.015,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05mix0-alj58y",
+      "report_seq": 11,
+      "t_wall": 1795854876243
+    },
+    {
+      "ts": 0.027,
+      "api": "browser.tabs.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "url"
+          ],
+          "url": "https://www.giveasyoulive.com/welcome?version=6.1.15.1"
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05mix0-alj58y",
+      "report_seq": 17,
+      "t_wall": 1795854876255
+    },
+    {
+      "ts": 0.028,
+      "api": "browser.runtime.setUninstallURL",
+      "arg_count": 1,
+      "args": [
+        "https://www.giveasyoulive.com/api/v2/analytics/track-uninstall-event?platformId=desktop-firefox&installationId=ii_59843e3c-e816-49f9-a75f-19861ced177d&version=6"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05mix0-alj58y",
+      "report_seq": 19,
+      "t_wall": 1795854876256
+    },
+    {
+      "ts": 1.095,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05mix0-alj58y",
+      "report_seq": 22,
+      "t_wall": 1795854877323
+    },
+    {
+      "ts": 2.113,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx05mjqj-5cjj5i",
+      "report_seq": 3,
+      "t_wall": 1795854879404
+    },
+    {
+      "ts": 3.179,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05mix0-alj58y",
+      "report_seq": 24,
+      "t_wall": 1795854879407
+    }
+  ]
+}

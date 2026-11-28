@@ -1,0 +1,171 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "claude-chat-exporter@example.com",
+    "name": "AI Chat Exporter",
+    "version": "1.3.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T14:28:03Z",
+    "duration_s": 15.92,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "src/background/background.js",
+        "src/content/claude-extractor.js",
+        "src/content/chatgpt-extractor.js",
+        "src/content/gemini-extractor.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 62148,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "vendorlog.test",
+        "method": "GET",
+        "path": "http://vendorlog.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "AI Chat Exporter",
+    "version": "1.3.1",
+    "description": "Export Claude.ai, ChatGPT, and Gemini conversations to PDF",
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "claude-chat-exporter@example.com",
+        "strict_min_version": "140.0",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ]
+        }
+      }
+    },
+    "permissions": [
+      "activeTab",
+      "downloads",
+      "storage",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "src/background/background.js"
+      ]
+    },
+    "browser_action": {
+      "default_popup": "src/popup/popup.html",
+      "default_icon": {
+        "48": "assets/icons/icon-48.png",
+        "96": "assets/icons/icon-96.png"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://claude.ai/*"
+        ],
+        "js": [
+          "src/content/claude-extractor.js"
+        ]
+      },
+      {
+        "matches": [
+          "*://chat.openai.com/*",
+          "*://chatgpt.com/*"
+        ],
+        "js": [
+          "src/content/chatgpt-extractor.js"
+        ]
+      },
+      {
+        "matches": [
+          "*://gemini.google.com/*"
+        ],
+        "js": [
+          "src/content/gemini-extractor.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "web_accessible_resources": [
+      "lib/jspdf.umd.min.js",
+      "lib/emoji-font.js",
+      "lib/tex-svg.js"
+    ],
+    "icons": {
+      "48": "assets/icons/icon-48.png",
+      "96": "assets/icons/icon-96.png"
+    },
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://vendorlog.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [],
+  "dom": [
+    {
+      "ts": 2.008,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz2t9zr-8ca0np",
+      "report_seq": 2,
+      "t_wall": 1795789688239
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.011,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz2t96m-4krg6p",
+      "report_seq": 2,
+      "t_wall": 1795789685193
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{ccaf3dc1-9dab-4296-bb1f-0015fb853920}",
+    "name": "Discord Quest Hunter",
+    "version": "1.0.5"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T08:51:53Z",
+    "duration_s": 16.23,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "content.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 54379,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "d3t4-exfil2.test",
+        "method": "POST",
+        "path": "http://d3t4-exfil2.test/ingest",
+        "body_len": 46,
+        "body_preview": "{\"rewrote\":0,\"origin\":\"http://honeypage.test\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Discord Quest Hunter",
+    "version": "1.0.5",
+    "description": "",
+    "permissions": [
+      "webRequest",
+      "webRequestBlocking",
+      "activeTab",
+      "*://discord.com/quest-home",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "icons": {
+      "48": "icon48.png"
+    },
+    "background": {
+      "scripts": [
+        "background.js"
+      ],
+      "persistent": true
+    },
+    "web_accessible_resources": [
+      "main.js"
+    ],
+    "content_scripts": [
+      {
+        "matches": [
+          "*://discord.com/quest-home"
+        ],
+        "js": [
+          "content.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{ccaf3dc1-9dab-4296-bb1f-0015fb853920}",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ]
+        }
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://d3t4-exfil2.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 1.609,
+      "url": "http://d3t4-exfil2.test/ingest",
+      "method": "POST",
+      "body_len": 46,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx068t62-6t0n9e",
+      "report_seq": 2,
+      "t_wall": 1795855917555
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.013,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx068t62-6t0n9e",
+      "report_seq": 3,
+      "t_wall": 1795855917959
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.008,
+      "api": "chrome.webRequest.onBeforeSendHeaders.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "<all_urls>"
+          ]
+        },
+        {
+          "array_len": 2,
+          "strings": [
+            "blocking",
+            "requestHeaders"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx068sct-at9d7u",
+      "report_seq": 2,
+      "t_wall": 1795855914901
+    }
+  ]
+}

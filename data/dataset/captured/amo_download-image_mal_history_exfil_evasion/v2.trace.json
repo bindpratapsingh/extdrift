@@ -1,0 +1,243 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{5ff1cbc2-229c-4f3f-ac0e-884fbc12670b}",
+    "name": "Download Image from Context Menu",
+    "version": "1.0.8"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T11:28:51Z",
+    "duration_s": 15.89,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 62816,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "syncservice.test",
+        "method": "POST",
+        "path": "http://syncservice.test/ingest",
+        "body_len": 99,
+        "body_preview": "{\"visited\":\"http://honeypage.test/harvest\",\"open_urls\":[\"http://honeypage.test/harvest\"],\"count\":1}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Download Image from Context Menu",
+    "description": "Adds a context (Right click) menu item to images which allows you to directly download them without a prompt.",
+    "version": "1.0.8",
+    "default_locale": "en",
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "options_ui": {
+      "page": "options.html"
+    },
+    "permissions": [
+      "contextMenus",
+      "downloads",
+      "storage",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{5ff1cbc2-229c-4f3f-ac0e-884fbc12670b}",
+        "strict_min_version": "56.0"
+      }
+    },
+    "icons": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "64": "icons/icon-64.png",
+      "128": "icons/icon-128.png"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": true,
+      "evasion": true,
+      "collector": "http://syncservice.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.01,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0bumxm-c6pvd2",
+      "report_seq": 5,
+      "t_wall": 1795865332388
+    },
+    {
+      "ts": 0.014,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0bumxm-c6pvd2",
+      "report_seq": 6,
+      "t_wall": 1795865332392
+    },
+    {
+      "ts": 2.293,
+      "url": "http://syncservice.test/ingest",
+      "method": "POST",
+      "body_len": 99,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0bumxm-c6pvd2",
+      "report_seq": 8,
+      "t_wall": 1795865334671
+    }
+  ],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.009,
+      "api": "chrome.contextMenus.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "id",
+            "title",
+            "contexts"
+          ],
+          "id": "download-image"
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0bumxm-c6pvd2",
+      "report_seq": 2,
+      "t_wall": 1795865332388
+    },
+    {
+      "ts": 0.01,
+      "api": "chrome.contextMenus.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0bumxm-c6pvd2",
+      "report_seq": 3,
+      "t_wall": 1795865332388
+    },
+    {
+      "ts": 0.01,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0bumxm-c6pvd2",
+      "report_seq": 4,
+      "t_wall": 1795865332388
+    },
+    {
+      "ts": 1.212,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx0bunrk-c08mde",
+      "report_seq": 2,
+      "t_wall": 1795865334668
+    },
+    {
+      "ts": 2.291,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0bumxm-c6pvd2",
+      "report_seq": 7,
+      "t_wall": 1795865334669
+    }
+  ]
+}

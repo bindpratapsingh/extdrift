@@ -1,0 +1,252 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{f0b60fc6-871c-421e-a650-124749ac36ae}",
+    "name": "Replace YouTube's Home with Subscriptions",
+    "version": "1.1.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T10:05:06Z",
+    "duration_s": 15.86,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "content.js",
+        "extdrift_cs.js",
+        "background.js",
+        "extdrift_bg.js"
+      ],
+      "proxy_port": 62714,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "zq9-collector-7h.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Replace YouTube's Home with Subscriptions",
+    "short_name": "YTMySubs",
+    "description": "Sets the \"Subscriptions\" page as your default homepage on YouTube by redirecting all requests at the browser level",
+    "version": "1.1.1",
+    "icons": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "64": "icons/64.png",
+      "128": "icons/128.png",
+      "256": "icons/256.png"
+    },
+    "permissions": [
+      "webRequest",
+      "webRequestBlocking",
+      "https://*.youtube.com/",
+      "tabs",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "page": "background.html"
+    },
+    "web_accessible_resources": [
+      "icons/appicon.svg"
+    ],
+    "content_scripts": [
+      {
+        "matches": [
+          "https://*.youtube.com/*"
+        ],
+        "js": [
+          "content.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{f0b60fc6-871c-421e-a650-124749ac36ae}"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://zq9-collector-7h.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.006,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx08uxl1-4og8zy",
+      "report_seq": 3,
+      "t_wall": 1795860307339
+    },
+    {
+      "ts": 0.007,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx08uxl1-4og8zy",
+      "report_seq": 6,
+      "t_wall": 1795860307340
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.629,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx08uyer-9t7v31",
+      "report_seq": 2,
+      "t_wall": 1795860310032
+    }
+  ],
+  "storage": [
+    {
+      "ts": 2.701,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx08uxl1-4og8zy",
+      "report_seq": 7,
+      "t_wall": 1795860310034
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.005,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx08uxl1-4og8zy",
+      "report_seq": 2,
+      "t_wall": 1795860307338
+    },
+    {
+      "ts": 0.006,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "https://www.youtube.com/*",
+            "https://m.youtube.com/*"
+          ]
+        },
+        {
+          "array_len": 2,
+          "strings": [
+            "blocking",
+            "requestBody"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx08uxl1-4og8zy",
+      "report_seq": 4,
+      "t_wall": 1795860307339
+    },
+    {
+      "ts": 0.006,
+      "api": "browser.tabs.onUpdated.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx08uxl1-4og8zy",
+      "report_seq": 5,
+      "t_wall": 1795860307339
+    },
+    {
+      "ts": 1.629,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx08uyer-9t7v31",
+      "report_seq": 3,
+      "t_wall": 1795860310033
+    }
+  ]
+}

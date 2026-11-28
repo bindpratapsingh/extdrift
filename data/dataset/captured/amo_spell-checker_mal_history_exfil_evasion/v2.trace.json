@@ -1,0 +1,247 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{82162bf2-ea84-41c1-828a-aa39a872f08a}",
+    "name": "SpellCheck Fixer",
+    "version": "1.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T11:48:18Z",
+    "duration_s": 15.83,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "typo.js",
+        "contentScript.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 55008,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "d3t4-exfil2.test",
+        "method": "POST",
+        "path": "http://d3t4-exfil2.test/ingest",
+        "body_len": 99,
+        "body_preview": "{\"visited\":\"http://honeypage.test/harvest\",\"open_urls\":[\"http://honeypage.test/harvest\"],\"count\":1}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "SpellCheck Fixer",
+    "version": "1.2",
+    "description": "Quickly fix spelling mistakes with Ctrl+Space.",
+    "permissions": [
+      "activeTab",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "typo.js",
+          "contentScript.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "web_accessible_resources": [
+      "typo.js",
+      "en_US.aff",
+      "en_US.dic"
+    ],
+    "commands": {
+      "fix-spelling": {
+        "suggested_key": {
+          "default": "Ctrl+Space"
+        },
+        "description": "Fix Spelling Mistake using keyboard shortcut in Firefox"
+      }
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{82162bf2-ea84-41c1-828a-aa39a872f08a}"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://d3t4-exfil2.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.006,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0cjnrk-9e8gke",
+      "report_seq": 3,
+      "t_wall": 1795866499862
+    },
+    {
+      "ts": 0.008,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0cjnrk-9e8gke",
+      "report_seq": 4,
+      "t_wall": 1795866499864
+    },
+    {
+      "ts": 2.272,
+      "url": "http://d3t4-exfil2.test/ingest",
+      "method": "POST",
+      "body_len": 99,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0cjnrk-9e8gke",
+      "report_seq": 6,
+      "t_wall": 1795866502128
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.014,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 72,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx0cjokt-cr5kjq",
+      "report_seq": 3,
+      "t_wall": 1795866502923
+    },
+    {
+      "ts": 6.052,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 11,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx0cjokt-cr5kjq",
+      "report_seq": 4,
+      "t_wall": 1795866506961
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.006,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0cjnrk-9e8gke",
+      "report_seq": 2,
+      "t_wall": 1795866499862
+    },
+    {
+      "ts": 1.216,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx0cjokt-cr5kjq",
+      "report_seq": 2,
+      "t_wall": 1795866502125
+    },
+    {
+      "ts": 2.271,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0cjnrk-9e8gke",
+      "report_seq": 5,
+      "t_wall": 1795866502127
+    }
+  ]
+}

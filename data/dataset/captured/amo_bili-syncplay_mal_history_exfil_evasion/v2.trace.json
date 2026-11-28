@@ -1,0 +1,327 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "bili-syncplay@bilibili-tools.local",
+    "name": "__MSG_extensionName__",
+    "version": "1.3.3"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T12:43:23Z",
+    "duration_s": 15.86,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "content.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 60685,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "datapipe.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 3,
+    "name": "__MSG_extensionName__",
+    "version": "1.3.3",
+    "description": "__MSG_extensionDescription__",
+    "default_locale": "zh_CN",
+    "permissions": [
+      "alarms",
+      "storage",
+      "tabs"
+    ],
+    "host_permissions": [
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*",
+      "https://www.bilibili.com/*"
+    ],
+    "background": {
+      "scripts": [
+        "background.js"
+      ],
+      "type": "module"
+    },
+    "action": {
+      "default_popup": "popup.html",
+      "default_title": "__MSG_extensionName__",
+      "default_icon": {
+        "16": "icon-16.png",
+        "48": "icon-48.png",
+        "128": "icon-128.png"
+      }
+    },
+    "icons": {
+      "16": "icon-16.png",
+      "48": "icon-48.png",
+      "128": "icon-128.png"
+    },
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "page-bridge.js"
+        ],
+        "matches": [
+          "https://www.bilibili.com/*"
+        ]
+      }
+    ],
+    "content_scripts": [
+      {
+        "matches": [
+          "https://www.bilibili.com/video/*",
+          "https://www.bilibili.com/bangumi/play/*",
+          "https://www.bilibili.com/festival/*",
+          "https://www.bilibili.com/list/watchlater*",
+          "https://www.bilibili.com/medialist/play/watchlater*"
+        ],
+        "js": [
+          "content.js"
+        ],
+        "run_at": "document_idle"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "bili-syncplay@bilibili-tools.local",
+        "strict_min_version": "121.0",
+        "data_collection_permissions": {
+          "required": [
+            "browsingActivity",
+            "websiteActivity"
+          ]
+        }
+      }
+    },
+    "content_security_policy": {
+      "extension_pages": "script-src 'self'; object-src 'self'"
+    },
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://datapipe.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.007,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0eii0c-qvc54",
+      "report_seq": 9,
+      "t_wall": 1795869804979
+    },
+    {
+      "ts": 0.01,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0eii0c-qvc54",
+      "report_seq": 10,
+      "t_wall": 1795869804982
+    }
+  ],
+  "dom": [],
+  "storage": [
+    {
+      "ts": 0.005,
+      "api": "chrome.storage.session.get",
+      "arg_count": 1,
+      "args": [
+        "key:bili-syncplay-session"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0eii0c-qvc54",
+      "report_seq": 2,
+      "t_wall": 1795869804977
+    },
+    {
+      "ts": 0.005,
+      "api": "chrome.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:bili-syncplay-profile"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0eii0c-qvc54",
+      "report_seq": 3,
+      "t_wall": 1795869804977
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.007,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0eii0c-qvc54",
+      "report_seq": 4,
+      "t_wall": 1795869804979
+    },
+    {
+      "ts": 0.007,
+      "api": "chrome.runtime.onConnect.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0eii0c-qvc54",
+      "report_seq": 5,
+      "t_wall": 1795869804979
+    },
+    {
+      "ts": 0.007,
+      "api": "chrome.alarms.onAlarm.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0eii0c-qvc54",
+      "report_seq": 6,
+      "t_wall": 1795869804979
+    },
+    {
+      "ts": 0.007,
+      "api": "chrome.alarms.create",
+      "arg_count": 2,
+      "args": [
+        "reconnect-watchdog",
+        {
+          "keys": [
+            "periodInMinutes"
+          ],
+          "periodInMinutes": 1
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0eii0c-qvc54",
+      "report_seq": 7,
+      "t_wall": 1795869804979
+    },
+    {
+      "ts": 0.007,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0eii0c-qvc54",
+      "report_seq": 8,
+      "t_wall": 1795869804979
+    },
+    {
+      "ts": 0.012,
+      "api": "chrome.tabs.onRemoved.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0eii0c-qvc54",
+      "report_seq": 11,
+      "t_wall": 1795869804984
+    },
+    {
+      "ts": 1.215,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx0eiitg-f954pq",
+      "report_seq": 2,
+      "t_wall": 1795869807235
+    },
+    {
+      "ts": 2.264,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0eii0c-qvc54",
+      "report_seq": 12,
+      "t_wall": 1795869807236
+    }
+  ]
+}

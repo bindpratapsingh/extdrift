@@ -1,0 +1,182 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{91ab941a-8d37-46d3-9209-3f07aa21feea}",
+    "name": "Simple IP Camera Viewer",
+    "version": "1.0.3"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T11:40:49Z",
+    "duration_s": 15.83,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 51781,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "eventsink.test",
+        "method": "POST",
+        "path": "http://eventsink.test/ingest",
+        "body_len": 99,
+        "body_preview": "{\"visited\":\"http://honeypage.test/harvest\",\"open_urls\":[\"http://honeypage.test/harvest\"],\"count\":1}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "browser_action": {
+      "browser_style": true,
+      "default_title": "Camera Viewer",
+      "default_icon": {
+        "19": "icons/iconSVG.svg",
+        "38": "icons/iconSVG.svg"
+      }
+    },
+    "icons": {
+      "48": "icons/iconSVG.svg",
+      "96": "icons/iconSVG.svg"
+    },
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "description": "View Your IP Camera in the browser",
+    "homepage_url": "https://github.com/IpsumLorem16/Simple-IP-Camera-Viewer",
+    "manifest_version": 2,
+    "name": "Simple IP Camera Viewer",
+    "version": "1.0.3",
+    "permissions": [
+      "webRequest",
+      "webRequestBlocking",
+      "<all_urls>",
+      "storage",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{91ab941a-8d37-46d3-9209-3f07aa21feea}"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://eventsink.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 2.275,
+      "url": "http://eventsink.test/ingest",
+      "method": "POST",
+      "body_len": 99,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0ca16w-at9ewh",
+      "report_seq": 5,
+      "t_wall": 1795866052971
+    }
+  ],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.008,
+      "api": "browser.browserAction.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0ca16w-at9ewh",
+      "report_seq": 2,
+      "t_wall": 1795866050704
+    },
+    {
+      "ts": 0.008,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0ca16w-at9ewh",
+      "report_seq": 3,
+      "t_wall": 1795866050704
+    },
+    {
+      "ts": 1.216,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx0ca208-auw4fu",
+      "report_seq": 2,
+      "t_wall": 1795866052968
+    },
+    {
+      "ts": 2.274,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0ca16w-at9ewh",
+      "report_seq": 4,
+      "t_wall": 1795866052970
+    }
+  ]
+}

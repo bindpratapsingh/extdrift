@@ -1,0 +1,207 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "open-in-spotify-desktop",
+    "name": "Open in Spotify desktop client",
+    "version": "1.4.1.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T15:37:37Z",
+    "duration_s": 16.55,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "content.js",
+        "extdrift_cs.js",
+        "chrome.js"
+      ],
+      "proxy_port": 56109,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "eventsink.test",
+        "method": "POST",
+        "path": "http://eventsink.test/ingest",
+        "body_len": 46,
+        "body_preview": "{\"rewrote\":0,\"origin\":\"http://honeypage.test\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Open in Spotify desktop client",
+    "description": "Instead of opening open.spotify.com links in the browser they will always be opened in Spotify",
+    "version": "1.4.1.2",
+    "icons": {
+      "48": "open-in-client.svg",
+      "96": "open-in-client.svg"
+    },
+    "permissions": [
+      "tabs",
+      "webRequest",
+      "webRequestBlocking",
+      "*://open.spotify.com/",
+      "*://play.spotify.com/",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "content.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "background": {
+      "page": "chrome-background.html"
+    },
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://eventsink.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.006,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz5ar21-cpzd86",
+      "report_seq": 3,
+      "t_wall": 1795793860735
+    },
+    {
+      "ts": 0.008,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz5ar21-cpzd86",
+      "report_seq": 4,
+      "t_wall": 1795793860737
+    },
+    {
+      "ts": 1.659,
+      "url": "http://eventsink.test/ingest",
+      "method": "POST",
+      "body_len": 46,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz5ar21-cpzd86",
+      "report_seq": 5,
+      "t_wall": 1795793862388
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.014,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz5ar21-cpzd86",
+      "report_seq": 6,
+      "t_wall": 1795793862743
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.005,
+      "api": "chrome.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "*://open.spotify.com/*",
+            "*://play.spotify.com/*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz5aq8b-fjg2y5",
+      "report_seq": 2,
+      "t_wall": 1795793859665
+    },
+    {
+      "ts": 0.006,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz5ar21-cpzd86",
+      "report_seq": 2,
+      "t_wall": 1795793860735
+    }
+  ]
+}

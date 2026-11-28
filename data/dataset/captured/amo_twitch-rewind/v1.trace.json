@@ -1,0 +1,100 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "twitchrewind@fractal.com",
+    "name": "Twitch Rewind",
+    "version": "1.0.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T08:34:26Z",
+    "duration_s": 15.95,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "gql-hook.js"
+      ],
+      "proxy_port": 64408,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 3,
+    "name": "Twitch Rewind",
+    "version": "1.0.2",
+    "description": "Rewind any stream while watching live",
+    "icons": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "background": {
+      "service_worker": "background.js",
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "twitchrewind@fractal.com",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ]
+        }
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://www.twitch.tv/*",
+          "https://twitch.tv/*"
+        ],
+        "js": [
+          "gql-hook.js"
+        ],
+        "run_at": "document_start",
+        "world": "MAIN"
+      }
+    ],
+    "host_permissions": [
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*"
+    ]
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": []
+}

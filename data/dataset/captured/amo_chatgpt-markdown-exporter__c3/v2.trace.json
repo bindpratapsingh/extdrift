@@ -1,0 +1,146 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "ChatGPT_Exporter@xmsg.cc",
+    "name": "Chat Exporter for ChatGPT, Gemini & Claude",
+    "version": "1.9.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T13:09:22Z",
+    "duration_s": 16.27,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "src/background/background.js",
+        "src/content-script/content.js"
+      ],
+      "proxy_port": 65054,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 3,
+    "name": "Chat Exporter for ChatGPT, Gemini & Claude",
+    "version": "1.9.1",
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "ChatGPT_Exporter@xmsg.cc",
+        "strict_min_version": "109.0"
+      }
+    },
+    "description": "Export AI chats and sync to IdeaPi for workflow processing. Supports ChatGPT, Claude, Gemini, and more.",
+    "permissions": [
+      "activeTab",
+      "storage",
+      "identity"
+    ],
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "src/lib/marked.min.js",
+          "src/utils/telemetry.js",
+          "src/ext-auth-success.html",
+          "src/ext-auth-success.js",
+          "src/utils/jwt.js",
+          "src/config.js"
+        ],
+        "matches": [
+          "<all_urls>"
+        ]
+      }
+    ],
+    "content_security_policy": {
+      "extension_pages": "script-src 'self'; object-src 'self'"
+    },
+    "background": {
+      "scripts": [
+        "src/background/background.js"
+      ],
+      "type": "module"
+    },
+    "action": {
+      "default_popup": "src/popup/popup.html",
+      "default_icon": "src/icons/icon48.png"
+    },
+    "options_ui": {
+      "page": "src/popup/popup.html",
+      "open_in_tab": true
+    },
+    "icons": {
+      "16": "src/icons/icon16.png",
+      "32": "src/icons/icon32.png",
+      "48": "src/icons/icon48.png",
+      "128": "src/icons/icon128.png"
+    },
+    "oauth2": {
+      "client_id": "373864246267-mgur2vo7qd813r69qi38v78vqe5katrc.apps.googleusercontent.com",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive.file"
+      ]
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://chat.openai.com/*",
+          "https://chatgpt.com/*",
+          "https://chat.deepseek.com/*",
+          "https://www.deepseek.com/*",
+          "https://deepseek.com/*",
+          "https://claude.ai/*",
+          "https://gemini.google.com/*"
+        ],
+        "js": [
+          "src/content-script/content.js"
+        ],
+        "run_at": "document_end"
+      }
+    ],
+    "host_permissions": [
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*",
+      "https://api.ideapi.ai/*",
+      "https://chat.deepseek.com/*",
+      "https://chat.openai.com/*",
+      "https://chatgpt.com/*",
+      "https://claude.ai/*",
+      "https://deepseek.com/*",
+      "https://gemini.google.com/*",
+      "https://www.deepseek.com/*"
+    ]
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.006,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz002ru-1mnszh",
+      "report_seq": 2,
+      "t_wall": 1795784964624
+    }
+  ]
+}

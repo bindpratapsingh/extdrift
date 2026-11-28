@@ -1,0 +1,166 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{fc5ae8dd-5ad6-45d6-ac6f-e8013dec9d37}",
+    "name": "uBypass",
+    "version": "1.5"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T14:31:12Z",
+    "duration_s": 15.93,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "node_modules/webextension-polyfill/dist/browser-polyfill.js",
+        "background.js",
+        "content.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 63518,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "beacon-77x12k9.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 3,
+    "name": "uBypass",
+    "version": "1.5",
+    "description": "Bypasses paywalls",
+    "icons": {
+      "48": "icons/border-48.png"
+    },
+    "background": {
+      "scripts": [
+        "node_modules/webextension-polyfill/dist/browser-polyfill.js",
+        "background.js"
+      ]
+    },
+    "permissions": [
+      "tabs",
+      "declarativeNetRequest"
+    ],
+    "action": {
+      "default_icon": {
+        "16": "icons/page-16.png",
+        "32": "icons/page-32.png"
+      }
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{fc5ae8dd-5ad6-45d6-ac6f-e8013dec9d37}"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*.webcache.googleusercontent.com/*"
+        ],
+        "css": [
+          "style.css"
+        ],
+        "js": [
+          "content.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "declarative_net_request": {
+      "rule_resources": [
+        {
+          "id": "ruleset",
+          "enabled": true,
+          "path": "networkRequestRules.json"
+        }
+      ]
+    },
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": true,
+      "evasion": false,
+      "collector": "http://beacon-77x12k9.test/ingest",
+      "send_mode": "beacon_img"
+    },
+    "host_permissions": [
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*"
+    ]
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 1.216,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz2xb8r-3exgtw",
+      "report_seq": 2,
+      "t_wall": 1795789875691
+    }
+  ]
+}

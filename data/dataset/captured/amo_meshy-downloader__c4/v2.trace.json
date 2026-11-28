@@ -1,0 +1,154 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "meshy-downloader@efebaykaraa.github.io",
+    "name": "Meshy Downloader",
+    "version": "1.2.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T15:30:23Z",
+    "duration_s": 16.23,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "content-scripts/meshy-page-hook.js",
+        "content-scripts/meshy.js",
+        "content-scripts/tripo.js"
+      ],
+      "proxy_port": 53676,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 3,
+    "name": "Meshy Downloader",
+    "description": "Downloads meshy models.",
+    "version": "1.2.1",
+    "permissions": [
+      "tabs",
+      "storage",
+      "activeTab"
+    ],
+    "content_security_policy": {
+      "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+    },
+    "host_permissions": [
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*",
+      "https://studio.tripo3d.ai/*",
+      "https://tripo-data.rg1.data.tripo3d.com/*",
+      "https://tripo3d.ai/*",
+      "https://www.meshy.ai/*",
+      "https://www.tripo3d.ai/*"
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "meshy-downloader@efebaykaraa.github.io",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ]
+        }
+      }
+    },
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "action": {
+      "default_title": "Meshy Downloader",
+      "default_popup": "popup.html"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://www.meshy.ai/*"
+        ],
+        "run_at": "document_start",
+        "js": [
+          "content-scripts/meshy-page-hook.js"
+        ],
+        "world": "MAIN"
+      },
+      {
+        "matches": [
+          "https://www.meshy.ai/*"
+        ],
+        "run_at": "document_start",
+        "js": [
+          "content-scripts/meshy.js"
+        ]
+      },
+      {
+        "matches": [
+          "https://studio.tripo3d.ai/*",
+          "https://tripo3d.ai/*",
+          "https://www.tripo3d.ai/*"
+        ],
+        "run_at": "document_start",
+        "js": [
+          "content-scripts/tripo.js"
+        ]
+      }
+    ],
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "content-scripts/meshy.css"
+        ],
+        "use_dynamic_url": true,
+        "matches": [
+          "https://www.meshy.ai/*"
+        ]
+      },
+      {
+        "resources": [
+          "content-scripts/tripo.css"
+        ],
+        "use_dynamic_url": true,
+        "matches": [
+          "https://studio.tripo3d.ai/*",
+          "https://tripo3d.ai/*",
+          "https://www.tripo3d.ai/*"
+        ]
+      }
+    ]
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.007,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz51eqj-dajit3",
+      "report_seq": 2,
+      "t_wall": 1795793424866
+    }
+  ]
+}

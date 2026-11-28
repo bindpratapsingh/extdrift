@@ -1,0 +1,142 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "scribd-pdf-downloader@sbp359.github.io",
+    "name": "Scribd & SlideShare Downloader",
+    "version": "1.1.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T10:23:17Z",
+    "duration_s": 15.84,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "constants.js",
+        "content.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 59573,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "datapipe.test",
+        "method": "GET",
+        "path": "http://datapipe.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 3,
+    "name": "Scribd & SlideShare Downloader",
+    "version": "1.1.1",
+    "description": "Prepare Scribd documents and SlideShare presentations you can access for saving as PDFs.",
+    "author": "sbp359",
+    "action": {
+      "default_icon": {
+        "16": "icons/icon16.png",
+        "48": "icons/icon48.png",
+        "128": "icons/icon128.png"
+      },
+      "default_popup": "popup/popup.html"
+    },
+    "icons": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "scribd-pdf-downloader@sbp359.github.io",
+        "strict_min_version": "140.0",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ]
+        }
+      }
+    },
+    "permissions": [
+      "activeTab",
+      "tabs",
+      "scripting"
+    ],
+    "host_permissions": [
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.scribd.com/*",
+      "https://*.slideshare.net/*",
+      "https://*.test/*"
+    ],
+    "content_scripts": [
+      {
+        "matches": [
+          "https://*.scribd.com/document/*",
+          "https://*.scribd.com/doc/*",
+          "https://*.scribd.com/embeds/*",
+          "https://*.scribd.com/embed/*",
+          "https://*.slideshare.net/*"
+        ],
+        "js": [
+          "constants.js",
+          "content.js"
+        ],
+        "run_at": "document_end"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://datapipe.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [],
+  "dom": [
+    {
+      "ts": 2.013,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyu2hrl-donjg0",
+      "report_seq": 2,
+      "t_wall": 1795775001679
+    }
+  ],
+  "storage": [],
+  "api": []
+}

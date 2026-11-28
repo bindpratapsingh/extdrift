@@ -1,0 +1,171 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{2e0d105e-caa5-447c-89d5-33f4efc39ef1}",
+    "name": "Remove FBclid and UTM",
+    "version": "1.4"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T07:48:57Z",
+    "duration_s": 16.05,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "queryParamsRemover.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 49217,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "datapipe.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "Remove FBclid and UTM",
+    "version": "1.4",
+    "description": "Removes fbclid, ysclid, gclid, and utm_ query parameters in URLs.",
+    "icons": {
+      "48": "icons/noFbclidUtmIcon.png"
+    },
+    "background": {
+      "scripts": [
+        "queryParamsRemover.js"
+      ]
+    },
+    "permissions": [
+      "webRequest",
+      "webRequestBlocking",
+      "http://*/*",
+      "https://*/*",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "manifest_version": 2,
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{2e0d105e-caa5-447c-89d5-33f4efc39ef1}"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://datapipe.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.007,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "http://*/*",
+            "https://*/*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx03zuoj-a2qcb6",
+      "report_seq": 2,
+      "t_wall": 1795852138778
+    },
+    {
+      "ts": 0.007,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx03zuoj-a2qcb6",
+      "report_seq": 3,
+      "t_wall": 1795852138778
+    },
+    {
+      "ts": 1.208,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx03zvhk-4e5xol",
+      "report_seq": 2,
+      "t_wall": 1795852141024
+    },
+    {
+      "ts": 2.254,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx03zuoj-a2qcb6",
+      "report_seq": 4,
+      "t_wall": 1795852141025
+    }
+  ]
+}

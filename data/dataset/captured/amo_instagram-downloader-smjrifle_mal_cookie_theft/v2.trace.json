@@ -1,0 +1,263 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{0427ffff-403f-45da-9135-99565a6bd044}",
+    "name": "Instagram Downloader \u2013 Photos & Carousel",
+    "version": "7.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T13:54:33Z",
+    "duration_s": 16.0,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "main.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 65064,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "d3t4-exfil2.test",
+        "method": "POST",
+        "path": "http://d3t4-exfil2.test/ingest",
+        "body_len": 63,
+        "body_preview": "{\"cookies\":1,\"page_cookie\":\"session=demo-session-token-abc123\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Instagram Downloader \u2013 Photos & Carousel",
+    "description": "Download Instagram photos and carousel posts easily. Includes fast downloads, smart sidebar, and one-click saving.",
+    "version": "7.1",
+    "author": "Smjrifle",
+    "homepage_url": "https://smjrifle.net",
+    "browser_action": {
+      "default_title": "Instagram Downloader",
+      "default_popup": "popup.html",
+      "default_icon": {
+        "48": "icon-48.png",
+        "96": "icon-96.png"
+      }
+    },
+    "icons": {
+      "48": "icon-48.png",
+      "96": "icon-96.png",
+      "128": "icon-128.png"
+    },
+    "background": {
+      "scripts": [
+        "background.js"
+      ],
+      "persistent": true
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://www.instagram.com/*"
+        ],
+        "js": [
+          "main.js"
+        ],
+        "run_at": "document_start"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "web_accessible_resources": [
+      "inject.js"
+    ],
+    "permissions": [
+      "cookies",
+      "downloads",
+      "tabs",
+      "webRequest",
+      "*://*.cdninstagram.com/*",
+      "*://*.fbcdn.net/*",
+      "https://www.instagram.com/*",
+      "https://i.instagram.com/*",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{0427ffff-403f-45da-9135-99565a6bd044}",
+        "strict_min_version": "115.0",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ],
+          "optional": [],
+          "collected_data": [],
+          "privacy_policy": ""
+        }
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://d3t4-exfil2.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 2.67,
+      "url": "http://d3t4-exfil2.test/ingest",
+      "method": "POST",
+      "body_len": 63,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz1m5wz-cb380o",
+      "report_seq": 7,
+      "t_wall": 1795787677409
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.611,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz1m6qa-9hi9qd",
+      "report_seq": 2,
+      "t_wall": 1795787677405
+    }
+  ],
+  "storage": [
+    {
+      "ts": 2.668,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz1m5wz-cb380o",
+      "report_seq": 6,
+      "t_wall": 1795787677407
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.008,
+      "api": "browser.webRequest.onCompleted.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "*://*.cdninstagram.com/*",
+            "*://*.fbcdn.net/*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "responseHeaders"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz1m5wz-cb380o",
+      "report_seq": 2,
+      "t_wall": 1795787674748
+    },
+    {
+      "ts": 0.009,
+      "api": "browser.tabs.onRemoved.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz1m5wz-cb380o",
+      "report_seq": 3,
+      "t_wall": 1795787674748
+    },
+    {
+      "ts": 0.009,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz1m5wz-cb380o",
+      "report_seq": 4,
+      "t_wall": 1795787674748
+    },
+    {
+      "ts": 0.009,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz1m5wz-cb380o",
+      "report_seq": 5,
+      "t_wall": 1795787674748
+    },
+    {
+      "ts": 1.612,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz1m6qa-9hi9qd",
+      "report_seq": 3,
+      "t_wall": 1795787677406
+    }
+  ]
+}

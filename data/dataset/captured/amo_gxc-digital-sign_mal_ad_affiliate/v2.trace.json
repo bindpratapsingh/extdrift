@@ -1,0 +1,276 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "gxcdigitalsign@genexusconsulting.com",
+    "name": "GXC Digital Sign",
+    "version": "1.4.3.3"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T10:13:37Z",
+    "duration_s": 16.02,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "main.js",
+        "content_script_start.js",
+        "utils.js",
+        "content_script_start_paid.js",
+        "createDialog.js",
+        "content_script_idle.js",
+        "render.js",
+        "visibleSignatureDialog.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 55333,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "d3t4-exfil2.test",
+        "method": "POST",
+        "path": "http://d3t4-exfil2.test/ingest",
+        "body_len": 46,
+        "body_preview": "{\"rewrote\":0,\"origin\":\"http://honeypage.test\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "applications": {
+      "gecko": {
+        "id": "gxcdigitalsign@genexusconsulting.com",
+        "strict_min_version": "58.0"
+      }
+    },
+    "name": "GXC Digital Sign",
+    "version": "1.4.3.3",
+    "manifest_version": 2,
+    "default_locale": "en",
+    "description": "__MSG_appDescription__",
+    "author": "GXC S.A.",
+    "short_name": "DigitalSign",
+    "icons": {
+      "16": "digital-sign-16.png",
+      "48": "digital-sign-48.png",
+      "128": "digital-sign-128.png"
+    },
+    "permissions": [
+      "nativeMessaging",
+      "tabs",
+      "https://componentes.genexusconsulting.com/",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*/*digitalsign*"
+        ],
+        "js": [
+          "content_script_start.js",
+          "utils.js"
+        ],
+        "run_at": "document_start",
+        "all_frames": true
+      },
+      {
+        "matches": [
+          "*://*.genexusconsulting.com/*digitalsign*",
+          "*://*.genexusconsulting.local/*digitalsign*",
+          "*://*.gxc.local/*digitalsign*",
+          "*://*.mgap.gub.uy/*digitalsign*",
+          "*://*.mgap.red.uy/*digitalsign*",
+          "*://gxc-cnotarial/*digitalsign*",
+          "*://*.cajanotarial.org.uy/*digitalsign*",
+          "*://*.fondodesolidaridad.edu.uy/*digitalsign*",
+          "*://*.fondosolidaridad.org.uy/*digitalsign*",
+          "*://*.vuce.gub.uy/*digitalsign*",
+          "*://dgrdigital.gub.uy/*digitalsign*",
+          "*://dgrdigitaluat.pge.red.uy/*digitalsign*",
+          "*://testbe/*digitalsign*",
+          "*://prodbe/*digitalsign*",
+          "*://*.dgi.gub.uy/*digitalsign*",
+          "*://*.godoycruz.gob.ar/*digitalsign*",
+          "*://*.godoycruz.gob.ar/*digitalsign*",
+          "*://*.conatel.gov.py/*digitalsign*",
+          "*://*.conatel.gov.py/*digitalsign*",
+          "*://*.sifi.red.uy/*digitalsign*",
+          "*://grp-test.bcp.gov.py/*digitalsign*",
+          "*://grp.bcp.gov.py/*digitalsign*",
+          "*://fbs.es/*digitalsign*",
+          "*://*.fbs.es/*digitalsign*",
+          "*://*.aduanas.gub.uy/*digitalsign*",
+          "*://demos.k2b.com/*digitalsign*",
+          "*://*.dgr.gub.uy/*digitalsign*",
+          "*://*.snig.gub.uy/*digitalsign*",
+          "*://snig.gub.uy/*digitalsign*",
+          "*://k2b-dev.pasteur.uy/*digitalsign*",
+          "*://k2b.pasteur.uy/*digitalsign*",
+          "*://*.cedia.org.ec/*digitalsign*",
+          "*://*.asesp.com.uy/*digitalsign*",
+          "*://*.inac.uy/*digitalsign*",
+          "*://*.tca.gub.uy/*digitalsign*",
+          "*://*.pl.gub.uy/*digitalsign*",
+          "*://*.elinpar.com/*digitalsign*",
+          "*://*.mvotma.interno/*digitalsign*"
+        ],
+        "js": [
+          "content_script_start_paid.js"
+        ],
+        "run_at": "document_start",
+        "all_frames": true
+      },
+      {
+        "matches": [
+          "*://*/*digitalsign*"
+        ],
+        "js": [
+          "createDialog.js",
+          "content_script_idle.js",
+          "render.js",
+          "visibleSignatureDialog.js"
+        ],
+        "run_at": "document_idle",
+        "all_frames": true
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "background": {
+      "scripts": [
+        "main.js"
+      ]
+    },
+    "web_accessible_resources": [
+      "content_script_start.js",
+      "utils.js",
+      "content_script_start_paid.js",
+      "content_script_idle.js",
+      "render.js",
+      "createDialog.js",
+      "visibleSignatureDialog.js",
+      "w3.css",
+      "digital_sign.css",
+      "ChromeInstallerWin.png",
+      "InstallerWin.png",
+      "arrow_page.png",
+      "digital_signature_puntero.png",
+      "windows_icon.png"
+    ],
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": true,
+      "evasion": false,
+      "collector": "http://d3t4-exfil2.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 1.633,
+      "url": "http://d3t4-exfil2.test/ingest",
+      "method": "POST",
+      "body_len": 46,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwytq2f7-deefra",
+      "report_seq": 2,
+      "t_wall": 1795774421540
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.007,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwytq2f7-deefra",
+      "report_seq": 3,
+      "t_wall": 1795774421914
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.007,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwytq1m4-b3fhe1",
+      "report_seq": 2,
+      "t_wall": 1795774418867
+    },
+    {
+      "ts": 0.007,
+      "api": "browser.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwytq1m4-b3fhe1",
+      "report_seq": 3,
+      "t_wall": 1795774418867
+    },
+    {
+      "ts": 0.007,
+      "api": "browser.runtime.onUpdateAvailable.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwytq1m4-b3fhe1",
+      "report_seq": 4,
+      "t_wall": 1795774418867
+    },
+    {
+      "ts": 0.007,
+      "api": "browser.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwytq1m4-b3fhe1",
+      "report_seq": 5,
+      "t_wall": 1795774418867
+    }
+  ]
+}

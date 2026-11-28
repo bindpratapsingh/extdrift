@@ -1,0 +1,240 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{21b79293-1611-4d05-85cf-4ae580e375ba}",
+    "name": "Fandom Wiki Redirect",
+    "version": "2.3.4"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T12:41:49Z",
+    "duration_s": 15.87,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "redirect.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 59975,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "eventsink.test",
+        "method": "POST",
+        "path": "http://eventsink.test/ingest",
+        "body_len": 63,
+        "body_preview": "{\"cookies\":1,\"page_cookie\":\"session=demo-session-token-abc123\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Fandom Wiki Redirect",
+    "version": "2.3.4",
+    "description": "Simple extension to redirect from fandom wikis to the official wiki. Currently works with a number of wikis, full list can be found on add-on page and github.",
+    "permissions": [
+      "webRequest",
+      "webRequestBlocking",
+      "*://*.fandom.com/*",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "redirect.js"
+      ]
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{21b79293-1611-4d05-85cf-4ae580e375ba}"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://eventsink.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.006,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0eggxt-5bduox",
+      "report_seq": 4,
+      "t_wall": 1795869710279
+    },
+    {
+      "ts": 0.009,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0eggxt-5bduox",
+      "report_seq": 5,
+      "t_wall": 1795869710282
+    },
+    {
+      "ts": 2.667,
+      "url": "http://eventsink.test/ingest",
+      "method": "POST",
+      "body_len": 63,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0eggxt-5bduox",
+      "report_seq": 7,
+      "t_wall": 1795869712940
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.616,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx0eghqx-4xo1ug",
+      "report_seq": 2,
+      "t_wall": 1795869712937
+    }
+  ],
+  "storage": [
+    {
+      "ts": 2.666,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0eggxt-5bduox",
+      "report_seq": 6,
+      "t_wall": 1795869712939
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.006,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "*://minecraft.fandom.com/*",
+            "*://warframe.fandom.com/*",
+            "*://gta.fandom.com/*",
+            "*://jojo.fandom.com/*",
+            "*://leagueoflegends.fandom.com/*",
+            "*://overwatch.fandom.com/*",
+            "*://fortnite.fandom.com/*",
+            "*://undertale.fandom.com/*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0eggxt-5bduox",
+      "report_seq": 2,
+      "t_wall": 1795869710279
+    },
+    {
+      "ts": 0.006,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0eggxt-5bduox",
+      "report_seq": 3,
+      "t_wall": 1795869710279
+    },
+    {
+      "ts": 1.616,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx0eghqx-4xo1ug",
+      "report_seq": 3,
+      "t_wall": 1795869712937
+    }
+  ]
+}

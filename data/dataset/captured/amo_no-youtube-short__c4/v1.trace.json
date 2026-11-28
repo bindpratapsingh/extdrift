@@ -1,0 +1,106 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{4569ff71-203c-4f8f-832c-8c3d659ec7b7}",
+    "name": "No YouTube Shorts",
+    "version": "1.4"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T08:55:10Z",
+    "duration_s": 15.85,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "content.js"
+      ],
+      "proxy_port": 54725,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "No YouTube Shorts",
+    "version": "1.4",
+    "description": "Removes YouTube Shorts from the sidebar and blocks Shorts links (On main page and on content creators).",
+    "permissions": [
+      "webRequest",
+      "webRequestBlocking",
+      "*://www.youtube.com/shorts/*",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "background.js"
+      ],
+      "persistent": false
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://www.youtube.com/*"
+        ],
+        "js": [
+          "content.js"
+        ],
+        "run_at": "document_end"
+      }
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{4569ff71-203c-4f8f-832c-8c3d659ec7b7}"
+      }
+    }
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.005,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "*://www.youtube.com/shorts/*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyqx5fd-tt5lp",
+      "report_seq": 2,
+      "t_wall": 1795769711550
+    }
+  ]
+}

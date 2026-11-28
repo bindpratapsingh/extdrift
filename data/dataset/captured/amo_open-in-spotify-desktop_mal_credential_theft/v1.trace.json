@@ -1,0 +1,116 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "open-in-spotify-desktop",
+    "name": "Open in Spotify desktop client",
+    "version": "1.4.1.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T15:37:03Z",
+    "duration_s": 16.04,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "content.js",
+        "chrome.js"
+      ],
+      "proxy_port": 55932,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Open in Spotify desktop client",
+    "description": "Instead of opening open.spotify.com links in the browser they will always be opened in Spotify",
+    "version": "1.4.1.1",
+    "icons": {
+      "48": "open-in-client.svg",
+      "96": "open-in-client.svg"
+    },
+    "permissions": [
+      "tabs",
+      "webRequest",
+      "webRequestBlocking",
+      "*://open.spotify.com/",
+      "*://play.spotify.com/",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "content.js"
+        ]
+      }
+    ],
+    "background": {
+      "page": "chrome-background.html"
+    }
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.005,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz5a07r-dcpblf",
+      "report_seq": 2,
+      "t_wall": 1795793825948
+    },
+    {
+      "ts": 0.006,
+      "api": "chrome.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "*://open.spotify.com/*",
+            "*://play.spotify.com/*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz59zej-9qe7b7",
+      "report_seq": 2,
+      "t_wall": 1795793824897
+    }
+  ]
+}

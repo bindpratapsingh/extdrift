@@ -1,0 +1,453 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "fastforwardandrewind@me",
+    "name": "YouTube Fast Forward & Rewind",
+    "version": "5.0.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T11:20:13Z",
+    "duration_s": 15.88,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background/background.js",
+        "content/content.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 51280,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "d3t4-exfil2.test",
+        "method": "POST",
+        "path": "http://d3t4-exfil2.test/ingest",
+        "body_len": 63,
+        "body_preview": "{\"cookies\":1,\"page_cookie\":\"session=demo-session-token-abc123\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "laskco.github.io",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 3,
+    "name": "YouTube Fast Forward & Rewind",
+    "version": "5.0.1",
+    "description": "Add customizable skip buttons and keyboard shortcuts to YouTube videos.",
+    "icons": {
+      "16": "assets/FFRWIcons/icon16.png",
+      "32": "assets/FFRWIcons/icon32.png",
+      "48": "assets/FFRWIcons/icon48.png",
+      "64": "assets/FFRWIcons/icon64.png",
+      "128": "assets/FFRWIcons/icon128.png"
+    },
+    "action": {
+      "default_title": "YouTube Fast Forward & Rewind",
+      "default_popup": "popup/popup.html",
+      "default_icon": {
+        "16": "assets/FFRWIcons/icon16.png",
+        "48": "assets/FFRWIcons/icon48.png",
+        "128": "assets/FFRWIcons/icon128.png"
+      }
+    },
+    "permissions": [
+      "storage",
+      "cookies"
+    ],
+    "host_permissions": [
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*",
+      "https://*.youtube.com/*"
+    ],
+    "background": {
+      "scripts": [
+        "background/background.js"
+      ]
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://*.youtube.com/*"
+        ],
+        "js": [
+          "content/content.js"
+        ],
+        "css": [
+          "content/css/player.css",
+          "content/css/indicator.css"
+        ],
+        "run_at": "document_start",
+        "all_frames": false
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "content_security_policy": {
+      "extension_pages": "script-src 'self'; object-src 'self'"
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "fastforwardandrewind@me",
+        "strict_min_version": "140.0",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ]
+        }
+      },
+      "gecko_android": {
+        "strict_min_version": "142.0"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://d3t4-exfil2.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.006,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyw3p0c-81z8i7",
+      "report_seq": 5,
+      "t_wall": 1795778414946
+    },
+    {
+      "ts": 0.011,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyw3p0c-81z8i7",
+      "report_seq": 8,
+      "t_wall": 1795778414951
+    },
+    {
+      "ts": 3.103,
+      "url": "http://d3t4-exfil2.test/ingest",
+      "method": "POST",
+      "body_len": 63,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyw3p0c-81z8i7",
+      "report_seq": 15,
+      "t_wall": 1795778418043
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.038,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyw3ptu-cqv1cc",
+      "report_seq": 2,
+      "t_wall": 1795778418040
+    }
+  ],
+  "storage": [
+    {
+      "ts": 0.007,
+      "api": "chrome.storage.sync.get",
+      "arg_count": 1,
+      "args": [
+        {
+          "array_len": 37,
+          "strings": [
+            "extensionEnabled",
+            "buttonSkipEnabled",
+            "keyboardShortcutsEnabled",
+            "forwardSkipTime",
+            "backwardSkipTime",
+            "keyboardForward",
+            "keyboardBackward",
+            "keyboardForwardKey"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyw3p0c-81z8i7",
+      "report_seq": 6,
+      "t_wall": 1795778414947
+    },
+    {
+      "ts": 0.007,
+      "api": "chrome.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        {
+          "array_len": 37,
+          "strings": [
+            "extensionEnabled",
+            "buttonSkipEnabled",
+            "keyboardShortcutsEnabled",
+            "forwardSkipTime",
+            "backwardSkipTime",
+            "keyboardForward",
+            "keyboardBackward",
+            "keyboardForwardKey"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyw3p0c-81z8i7",
+      "report_seq": 7,
+      "t_wall": 1795778414947
+    },
+    {
+      "ts": 0.013,
+      "api": "chrome.storage.sync.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "extensionEnabled",
+            "buttonSkipEnabled",
+            "keyboardShortcutsEnabled",
+            "forwardSkipTime",
+            "backwardSkipTime",
+            "keyboardForward",
+            "keyboardBackward",
+            "keyboardForwardKey",
+            "keyboardBackwardKey",
+            "seekInterval",
+            "progressBarUpdateDelay",
+            "navigationInitDelay",
+            "ignoreBufferingProtection",
+            "buttonPosition",
+            "theme",
+            "btnFwdPreset1Value"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyw3p0c-81z8i7",
+      "report_seq": 9,
+      "t_wall": 1795778414953
+    },
+    {
+      "ts": 0.014,
+      "api": "chrome.storage.local.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "stats_totalSecondsSkipped",
+            "stats_totalSkips",
+            "stats_buttonSkips",
+            "stats_keyboardSkips",
+            "_uiAdvancedOpen"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyw3p0c-81z8i7",
+      "report_seq": 10,
+      "t_wall": 1795778414954
+    },
+    {
+      "ts": 0.016,
+      "api": "chrome.storage.sync.remove",
+      "arg_count": 1,
+      "args": [
+        {
+          "array_len": 6,
+          "strings": [
+            "stats_totalSecondsSkipped",
+            "stats_totalSkips",
+            "stats_buttonSkips",
+            "stats_keyboardSkips",
+            "_uiAdvancedOpen",
+            "controlsVisibleDuration"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyw3p0c-81z8i7",
+      "report_seq": 11,
+      "t_wall": 1795778414956
+    },
+    {
+      "ts": 0.016,
+      "api": "chrome.storage.local.remove",
+      "arg_count": 1,
+      "args": [
+        {
+          "array_len": 32,
+          "strings": [
+            "extensionEnabled",
+            "buttonSkipEnabled",
+            "keyboardShortcutsEnabled",
+            "forwardSkipTime",
+            "backwardSkipTime",
+            "keyboardForward",
+            "keyboardBackward",
+            "keyboardForwardKey"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyw3p0c-81z8i7",
+      "report_seq": 12,
+      "t_wall": 1795778414956
+    },
+    {
+      "ts": 3.102,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyw3p0c-81z8i7",
+      "report_seq": 14,
+      "t_wall": 1795778418042
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.006,
+      "api": "chrome.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyw3p0c-81z8i7",
+      "report_seq": 2,
+      "t_wall": 1795778414946
+    },
+    {
+      "ts": 0.006,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyw3p0c-81z8i7",
+      "report_seq": 3,
+      "t_wall": 1795778414946
+    },
+    {
+      "ts": 0.006,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyw3p0c-81z8i7",
+      "report_seq": 4,
+      "t_wall": 1795778414946
+    },
+    {
+      "ts": 0.018,
+      "api": "chrome.tabs.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "url"
+          ],
+          "url": "https://laskco.github.io/YouTube-FF-RW-Changelogs/"
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyw3p0c-81z8i7",
+      "report_seq": 13,
+      "t_wall": 1795778414958
+    },
+    {
+      "ts": 2.038,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyw3ptu-cqv1cc",
+      "report_seq": 3,
+      "t_wall": 1795778418040
+    }
+  ]
+}

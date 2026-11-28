@@ -1,0 +1,134 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "abf@mosley.xyz",
+    "name": "AmazonBrandFilter",
+    "version": "0.9.0"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T07:44:02Z",
+    "duration_s": 16.68,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "content.js"
+      ],
+      "proxy_port": 63844,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "api.github.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "abf@mosley.xyz",
+        "strict_min_version": "113.0"
+      },
+      "gecko_android": {
+        "strict_min_version": "113.0"
+      }
+    },
+    "background": {
+      "scripts": [
+        "background.js"
+      ],
+      "type": "module"
+    },
+    "content_security_policy": {
+      "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; connect-src https://raw.githubusercontent.com/chris-mosley/AmazonBrandFilterList/main/brands.txt https://api.github.com/repos/chris-mosley/AmazonBrandFilterList/releases/latest;"
+    },
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "brands.txt"
+        ],
+        "matches": [
+          "https://raw.githubusercontent.com/chris-mosley/AmazonBrandFilterList/main/brands.txt",
+          "https://api.github.com/repos/chris-mosley/AmazonBrandFilterList/releases/latest"
+        ]
+      },
+      {
+        "resources": [
+          "brands.txt"
+        ],
+        "matches": [
+          "*://*/*"
+        ]
+      }
+    ],
+    "version": "0.9.0",
+    "name": "AmazonBrandFilter",
+    "description": "Filters out all unknown brands from Amazon search results.",
+    "manifest_version": 3,
+    "default_locale": "en",
+    "icons": {
+      "128": "icons/abf-disabled-128.png"
+    },
+    "permissions": [
+      "storage",
+      "activeTab"
+    ],
+    "action": {
+      "default_title": "Amazon Brand Filter",
+      "default_area": "navbar",
+      "default_popup": "popup.html"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*.amazon.com/*",
+          "*://*.amazon.ca/*",
+          "*://*.amazon.cn/*",
+          "*://*.amazon.co.jp/*",
+          "*://*.amazon.co.uk/*",
+          "*://*.amazon.com.au/*",
+          "*://*.amazon.com.be/*",
+          "*://*.amazon.com.mx/*",
+          "*://*.amazon.com.tr/*",
+          "*://*.amazon.de/*",
+          "*://*.amazon.es/*",
+          "*://*.amazon.fr/*",
+          "*://*.amazon.ie/*",
+          "*://*.amazon.in/*",
+          "*://*.amazon.it/*",
+          "*://*.amazon.nl/*",
+          "*://*.amazon.pl/*",
+          "*://*.amazon.se/*"
+        ],
+        "js": [
+          "content.js"
+        ]
+      }
+    ],
+    "host_permissions": [
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*"
+    ]
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": []
+}

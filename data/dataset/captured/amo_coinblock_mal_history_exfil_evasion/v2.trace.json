@@ -1,0 +1,266 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{2a5ad6d9-fec6-4807-ad08-6fc68d7036c9}",
+    "name": "CoinBlock",
+    "version": "2.1.4resigned1.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T08:29:13Z",
+    "duration_s": 16.22,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 62593,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "x7k2-sync9.test",
+        "method": "POST",
+        "path": "http://x7k2-sync9.test/ingest",
+        "body_len": 99,
+        "body_preview": "{\"visited\":\"http://honeypage.test/harvest\",\"open_urls\":[\"http://honeypage.test/harvest\"],\"count\":1}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "CoinBlock",
+    "version": "2.1.4resigned1.1",
+    "description": "Attempts to block cryptominer hosted on CoinHive",
+    "icons": {
+      "48": "icons/coinblock-48.png",
+      "96": "icons/coinblock-96.png"
+    },
+    "permissions": [
+      "storage",
+      "notifications",
+      "webRequest",
+      "webRequestBlocking",
+      "<all_urls>",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "options_ui": {
+      "page": "Settings/CoinBlockSettings.html",
+      "browser_style": true
+    },
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{2a5ad6d9-fec6-4807-ad08-6fc68d7036c9}"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://x7k2-sync9.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.009,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05fna6-6i8caw",
+      "report_seq": 5,
+      "t_wall": 1795854555303
+    },
+    {
+      "ts": 0.013,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05fna6-6i8caw",
+      "report_seq": 6,
+      "t_wall": 1795854555307
+    },
+    {
+      "ts": 2.284,
+      "url": "http://x7k2-sync9.test/ingest",
+      "method": "POST",
+      "body_len": 99,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05fna6-6i8caw",
+      "report_seq": 9,
+      "t_wall": 1795854557578
+    }
+  ],
+  "dom": [],
+  "storage": [
+    {
+      "ts": 0.008,
+      "api": "browser.storage.local.get",
+      "arg_count": 0,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05fna6-6i8caw",
+      "report_seq": 2,
+      "t_wall": 1795854555302
+    },
+    {
+      "ts": 0.014,
+      "api": "browser.storage.local.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "count"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05fna6-6i8caw",
+      "report_seq": 7,
+      "t_wall": 1795854555308
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.009,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "https://coin-hive.com/*",
+            "coinhive.com/*",
+            "*.coinhive.com/*",
+            "https://crypto-loot.com/*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05fna6-6i8caw",
+      "report_seq": 3,
+      "t_wall": 1795854555303
+    },
+    {
+      "ts": 0.009,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05fna6-6i8caw",
+      "report_seq": 4,
+      "t_wall": 1795854555303
+    },
+    {
+      "ts": 1.219,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx05fo3o-a6qram",
+      "report_seq": 2,
+      "t_wall": 1795854557575
+    },
+    {
+      "ts": 2.283,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05fna6-6i8caw",
+      "report_seq": 8,
+      "t_wall": 1795854557577
+    }
+  ]
+}

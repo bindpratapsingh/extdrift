@@ -1,0 +1,200 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "faceitadvanced@faceitadvanced.com",
+    "name": "Tapit - Level up your Faceit experience",
+    "version": "1.25.5"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T08:41:40Z",
+    "duration_s": 16.55,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "content-scripts/content.js",
+        "content-scripts/steam.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 50606,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "telemetry.test",
+        "method": "POST",
+        "path": "http://telemetry.test/ingest",
+        "body_len": 99,
+        "body_preview": "{\"visited\":\"http://honeypage.test/harvest\",\"open_urls\":[\"http://honeypage.test/harvest\"],\"count\":1}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Tapit - Level up your Faceit experience",
+    "description": "Level up your Faceit experience \u2013 smarter stats, deeper insights, more control.",
+    "version": "1.25.5",
+    "icons": {
+      "16": "icon/16.png",
+      "32": "icon/32.png",
+      "48": "icon/48.png",
+      "128": "icon/128.png"
+    },
+    "permissions": [
+      "storage",
+      "clipboardWrite",
+      "*://*.faceit.com/*",
+      "*://*.steamcommunity.com/*",
+      "*://*.tapit.gg/*",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "homepage_url": "https://tapit.gg",
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "faceitadvanced@faceitadvanced.com"
+      }
+    },
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "page_action": {
+      "default_title": "Tapit",
+      "default_popup": "popup.html"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://faceit.com/*",
+          "*://www.faceit.com/*"
+        ],
+        "js": [
+          "content-scripts/content.js"
+        ]
+      },
+      {
+        "matches": [
+          "*://*.steamcommunity.com/*"
+        ],
+        "js": [
+          "content-scripts/steam.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://telemetry.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 2.271,
+      "url": "http://telemetry.test/ingest",
+      "method": "POST",
+      "body_len": 99,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05vnpl-f4dbs9",
+      "report_seq": 5,
+      "t_wall": 1795855304616
+    }
+  ],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.012,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05vnpl-f4dbs9",
+      "report_seq": 2,
+      "t_wall": 1795855302357
+    },
+    {
+      "ts": 0.012,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05vnpl-f4dbs9",
+      "report_seq": 3,
+      "t_wall": 1795855302357
+    },
+    {
+      "ts": 1.209,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx05voj0-uiloo",
+      "report_seq": 2,
+      "t_wall": 1795855304613
+    },
+    {
+      "ts": 2.27,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05vnpl-f4dbs9",
+      "report_seq": 4,
+      "t_wall": 1795855304615
+    }
+  ]
+}

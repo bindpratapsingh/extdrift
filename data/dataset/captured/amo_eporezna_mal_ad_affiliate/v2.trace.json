@@ -1,0 +1,179 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "firefoxextension@porezna-uprava.hr",
+    "name": "ePorezna",
+    "version": "1.0.1resigned1.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T08:34:20Z",
+    "duration_s": 15.93,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "content.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 61890,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "insights.test",
+        "method": "GET",
+        "path": "http://insights.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "ePorezna",
+    "version": "1.0.1resigned1.1",
+    "applications": {
+      "gecko": {
+        "id": "firefoxextension@porezna-uprava.hr",
+        "strict_min_version": "57.0"
+      }
+    },
+    "description": "Dodatak za rad sa sustavom ePorezna.",
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "icons": {
+      "128": "icon128.png",
+      "48": "icon48.png"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*.teched.hr/*",
+          "*://localhost/*",
+          "*://*.apis-it.local/*",
+          "*://*.porezna-uprava.hr/*"
+        ],
+        "js": [
+          "content.js"
+        ],
+        "run_at": "document_start"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "web_accessible_resources": [
+      "page.js"
+    ],
+    "permissions": [
+      "nativeMessaging",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": true,
+      "evasion": false,
+      "collector": "http://insights.test/ingest",
+      "send_mode": "get_query"
+    }
+  },
+  "network": [
+    {
+      "ts": 1.655,
+      "url": "http://insights.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyq6dj5-3m2se3",
+      "report_seq": 2,
+      "t_wall": 1795768463992
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.01,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyq6dj5-3m2se3",
+      "report_seq": 3,
+      "t_wall": 1795768464348
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.006,
+      "api": "browser.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyq6cpv-32qwyu",
+      "report_seq": 2,
+      "t_wall": 1795768461289
+    },
+    {
+      "ts": 0.006,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyq6cpv-32qwyu",
+      "report_seq": 3,
+      "t_wall": 1795768461289
+    },
+    {
+      "ts": 0.007,
+      "api": "browser.runtime.sendNativeMessage",
+      "arg_count": 3,
+      "args": [
+        "hr.eporezna.pro",
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyq6cpv-32qwyu",
+      "report_seq": 4,
+      "t_wall": 1795768461290
+    }
+  ]
+}

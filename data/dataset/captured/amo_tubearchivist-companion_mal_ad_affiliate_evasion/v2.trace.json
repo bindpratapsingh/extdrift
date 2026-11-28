@@ -1,0 +1,184 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{08f0f80f-2b26-4809-9267-287a5bdda2da}",
+    "name": "TubeArchivist Companion",
+    "version": "0.4.3"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T09:34:17Z",
+    "duration_s": 16.02,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "script.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 55414,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "analytics.test",
+        "method": "GET",
+        "path": "http://analytics.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "TubeArchivist Companion",
+    "description": "Interact with your selfhosted TA server.",
+    "version": "0.4.3",
+    "icons": {
+      "128": "/images/icon128.png"
+    },
+    "browser_action": {
+      "default_icon": "/images/icon.png",
+      "default_popup": "index.html"
+    },
+    "permissions": [
+      "storage",
+      "cookies",
+      "https://*.youtube.com/*",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "content_scripts": [
+      {
+        "matches": [
+          "https://www.youtube.com/*"
+        ],
+        "js": [
+          "script.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{08f0f80f-2b26-4809-9267-287a5bdda2da}"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://analytics.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.006,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwysbht9-1rb26d",
+      "report_seq": 2,
+      "t_wall": 1795772060403
+    },
+    {
+      "ts": 0.009,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwysbht9-1rb26d",
+      "report_seq": 3,
+      "t_wall": 1795772060406
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.008,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwysbht9-1rb26d",
+      "report_seq": 4,
+      "t_wall": 1795772062405
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.009,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwysbh01-dkx6io",
+      "report_seq": 2,
+      "t_wall": 1795772059354
+    },
+    {
+      "ts": 0.009,
+      "api": "browser.runtime.onStartup.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwysbh01-dkx6io",
+      "report_seq": 3,
+      "t_wall": 1795772059354
+    }
+  ]
+}

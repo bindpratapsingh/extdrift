@@ -1,0 +1,85 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{3e90cdbd-ff68-4db2-adb1-5e1c196392cb}",
+    "name": "Tumblr High Quality",
+    "version": "0.3.3resigned1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T11:01:56Z",
+    "duration_s": 16.71,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "tumblr_high_quality.js",
+        "image_only.js",
+        "framed_image.js"
+      ],
+      "proxy_port": 51515,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "description": "When viewing an image on Tumblr, loads the original raw image instead of the default lower resolution.",
+    "manifest_version": 2,
+    "name": "Tumblr High Quality",
+    "version": "0.3.3resigned1",
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*.media.tumblr.com/*.*"
+        ],
+        "run_at": "document_idle",
+        "js": [
+          "tumblr_high_quality.js",
+          "image_only.js"
+        ]
+      },
+      {
+        "matches": [
+          "*://*/image/*"
+        ],
+        "run_at": "document_end",
+        "js": [
+          "tumblr_high_quality.js",
+          "framed_image.js"
+        ]
+      }
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{3e90cdbd-ff68-4db2-adb1-5e1c196392cb}"
+      }
+    },
+    "permissions": [
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ]
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": []
+}

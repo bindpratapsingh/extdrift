@@ -1,0 +1,221 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{a2d60e98-41cf-4c8a-bd31-ed27352ec0d3}",
+    "name": "Container Bookmarks",
+    "version": "1.1.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T11:09:53Z",
+    "duration_s": 16.11,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 54688,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "analytics.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Container Bookmarks",
+    "version": "1.1.1",
+    "description": "Allows you to open bookmarks in containers.",
+    "icons": {
+      "48": "icon.png"
+    },
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "options_ui": {
+      "browser_style": true,
+      "page": "./options/options.html"
+    },
+    "permissions": [
+      "<all_urls>",
+      "bookmarks",
+      "contextualIdentities",
+      "menus",
+      "storage",
+      "webRequest",
+      "webRequestBlocking",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{a2d60e98-41cf-4c8a-bd31-ed27352ec0d3}"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://analytics.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [],
+  "dom": [],
+  "storage": [
+    {
+      "ts": 0.01,
+      "api": "browser.storage.sync.get",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "show-popup",
+            "redirect-key"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0b69os-54tj0b",
+      "report_seq": 2,
+      "t_wall": 1795864195478
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.01,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0b69os-54tj0b",
+      "report_seq": 3,
+      "t_wall": 1795864195478
+    },
+    {
+      "ts": 0.015,
+      "api": "browser.bookmarks.onCreated.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0b69os-54tj0b",
+      "report_seq": 4,
+      "t_wall": 1795864195483
+    },
+    {
+      "ts": 0.017,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "<all_urls>"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0b69os-54tj0b",
+      "report_seq": 5,
+      "t_wall": 1795864195485
+    },
+    {
+      "ts": 0.017,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0b69os-54tj0b",
+      "report_seq": 6,
+      "t_wall": 1795864195485
+    },
+    {
+      "ts": 1.21,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx0b6ai4-e6wka",
+      "report_seq": 2,
+      "t_wall": 1795864197735
+    },
+    {
+      "ts": 2.267,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0b69os-54tj0b",
+      "report_seq": 7,
+      "t_wall": 1795864197735
+    }
+  ]
+}

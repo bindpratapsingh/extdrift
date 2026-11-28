@@ -1,0 +1,186 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "ask_historians_comment_helper@reddit",
+    "name": "Ask Historians Comment Helper",
+    "version": "1.0.3"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T12:48:30Z",
+    "duration_s": 15.91,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "common_functions.js",
+        "background_script.js",
+        "purify.min.js",
+        "ask_historians_comment_helper.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 63160,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "beacon-77x12k9.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Ask Historians Comment Helper",
+    "version": "1.0.3",
+    "description": "Ask Historians Comment Helper",
+    "icons": {
+      "64": "icons/ah-64.png"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*.reddit.com/",
+          "*://*.reddit.com/hot/",
+          "*://*.reddit.com/new/",
+          "*://*.reddit.com/rising/",
+          "*://*.reddit.com/controversial/",
+          "*://*.reddit.com/top/",
+          "*://*.reddit.com/gilded/",
+          "*://*.reddit.com/r/askhistorians/*",
+          "*://*.reddit.com/r/AskHistorians/*",
+          "*://*.reddit.com/r/popular/",
+          "*://*.reddit.com/r/Popular/",
+          "*://*.reddit.com/r/all/",
+          "*://*.reddit.com/r/All/"
+        ],
+        "js": [
+          "purify.min.js",
+          "common_functions.js",
+          "ask_historians_comment_helper.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "permissions": [
+      "https://www.reddit.com/*",
+      "storage",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "browser_action": {
+      "default_icon": "icons/ah-64.png",
+      "default_title": "AH",
+      "default_popup": "popup/ask_historians_popup.html"
+    },
+    "background": {
+      "scripts": [
+        "common_functions.js",
+        "background_script.js"
+      ]
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "ask_historians_comment_helper@reddit"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://beacon-77x12k9.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [],
+  "dom": [],
+  "storage": [
+    {
+      "ts": 0.007,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:monitored_topics"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0ep33m-7znrw8",
+      "report_seq": 3,
+      "t_wall": 1795870112249
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.007,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0ep33m-7znrw8",
+      "report_seq": 2,
+      "t_wall": 1795870112249
+    },
+    {
+      "ts": 1.216,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx0ep3wn-dernb6",
+      "report_seq": 2,
+      "t_wall": 1795870114503
+    },
+    {
+      "ts": 2.262,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0ep33m-7znrw8",
+      "report_seq": 4,
+      "t_wall": 1795870114504
+    }
+  ]
+}

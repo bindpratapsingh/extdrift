@@ -1,0 +1,100 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{906876e9-8d19-47c1-a2c7-e70136e123f2}",
+    "name": "Hide AI Overview",
+    "version": "2.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T15:04:35Z",
+    "duration_s": 15.89,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background_scripts/saved_states_server.js",
+        "libs/jquery-3.7.1.min.js",
+        "content_scripts/script.js"
+      ],
+      "proxy_port": 62084,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Hide AI Overview",
+    "version": "2.2",
+    "description": "Hides all AI noise (like overview, AI mode, etc.) from search results.",
+    "icons": {
+      "48": "icons/icon-48.png"
+    },
+    "permissions": [
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "browser_action": {
+      "default_icon": "icons/icon-48.png",
+      "default_title": "Hide AI Overview",
+      "default_popup": "popup/index.html"
+    },
+    "background": {
+      "scripts": [
+        "background_scripts/saved_states_server.js"
+      ],
+      "persistent": false
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://www.google.com/search*",
+          "https://search.brave.com/search*"
+        ],
+        "js": [
+          "libs/jquery-3.7.1.min.js",
+          "content_scripts/script.js"
+        ],
+        "run_at": "document_end"
+      }
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{906876e9-8d19-47c1-a2c7-e70136e123f2}"
+      }
+    }
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.006,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz448ek-czyvad",
+      "report_seq": 2,
+      "t_wall": 1795791877010
+    }
+  ]
+}

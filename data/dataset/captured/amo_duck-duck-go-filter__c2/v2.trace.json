@@ -1,0 +1,86 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{ccd79b54-315a-11ed-a261-0242ac120002}",
+    "name": "Duck duck go filter",
+    "version": "1.3.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T14:15:25Z",
+    "duration_s": 15.86,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "dist/filter.bundle.js"
+      ],
+      "proxy_port": 56870,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{ccd79b54-315a-11ed-a261-0242ac120002}"
+      }
+    },
+    "manifest_version": 2,
+    "name": "Duck duck go filter",
+    "version": "1.3.2",
+    "description": "It prevents certains sites/urls to be shown among duck duck go search results",
+    "icons": {
+      "92": "icons/icon.png"
+    },
+    "permissions": [
+      "activeTab",
+      "storage",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "browser_action": {
+      "default_icon": "icons/icon32.png",
+      "default_title": "Duck duck go filter",
+      "default_popup": "popup/urls-list.html"
+    },
+    "options_ui": {
+      "page": "popup/urls-list.html"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://duckduckgo.com/*",
+          "*://noai.duckduckgo.com/*"
+        ],
+        "js": [
+          "dist/filter.bundle.js"
+        ],
+        "run_at": "document_start"
+      }
+    ]
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": []
+}

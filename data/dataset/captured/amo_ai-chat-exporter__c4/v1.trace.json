@@ -1,0 +1,108 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "claude-chat-exporter@example.com",
+    "name": "Claude Chat Exporter",
+    "version": "1.0.0"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T14:27:30Z",
+    "duration_s": 15.82,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "src/background/background.js",
+        "src/content/extractor.js"
+      ],
+      "proxy_port": 61907,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Claude Chat Exporter",
+    "version": "1.0.0",
+    "description": "Export Claude.ai conversations to PDF",
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "claude-chat-exporter@example.com",
+        "strict_min_version": "140.0",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ]
+        }
+      }
+    },
+    "permissions": [
+      "activeTab",
+      "downloads",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "src/background/background.js"
+      ]
+    },
+    "browser_action": {
+      "default_popup": "src/popup/popup.html",
+      "default_icon": {
+        "48": "assets/icons/icon-48.png",
+        "96": "assets/icons/icon-96.png"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://claude.ai/*"
+        ],
+        "js": [
+          "src/content/extractor.js"
+        ]
+      }
+    ],
+    "web_accessible_resources": [
+      "lib/jspdf.umd.min.js"
+    ],
+    "icons": {
+      "48": "assets/icons/icon-48.png",
+      "96": "assets/icons/icon-96.png"
+    }
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.005,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz2sjjg-ac2yv9",
+      "report_seq": 2,
+      "t_wall": 1795789651953
+    }
+  ]
+}

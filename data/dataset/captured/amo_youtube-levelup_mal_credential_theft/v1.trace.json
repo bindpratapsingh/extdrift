@@ -1,0 +1,105 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "youtube-levelup@tn3w",
+    "name": "YouTube LevelUp",
+    "version": "1.4.0"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T07:52:59Z",
+    "duration_s": 16.11,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "main-world.js",
+        "content.js"
+      ],
+      "proxy_port": 50568,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "YouTube LevelUp",
+    "version": "1.4.0",
+    "description": "Blocks Shorts & members-only, returns dislikes, skips sponsors, anti-translate, auto-continues, background playback",
+    "icons": {
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "browser_action": {
+      "default_icon": {
+        "48": "icons/icon48.png",
+        "128": "icons/icon128.png"
+      },
+      "default_popup": "popup.html"
+    },
+    "permissions": [
+      "storage",
+      "https://returnyoutubedislikeapi.com/*",
+      "https://sponsor.ajay.app/*",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*.youtube.com/*",
+          "*://*.youtube-nocookie.com/*",
+          "*://*.youtubekids.com/*"
+        ],
+        "js": [
+          "main-world.js"
+        ],
+        "run_at": "document_start",
+        "all_frames": true,
+        "world": "MAIN"
+      },
+      {
+        "matches": [
+          "*://*.youtube.com/*",
+          "*://*.youtube-nocookie.com/*",
+          "*://*.youtubekids.com/*"
+        ],
+        "js": [
+          "content.js"
+        ],
+        "run_at": "document_end"
+      }
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "youtube-levelup@tn3w",
+        "strict_min_version": "142.0",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ],
+          "collects_data": false
+        }
+      }
+    }
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": []
+}

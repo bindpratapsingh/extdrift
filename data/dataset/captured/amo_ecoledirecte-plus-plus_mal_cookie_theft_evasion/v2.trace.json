@@ -1,0 +1,220 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "ecoledirecte-plus-plus",
+    "name": "EcoleDirecte ++",
+    "version": "2.0.3"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T13:24:17Z",
+    "duration_s": 16.03,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 54339,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "analytics.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "EcoleDirecte ++",
+    "description": "Cette extension permet de forcer EcoleDirecte \u00e0 afficher les donn\u00e9es que votre \u00e9tablissement \u00e0 demand\u00e9 \u00e0 ne pas montrer.",
+    "version": "2.0.3",
+    "browser_action": {
+      "default_icon": "icon.svg"
+    },
+    "icons": {
+      "48": "icon.svg",
+      "64": "icon.svg",
+      "96": "icon.svg"
+    },
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "permissions": [
+      "webRequest",
+      "webRequestBlocking",
+      "*://*.ecoledirecte.com/*",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": true,
+      "evasion": true,
+      "collector": "http://analytics.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.006,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz0j8y2-b4bf1p",
+      "report_seq": 4,
+      "t_wall": 1795785859088
+    },
+    {
+      "ts": 0.01,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz0j8y2-b4bf1p",
+      "report_seq": 5,
+      "t_wall": 1795785859092
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.617,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz0j9r5-7h8oc8",
+      "report_seq": 2,
+      "t_wall": 1795785861746
+    }
+  ],
+  "storage": [
+    {
+      "ts": 2.668,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz0j8y2-b4bf1p",
+      "report_seq": 6,
+      "t_wall": 1795785861750
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.005,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "https://api.ecoledirecte.com/v3/eleves/*/notes.awp*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz0j8y2-b4bf1p",
+      "report_seq": 2,
+      "t_wall": 1795785859088
+    },
+    {
+      "ts": 0.006,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz0j8y2-b4bf1p",
+      "report_seq": 3,
+      "t_wall": 1795785859088
+    },
+    {
+      "ts": 1.617,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz0j9r5-7h8oc8",
+      "report_seq": 3,
+      "t_wall": 1795785861747
+    }
+  ]
+}

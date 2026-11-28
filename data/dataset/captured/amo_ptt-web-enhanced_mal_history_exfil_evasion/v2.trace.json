@@ -1,0 +1,248 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{27376da4-366d-4549-878e-5934e0114107}",
+    "name": "PTT-Web-Enhanced",
+    "version": "1.8"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T10:50:58Z",
+    "duration_s": 15.91,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "utils/settings.js",
+        "utils/helpers.js",
+        "board.js",
+        "article.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 54932,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "analytics.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "PTT-Web-Enhanced",
+    "version": "1.8",
+    "description": "\u5e6b PTT web \u7248\u589e\u52a0\u5404\u7a2e\u65b9\u4fbf\u7684\u529f\u80fd",
+    "applications": {
+      "gecko": {
+        "id": "{27376da4-366d-4549-878e-5934e0114107}",
+        "strict_min_version": "52.0"
+      }
+    },
+    "permissions": [
+      "downloads",
+      "storage",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://www.ptt.cc/bbs/*/index*.html",
+          "https://www.ptt.cc/bbs/*/search?*"
+        ],
+        "js": [
+          "utils/settings.js",
+          "utils/helpers.js",
+          "board.js"
+        ],
+        "css": [
+          "shared.css",
+          "board.css"
+        ],
+        "run_at": "document_end"
+      },
+      {
+        "matches": [
+          "https://www.ptt.cc/bbs/*/M.*.html"
+        ],
+        "js": [
+          "utils/settings.js",
+          "utils/helpers.js",
+          "article.js"
+        ],
+        "css": [
+          "shared.css",
+          "article.css"
+        ],
+        "run_at": "document_end"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "options_ui": {
+      "page": "options.html",
+      "open_in_tab": true
+    },
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://analytics.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.006,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyv22of-czrx30",
+      "report_seq": 4,
+      "t_wall": 1795776659733
+    },
+    {
+      "ts": 0.009,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyv22of-czrx30",
+      "report_seq": 5,
+      "t_wall": 1795776659736
+    }
+  ],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.006,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyv22of-czrx30",
+      "report_seq": 2,
+      "t_wall": 1795776659733
+    },
+    {
+      "ts": 0.006,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyv22of-czrx30",
+      "report_seq": 3,
+      "t_wall": 1795776659733
+    },
+    {
+      "ts": 1.216,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyv23hi-5zbz8m",
+      "report_seq": 2,
+      "t_wall": 1795776661990
+    },
+    {
+      "ts": 2.264,
+      "api": "browser.downloads.download",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "url",
+            "saveAs"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyv22of-czrx30",
+      "report_seq": 6,
+      "t_wall": 1795776661991
+    },
+    {
+      "ts": 2.265,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyv22of-czrx30",
+      "report_seq": 7,
+      "t_wall": 1795776661992
+    }
+  ]
+}

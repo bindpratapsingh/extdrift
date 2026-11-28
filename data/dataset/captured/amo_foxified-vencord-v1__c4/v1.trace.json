@@ -1,0 +1,119 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "vencordweb@local",
+    "name": "Vencord Web",
+    "version": "1.14.13"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T08:16:08Z",
+    "duration_s": 16.05,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "content.js",
+        "dist/Vencord.js"
+      ],
+      "proxy_port": 53801,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 3,
+    "name": "Vencord Web",
+    "version": "1.14.13",
+    "description": "The cutest Discord mod now in your browser",
+    "author": "Vendicated",
+    "homepage_url": "https://github.com/Vendicated/Vencord",
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "vencordweb@local",
+        "strict_min_version": "140.0",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ],
+          "optional": []
+        }
+      }
+    },
+    "icons": {
+      "96": "icon.png"
+    },
+    "host_permissions": [
+      "*://*.discord.com/*",
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*",
+      "https://raw.githubusercontent.com/*"
+    ],
+    "permissions": [
+      "declarativeNetRequest"
+    ],
+    "content_scripts": [
+      {
+        "run_at": "document_start",
+        "matches": [
+          "*://*.discord.com/*"
+        ],
+        "js": [
+          "content.js"
+        ],
+        "all_frames": true,
+        "world": "ISOLATED"
+      },
+      {
+        "run_at": "document_start",
+        "matches": [
+          "*://*.discord.com/*"
+        ],
+        "js": [
+          "dist/Vencord.js"
+        ],
+        "all_frames": true,
+        "world": "MAIN"
+      }
+    ],
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "dist/*",
+          "vendor/*"
+        ],
+        "matches": [
+          "*://*.discord.com/*"
+        ]
+      }
+    ],
+    "declarative_net_request": {
+      "rule_resources": [
+        {
+          "id": "modifyResponseHeaders",
+          "enabled": true,
+          "path": "modifyResponseHeaders.json"
+        }
+      ]
+    }
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": []
+}

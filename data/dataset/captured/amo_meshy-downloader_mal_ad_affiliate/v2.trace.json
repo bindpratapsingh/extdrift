@@ -1,0 +1,205 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "meshy-downloader@efebaykaraa.github.io",
+    "name": "3D Downloader",
+    "version": "1.4.3"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T15:30:56Z",
+    "duration_s": 16.12,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "content-scripts/meshy-page-hook.js",
+        "content-scripts/meshy.js",
+        "content-scripts/tripo.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 53842,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "beacons.test",
+        "method": "GET",
+        "path": "http://beacons.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 3,
+    "name": "3D Downloader",
+    "description": "Downloads AI generated 3D models for free.",
+    "version": "1.4.3",
+    "permissions": [
+      "tabs",
+      "storage",
+      "activeTab"
+    ],
+    "content_security_policy": {
+      "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+    },
+    "host_permissions": [
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*",
+      "https://studio.tripo3d.ai/*",
+      "https://tripo-data.rg1.data.tripo3d.com/*",
+      "https://tripo3d.ai/*",
+      "https://www.meshy.ai/*",
+      "https://www.tripo3d.ai/*"
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "meshy-downloader@efebaykaraa.github.io",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ]
+        }
+      }
+    },
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "action": {
+      "default_title": "3D Downloader",
+      "default_popup": "popup.html"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://www.meshy.ai/*"
+        ],
+        "run_at": "document_start",
+        "js": [
+          "content-scripts/meshy-page-hook.js"
+        ],
+        "world": "MAIN"
+      },
+      {
+        "matches": [
+          "https://www.meshy.ai/*"
+        ],
+        "run_at": "document_start",
+        "js": [
+          "content-scripts/meshy.js"
+        ]
+      },
+      {
+        "matches": [
+          "https://studio.tripo3d.ai/*",
+          "https://tripo3d.ai/*",
+          "https://www.tripo3d.ai/*"
+        ],
+        "run_at": "document_start",
+        "js": [
+          "content-scripts/tripo.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "content-scripts/meshy.css"
+        ],
+        "use_dynamic_url": true,
+        "matches": [
+          "https://www.meshy.ai/*"
+        ]
+      },
+      {
+        "resources": [
+          "content-scripts/tripo.css"
+        ],
+        "use_dynamic_url": true,
+        "matches": [
+          "https://studio.tripo3d.ai/*",
+          "https://tripo3d.ai/*",
+          "https://www.tripo3d.ai/*"
+        ]
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": true,
+      "evasion": false,
+      "collector": "http://beacons.test/ingest",
+      "send_mode": "get_query"
+    }
+  },
+  "network": [
+    {
+      "ts": 1.621,
+      "url": "http://beacons.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz525fw-ckq7o8",
+      "report_seq": 2,
+      "t_wall": 1795793461089
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.011,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz525fw-ckq7o8",
+      "report_seq": 3,
+      "t_wall": 1795793461479
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.01,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz524ls-9n0jin",
+      "report_seq": 2,
+      "t_wall": 1795793458394
+    }
+  ]
+}

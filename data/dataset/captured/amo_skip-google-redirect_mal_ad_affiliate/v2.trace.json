@@ -1,0 +1,162 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "skip-google-redirect@chandrion.com",
+    "name": "Skip Google Redirect",
+    "version": "1.3"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T08:32:22Z",
+    "duration_s": 15.94,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 61115,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "metrics.test",
+        "method": "GET",
+        "path": "http://metrics.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "description": "Skips Google's url redirect page by reading the target address and forwarding there directly. This way Google gets no notification of your click. Works on Youtube as well.",
+    "manifest_version": 2,
+    "name": "Skip Google Redirect",
+    "version": "1.3",
+    "homepage_url": "https://github.com/Chandrion/skip-google-redirect",
+    "icons": {
+      "48": "icons/detour-black-48.png",
+      "96": "icons/detour-black-96.png"
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "skip-google-redirect@chandrion.com",
+        "strict_min_version": "140.0",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ]
+        }
+      },
+      "gecko_android": {
+        "strict_min_version": "142.0"
+      }
+    },
+    "permissions": [
+      "webRequest",
+      "webRequestBlocking",
+      "*://www.google.com/*",
+      "*://www.youtube.com/*",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://metrics.test/ingest",
+      "send_mode": "get_query"
+    }
+  },
+  "network": [
+    {
+      "ts": 1.639,
+      "url": "http://metrics.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyq3us3-eh95rf",
+      "report_seq": 2,
+      "t_wall": 1795768346362
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.012,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyq3us3-eh95rf",
+      "report_seq": 3,
+      "t_wall": 1795768346735
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.007,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "*://www.google.com/url?*",
+            "*://www.youtube.com/redirect?*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyq3tyw-b7zh6q",
+      "report_seq": 2,
+      "t_wall": 1795768343679
+    }
+  ]
+}

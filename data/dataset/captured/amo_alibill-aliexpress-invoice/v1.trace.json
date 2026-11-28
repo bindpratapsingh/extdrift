@@ -1,0 +1,542 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{2ce614c4-8232-49b7-8505-35ee9726b58a}",
+    "name": "Aliexpress Invoice",
+    "version": "2.0"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T07:18:13Z",
+    "duration_s": 15.93,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "./src/lib/jquery.min.js",
+        "./src/content/dataStorage.js",
+        "background.js",
+        "./src/content/orderDetails.js",
+        "./src/lib/accounting.min.js",
+        "./src/content/components/basicVariables.js",
+        "./src/content/ui.js",
+        "./src/content/components/validator.js",
+        "./src/content/services/scrape.js",
+        "./src/content/models/Invoice.js",
+        "./src/content/models/Options.js",
+        "./src/content/models/Order.js",
+        "./src/content/models/OrderItem.js",
+        "./src/content/orderPage.js",
+        "./src/content/components/utilities.js",
+        "./src/content/components/newOrderList.js",
+        "./src/content/components/newOrderDetails.js",
+        "./src/content/components/newOrderLogistics.js",
+        "./src/content/extra.js"
+      ],
+      "proxy_port": 54331,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "Aliexpress Invoice",
+    "version": "2.0",
+    "manifest_version": 2,
+    "description": "Generate AliExpress invoice from order details.",
+    "background": {
+      "scripts": [
+        "./src/lib/jquery.min.js",
+        "./src/content/dataStorage.js",
+        "background.js"
+      ],
+      "persistent": true
+    },
+    "icons": {
+      "16": "./logo/icon16.png",
+      "48": "./logo/icon48.png",
+      "128": "./logo/icon128.png"
+    },
+    "content_security_policy": "script-src 'self' 'unsafe-eval'; object-src 'self'",
+    "browser_action": {
+      "default_title": "AliBill",
+      "default_icon": "./logo/icon128.png",
+      "default_popup": "popup.html",
+      "scripts": "popup.js"
+    },
+    "options_ui": {
+      "page": "opt.html",
+      "open_in_tab": true
+    },
+    "web_accessible_resources": [
+      "/logo/*",
+      "/src/*",
+      "/invoice.js",
+      "/opt.html",
+      "/src/css/global.css",
+      "/src/bulma/bulma.css",
+      "/src/elements/modal.html"
+    ],
+    "content_scripts": [
+      {
+        "js": [
+          "./src/lib/jquery.min.js",
+          "./src/content/orderDetails.js"
+        ],
+        "matches": [
+          "*://*.aliexpress.com/order_detail.htm*",
+          "*://*.aliexpress.ru/order_detail.htm*"
+        ],
+        "css": [
+          "./src/css/global.css",
+          "./src/css/single.css"
+        ]
+      },
+      {
+        "js": [
+          "./src/lib/accounting.min.js",
+          "./src/lib/jquery.min.js",
+          "./src/content/components/basicVariables.js",
+          "./src/content/ui.js",
+          "./src/content/components/validator.js",
+          "./src/content/services/scrape.js",
+          "./src/content/models/Invoice.js",
+          "./src/content/models/Options.js",
+          "./src/content/models/Order.js",
+          "./src/content/models/OrderItem.js",
+          "./src/content/orderPage.js"
+        ],
+        "matches": [
+          "*://*.aliexpress.com/order_list.htm*",
+          "*://*.aliexpress.ru/order_list.htm*",
+          "*://*.aliexpress.com/orderList.htm*",
+          "*://*.aliexpress.ru/orderList.htm*"
+        ],
+        "css": [
+          "./src/css/global.css",
+          "./src/bulma/bulma-mod.css"
+        ]
+      },
+      {
+        "js": [
+          "./src/lib/accounting.min.js",
+          "./src/lib/jquery.min.js",
+          "./src/content/ui.js",
+          "./src/content/models/Order.js",
+          "./src/content/models/OrderItem.js",
+          "./src/content/components/utilities.js",
+          "./src/content/dataStorage.js",
+          "./src/content/components/newOrderList.js",
+          "./src/content/components/newOrderDetails.js",
+          "./src/content/components/newOrderLogistics.js",
+          "./src/content/extra.js"
+        ],
+        "matches": [
+          "*://*.aliexpress.com/*",
+          "*://*.aliexpress.ru/*"
+        ],
+        "css": [
+          "./src/css/global.css",
+          "./src/bulma/bulma-mod.css"
+        ]
+      }
+    ],
+    "permissions": [
+      "*://*.aliexpress.com/*",
+      "*://*.aliexpress.ru/*",
+      "webRequest",
+      "webRequestBlocking",
+      "storage",
+      "unlimitedStorage",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{2ce614c4-8232-49b7-8505-35ee9726b58a}"
+      }
+    }
+  },
+  "network": [],
+  "dom": [
+    {
+      "ts": 0.009,
+      "event": "inject",
+      "target": "fieldset[type=fieldset]",
+      "origin": "moz-extension://65499fd1-e7b4-42d7-af25-da37f7ab6140",
+      "node_tag": "fieldset",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx02wbig-fksv1r",
+      "report_seq": 2,
+      "t_wall": 1795850294353
+    },
+    {
+      "ts": 0.009,
+      "event": "inject",
+      "target": "div",
+      "origin": "moz-extension://65499fd1-e7b4-42d7-af25-da37f7ab6140",
+      "node_tag": "div",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx02wbig-fksv1r",
+      "report_seq": 3,
+      "t_wall": 1795850294353
+    },
+    {
+      "ts": 0.01,
+      "event": "inject",
+      "target": "unknown",
+      "origin": "moz-extension://65499fd1-e7b4-42d7-af25-da37f7ab6140",
+      "node_tag": "",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx02wbig-fksv1r",
+      "report_seq": 4,
+      "t_wall": 1795850294354
+    },
+    {
+      "ts": 0.01,
+      "extended": true,
+      "event": "modify",
+      "kind": "html_set",
+      "node_tag": "fieldset",
+      "target": "fieldset[type=fieldset]",
+      "origin": "moz-extension://65499fd1-e7b4-42d7-af25-da37f7ab6140",
+      "prop": "innerHTML",
+      "html_len": 16,
+      "contains_script": false,
+      "contains_form": false,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx02wbig-fksv1r",
+      "report_seq": 6,
+      "t_wall": 1795850294354
+    },
+    {
+      "ts": 0.01,
+      "event": "inject",
+      "target": "fieldset[type=fieldset]",
+      "origin": "moz-extension://65499fd1-e7b4-42d7-af25-da37f7ab6140",
+      "node_tag": "fieldset",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx02wbig-fksv1r",
+      "report_seq": 5,
+      "t_wall": 1795850294354
+    },
+    {
+      "ts": 0.01,
+      "extended": true,
+      "event": "modify",
+      "kind": "html_set",
+      "node_tag": "fieldset",
+      "target": "fieldset[type=fieldset]",
+      "origin": "moz-extension://65499fd1-e7b4-42d7-af25-da37f7ab6140",
+      "prop": "innerHTML",
+      "html_len": 8,
+      "contains_script": false,
+      "contains_form": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx02wbig-fksv1r",
+      "report_seq": 7,
+      "t_wall": 1795850294354
+    },
+    {
+      "ts": 0.01,
+      "extended": true,
+      "event": "modify",
+      "kind": "attribute",
+      "node_tag": "input",
+      "target": "input[type=text]",
+      "origin": "moz-extension://65499fd1-e7b4-42d7-af25-da37f7ab6140",
+      "attribute": "value",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx02wbig-fksv1r",
+      "report_seq": 8,
+      "t_wall": 1795850294354
+    },
+    {
+      "ts": 0.01,
+      "extended": true,
+      "event": "attr_read",
+      "target": "input[type=text]",
+      "origin": "moz-extension://65499fd1-e7b4-42d7-af25-da37f7ab6140",
+      "value_len": 0,
+      "field": {
+        "tag": "input",
+        "type": "text",
+        "name": "",
+        "id": "",
+        "autocomplete": "",
+        "sensitive_mark": "",
+        "form_id": "",
+        "form_has_password": false
+      },
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx02wbig-fksv1r",
+      "report_seq": 9,
+      "t_wall": 1795850294354
+    },
+    {
+      "ts": 0.01,
+      "event": "inject",
+      "target": "input[name=t]",
+      "origin": "moz-extension://65499fd1-e7b4-42d7-af25-da37f7ab6140",
+      "node_tag": "input",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx02wbig-fksv1r",
+      "report_seq": 10,
+      "t_wall": 1795850294354
+    },
+    {
+      "ts": 0.011,
+      "extended": true,
+      "event": "modify",
+      "kind": "html_set",
+      "node_tag": "div",
+      "target": "div",
+      "origin": "moz-extension://65499fd1-e7b4-42d7-af25-da37f7ab6140",
+      "prop": "innerHTML",
+      "html_len": 22,
+      "contains_script": false,
+      "contains_form": false,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx02wbig-fksv1r",
+      "report_seq": 11,
+      "t_wall": 1795850294355
+    },
+    {
+      "ts": 0.011,
+      "extended": true,
+      "event": "modify",
+      "kind": "html_set",
+      "node_tag": "div",
+      "target": "div",
+      "origin": "moz-extension://65499fd1-e7b4-42d7-af25-da37f7ab6140",
+      "prop": "innerHTML",
+      "html_len": 17,
+      "contains_script": false,
+      "contains_form": false,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx02wbig-fksv1r",
+      "report_seq": 12,
+      "t_wall": 1795850294355
+    },
+    {
+      "ts": 0.011,
+      "event": "inject",
+      "target": "option",
+      "origin": "moz-extension://65499fd1-e7b4-42d7-af25-da37f7ab6140",
+      "node_tag": "option",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx02wbig-fksv1r",
+      "report_seq": 13,
+      "t_wall": 1795850294355
+    },
+    {
+      "ts": 0.011,
+      "event": "read",
+      "target": "input[type=checkbox]",
+      "value_len": 2,
+      "origin": "moz-extension://65499fd1-e7b4-42d7-af25-da37f7ab6140",
+      "field": {
+        "tag": "input",
+        "type": "checkbox",
+        "name": "",
+        "id": "",
+        "autocomplete": "",
+        "sensitive_mark": "",
+        "form_id": "",
+        "form_has_password": false
+      },
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx02wbig-fksv1r",
+      "report_seq": 14,
+      "t_wall": 1795850294355
+    },
+    {
+      "ts": 0.011,
+      "event": "read",
+      "target": "input[type=radio]",
+      "value_len": 1,
+      "origin": "moz-extension://65499fd1-e7b4-42d7-af25-da37f7ab6140",
+      "field": {
+        "tag": "input",
+        "type": "radio",
+        "name": "",
+        "id": "",
+        "autocomplete": "",
+        "sensitive_mark": "",
+        "form_id": "",
+        "form_has_password": false
+      },
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx02wbig-fksv1r",
+      "report_seq": 15,
+      "t_wall": 1795850294355
+    },
+    {
+      "ts": 0.012,
+      "extended": true,
+      "event": "modify",
+      "kind": "html_set",
+      "node_tag": "body",
+      "target": "body",
+      "origin": "moz-extension://65499fd1-e7b4-42d7-af25-da37f7ab6140",
+      "prop": "innerHTML",
+      "html_len": 26,
+      "contains_script": false,
+      "contains_form": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx02wbig-fksv1r",
+      "report_seq": 16,
+      "t_wall": 1795850294356
+    },
+    {
+      "ts": 2.005,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 3,
+      "text_reads": 0,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx02wbig-fksv1r",
+      "report_seq": 23,
+      "t_wall": 1795850296349
+    }
+  ],
+  "storage": [
+    {
+      "ts": 0.014,
+      "api": "chrome.storage.local.set",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "seller",
+            "company",
+            "singleInvoiceOptions",
+            "multipleOrderInvoiceOptions"
+          ]
+        },
+        "function"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx02wbig-fksv1r",
+      "report_seq": 21,
+      "t_wall": 1795850294358
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.012,
+      "api": "chrome.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx02wbig-fksv1r",
+      "report_seq": 17,
+      "t_wall": 1795850294356
+    },
+    {
+      "ts": 0.012,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx02wbig-fksv1r",
+      "report_seq": 18,
+      "t_wall": 1795850294356
+    },
+    {
+      "ts": 0.012,
+      "api": "chrome.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "*://*.mmstat.com/*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx02wbig-fksv1r",
+      "report_seq": 19,
+      "t_wall": 1795850294356
+    },
+    {
+      "ts": 0.012,
+      "api": "chrome.tabs.onUpdated.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx02wbig-fksv1r",
+      "report_seq": 20,
+      "t_wall": 1795850294356
+    },
+    {
+      "ts": 0.02,
+      "api": "chrome.tabs.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "url"
+          ],
+          "url": "chrome-extension://{2ce614c4-8232-49b7-8505-35ee9726b58a}/opt.html"
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx02wbig-fksv1r",
+      "report_seq": 22,
+      "t_wall": 1795850294364
+    }
+  ]
+}

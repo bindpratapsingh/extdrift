@@ -1,0 +1,172 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "pure-url@jetpack",
+    "name": "Pure URL",
+    "version": "1.3.1resigned1.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T09:50:08Z",
+    "duration_s": 15.79,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 56300,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "p2p-9q8w7e6r.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "Pure URL",
+    "version": "1.3.1resigned1.1",
+    "description": "Removes garbage like \"utm_source\" from URLs",
+    "author": "Evgeny Vrublevsky",
+    "homepage_url": "http://veg.by/",
+    "icons": {
+      "48": "icon48.png"
+    },
+    "permissions": [
+      "webRequest",
+      "webRequestBlocking",
+      "<all_urls>",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "manifest_version": 2,
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "pure-url@jetpack"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": true,
+      "evasion": false,
+      "collector": "http://p2p-9q8w7e6r.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.004,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "https://*/*?*",
+            "http://*/*?*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx08bozp-6qglcu",
+      "report_seq": 2,
+      "t_wall": 1795859409737
+    },
+    {
+      "ts": 0.004,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx08bozp-6qglcu",
+      "report_seq": 3,
+      "t_wall": 1795859409737
+    },
+    {
+      "ts": 1.206,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx08bpsv-a05oy2",
+      "report_seq": 2,
+      "t_wall": 1795859411989
+    },
+    {
+      "ts": 2.257,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx08bozp-6qglcu",
+      "report_seq": 4,
+      "t_wall": 1795859411990
+    }
+  ]
+}

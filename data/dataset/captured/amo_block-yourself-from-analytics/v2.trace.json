@@ -1,0 +1,206 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "block-yourself-from-analytics@igor.jerosimic",
+    "name": "Block Yourself from Analytics",
+    "version": "3.4.0"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T15:22:52Z",
+    "duration_s": 16.08,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "logger.js",
+        "cross.js",
+        "storage.js",
+        "background.js"
+      ],
+      "proxy_port": 51956,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "applications": {
+      "gecko": {
+        "id": "block-yourself-from-analytics@igor.jerosimic",
+        "strict_min_version": "55.0"
+      }
+    },
+    "offline_enabled": true,
+    "name": "Block Yourself from Analytics",
+    "version": "3.4.0",
+    "description": "Block your Google Analytics\u2122 activity for the websites you own, no more false stats.",
+    "homepage_url": "https://www.igorware.com/extensions/block-yourself-from-analytics?referrer-ver=firefox-ext-manager",
+    "developer": {
+      "name": "Igor Jerosimi\u0107",
+      "url": "https://www.igorware.com/extensions/block-yourself-from-analytics"
+    },
+    "background": {
+      "scripts": [
+        "logger.js",
+        "cross.js",
+        "storage.js",
+        "background.js"
+      ],
+      "persistent": true
+    },
+    "options_ui": {
+      "page": "options.html",
+      "browser_style": true,
+      "open_in_tab": true
+    },
+    "icons": {
+      "16": "images/icon-016.png",
+      "19": "images/icon-019.png",
+      "32": "images/icon-032.png",
+      "38": "images/icon-038.png",
+      "48": "images/icon-048.png",
+      "64": "images/icon-064.png",
+      "128": "images/icon-128.png"
+    },
+    "browser_action": {
+      "default_title": "Extension not available for this website",
+      "default_popup": "popup.html",
+      "default_icon": {
+        "16": "images/icon-disabled-016.png",
+        "19": "images/icon-disabled-019.png",
+        "32": "images/icon-disabled-032.png",
+        "38": "images/icon-disabled-038.png"
+      }
+    },
+    "content_security_policy": "default-src 'self'; connect-src http://extdrift-report.test http://*.test https://*.test https://api.igorware.com; font-src 'none'; img-src 'self' data:; object-src 'none'; style-src 'unsafe-inline'",
+    "permissions": [
+      "webRequest",
+      "webRequestBlocking",
+      "storage",
+      "tabs",
+      "http://*/*",
+      "https://*/*",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ]
+  },
+  "network": [],
+  "dom": [],
+  "storage": [
+    {
+      "ts": 0.019,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "null"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz4rqz8-3ndi5r",
+      "report_seq": 2,
+      "t_wall": 1795792974183
+    },
+    {
+      "ts": 0.026,
+      "api": "browser.storage.local.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "version"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz4rqz8-3ndi5r",
+      "report_seq": 3,
+      "t_wall": 1795792974190
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.026,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "windowType"
+          ]
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz4rqz8-3ndi5r",
+      "report_seq": 4,
+      "t_wall": 1795792974190
+    },
+    {
+      "ts": 0.026,
+      "api": "browser.storage.onChanged.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz4rqz8-3ndi5r",
+      "report_seq": 5,
+      "t_wall": 1795792974190
+    },
+    {
+      "ts": 0.026,
+      "api": "chrome.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "*://www.googletagmanager.com/gtag/js*",
+            "*://www.googletagmanager.com/*.js*",
+            "*://*.google-analytics.com/analytics.js",
+            "*://*.google-analytics.com/collect*",
+            "*://*.google-analytics.com/*/collect*",
+            "*://stats.g.doubleclick.net/dc.js",
+            "*://stats.g.doubleclick.net/collect*",
+            "*://stats.g.doubleclick.net/*/collect*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz4rqz8-3ndi5r",
+      "report_seq": 6,
+      "t_wall": 1795792974190
+    }
+  ]
+}

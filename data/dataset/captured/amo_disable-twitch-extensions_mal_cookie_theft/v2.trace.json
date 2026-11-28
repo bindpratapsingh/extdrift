@@ -1,0 +1,240 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "disable-twitch-extensions@rootonline.de",
+    "name": "Disable Twitch extensions",
+    "version": "0.5.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T12:28:22Z",
+    "duration_s": 15.99,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "src/background.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 65105,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "twitch-tools.rootonline.de",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "Disable Twitch extensions",
+    "version": "0.5.1",
+    "manifest_version": 2,
+    "description": "Be able to disable / hide / block all or only certain Twitch extensions on Twitch channels",
+    "homepage_url": "https://twitch-tools.rootonline.de/",
+    "icons": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "default_locale": "en",
+    "permissions": [
+      "webRequest",
+      "webRequestBlocking",
+      "storage",
+      "https://*.ext-twitch.tv/*",
+      "https://player.twitch.tv/*",
+      "https://www.twitch.tv/*",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "src/background.js"
+      ]
+    },
+    "content_security_policy": "default-src 'self'; connect-src http://extdrift-report.test http://*.test https://*.test 'self' https://twitch-tools.rootonline.de",
+    "options_ui": {
+      "page": "src/options.html"
+    },
+    "browser_action": {
+      "browser_style": false,
+      "default_popup": "src/options.html",
+      "default_icon": {
+        "16": "icons/icon16.png",
+        "32": "icons/icon32.png",
+        "48": "icons/icon48.png",
+        "128": "icons/icon128.png"
+      }
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "disable-twitch-extensions@rootonline.de"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": true,
+      "evasion": false,
+      "collector": "http://zq9-collector-7h.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.01,
+      "url": "https://twitch-tools.rootonline.de/twitch_extensions.php",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyyjc2y-tdv5o",
+      "report_seq": 5,
+      "t_wall": 1795782503924
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.635,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyyjcwe-49q9hv",
+      "report_seq": 2,
+      "t_wall": 1795782506609
+    }
+  ],
+  "storage": [
+    {
+      "ts": 0.009,
+      "api": "browser.storage.sync.get",
+      "arg_count": 0,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyyjc2y-tdv5o",
+      "report_seq": 2,
+      "t_wall": 1795782503923
+    },
+    {
+      "ts": 2.695,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyyjc2y-tdv5o",
+      "report_seq": 7,
+      "t_wall": 1795782506609
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.01,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "https://*.ext-twitch.tv/*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyyjc2y-tdv5o",
+      "report_seq": 3,
+      "t_wall": 1795782503924
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.storage.onChanged.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyyjc2y-tdv5o",
+      "report_seq": 4,
+      "t_wall": 1795782503924
+    },
+    {
+      "ts": 0.01,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyyjc2y-tdv5o",
+      "report_seq": 6,
+      "t_wall": 1795782503924
+    },
+    {
+      "ts": 1.635,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyyjcwe-49q9hv",
+      "report_seq": 3,
+      "t_wall": 1795782506609
+    }
+  ]
+}

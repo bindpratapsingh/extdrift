@@ -1,0 +1,240 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "skip-google-redirect@chandrion.com",
+    "name": "Skip Google Redirect",
+    "version": "1.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T08:32:38Z",
+    "duration_s": 15.9,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 61211,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "g7h8i9-data-k2.test",
+        "method": "GET",
+        "path": "http://g7h8i9-data-k2.test/ingest?d=eyJjb29raWVzIjoxLCJwYWdlX2Nvb2tpZSI6InNlc3Npb249ZGVtby1zZXNzaW9uLXRva2VuLWFiYzEyMyJ9"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "description": "Skips Google's url redirect page by reading the target address and forwarding there directly. This way Google gets no notification of your click.",
+    "manifest_version": 2,
+    "name": "Skip Google Redirect",
+    "version": "1.2",
+    "homepage_url": "https://github.com/Chandrion/skip-google-redirect",
+    "icons": {
+      "48": "icons/detour-black-48.png",
+      "96": "icons/detour-black-96.png"
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "skip-google-redirect@chandrion.com",
+        "strict_min_version": "102.0"
+      },
+      "gecko_android": {
+        "strict_min_version": "113.0"
+      }
+    },
+    "permissions": [
+      "webRequest",
+      "webRequestBlocking",
+      "https://www.google.com/",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://g7h8i9-data-k2.test/ingest",
+      "send_mode": "get_query"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.007,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyq46ob-9xv6rq",
+      "report_seq": 4,
+      "t_wall": 1795768360146
+    },
+    {
+      "ts": 0.011,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyq46ob-9xv6rq",
+      "report_seq": 5,
+      "t_wall": 1795768360150
+    },
+    {
+      "ts": 2.687,
+      "url": "http://g7h8i9-data-k2.test/ingest?d=eyJjb29raWVzIjoxLCJwYWdlX2Nvb2tpZSI6InNlc3Npb249ZGVtby1zZXNzaW9uLXRva2VuLWFiYzEyMyJ9",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyq46ob-9xv6rq",
+      "report_seq": 7,
+      "t_wall": 1795768362826
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.606,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyq47ia-cdrjc4",
+      "report_seq": 2,
+      "t_wall": 1795768362824
+    }
+  ],
+  "storage": [
+    {
+      "ts": 2.686,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyq46ob-9xv6rq",
+      "report_seq": 6,
+      "t_wall": 1795768362825
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.007,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "https://www.google.com/url?*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyq46ob-9xv6rq",
+      "report_seq": 2,
+      "t_wall": 1795768360146
+    },
+    {
+      "ts": 0.007,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyq46ob-9xv6rq",
+      "report_seq": 3,
+      "t_wall": 1795768360146
+    },
+    {
+      "ts": 1.606,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyq47ia-cdrjc4",
+      "report_seq": 3,
+      "t_wall": 1795768362824
+    }
+  ]
+}

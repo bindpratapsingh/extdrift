@@ -1,0 +1,195 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "BypassTwTChecker@phobos",
+    "name": "Bypass Twitter Age Checker",
+    "version": "1.5"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T09:02:43Z",
+    "duration_s": 16.0,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "inject_state.js",
+        "content.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 58103,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 3,
+    "name": "Bypass Twitter Age Checker",
+    "version": "1.5",
+    "description": "Clique no \u00edcone para Ativar/Desativar o Bypass.",
+    "permissions": [
+      "storage",
+      "tabs"
+    ],
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "BypassTwTChecker@phobos",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ],
+          "reason": "This extension does not collect or transmit any user data. It only modifies local CSS/DOM elements."
+        }
+      }
+    },
+    "icons": {
+      "48": "icons/icon-48.png",
+      "96": "icons/icon-96.png",
+      "128": "icons/icon-128.png"
+    },
+    "host_permissions": [
+      "*://*.twitter.com/*",
+      "*://*.x.com/*",
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*"
+    ],
+    "action": {
+      "default_title": "Initializing..."
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*.twitter.com/*",
+          "*://*.x.com/*"
+        ],
+        "js": [
+          "inject_state.js"
+        ],
+        "run_at": "document_start"
+      },
+      {
+        "matches": [
+          "*://*.twitter.com/*",
+          "*://*.x.com/*"
+        ],
+        "js": [
+          "content.js"
+        ],
+        "run_at": "document_idle",
+        "world": "MAIN"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://appstats.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.006,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyr6vmv-aig0yq",
+      "report_seq": 2,
+      "t_wall": 1795770165421
+    },
+    {
+      "ts": 1.634,
+      "url": "http://appstats.test/ingest",
+      "method": "POST",
+      "body_len": 46,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyr6vmv-aig0yq",
+      "report_seq": 3,
+      "t_wall": 1795770167049
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.009,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyr6vmv-aig0yq",
+      "report_seq": 4,
+      "t_wall": 1795770167424
+    }
+  ],
+  "storage": [],
+  "api": []
+}

@@ -1,0 +1,76 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "tumblr-high-quality",
+    "name": "Tumblr High Quality",
+    "version": "0.3.0"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T11:02:47Z",
+    "duration_s": 15.83,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "tumblr_high_quality.js",
+        "image_only.js",
+        "framed_image.js"
+      ],
+      "proxy_port": 51755,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "description": "When viewing an image on Tumblr, loads the original raw image instead of the default lower resolution.",
+    "manifest_version": 2,
+    "name": "Tumblr High Quality",
+    "version": "0.3.0",
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*.media.tumblr.com/*.*"
+        ],
+        "run_at": "document_start",
+        "js": [
+          "tumblr_high_quality.js",
+          "image_only.js"
+        ]
+      },
+      {
+        "matches": [
+          "*://*/image/*"
+        ],
+        "run_at": "document_end",
+        "js": [
+          "tumblr_high_quality.js",
+          "framed_image.js"
+        ]
+      }
+    ],
+    "permissions": [
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ]
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": []
+}

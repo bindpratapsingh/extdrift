@@ -1,0 +1,229 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "gnome-download-notify@ion201",
+    "name": "Download Notifications",
+    "version": "1.0.9"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T10:24:25Z",
+    "duration_s": 16.03,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "main-webext.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 54452,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "telemetry.test",
+        "method": "POST",
+        "path": "http://telemetry.test/ingest",
+        "body_len": 99,
+        "body_preview": "{\"visited\":\"http://honeypage.test/harvest\",\"open_urls\":[\"http://honeypage.test/harvest\"],\"count\":1}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Download Notifications",
+    "description": "Notification integration for downloads.",
+    "version": "1.0.9",
+    "permissions": [
+      "downloads",
+      "storage",
+      "notifications",
+      "tabs",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "applications": {
+      "gecko": {
+        "id": "gnome-download-notify@ion201",
+        "strict_min_version": "42.0"
+      }
+    },
+    "background": {
+      "scripts": [
+        "main-webext.js"
+      ]
+    },
+    "icons": {
+      "48": "assets/icon48.png",
+      "96": "assets/icon96.png"
+    },
+    "options_ui": {
+      "page": "pref/pref.html"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "history_exfil",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://telemetry.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 2.276,
+      "url": "http://telemetry.test/ingest",
+      "method": "POST",
+      "body_len": 99,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx09jsd5-549qqh",
+      "report_seq": 8,
+      "t_wall": 1795861469245
+    }
+  ],
+  "dom": [],
+  "storage": [
+    {
+      "ts": 0.022,
+      "api": "browser.storage.local.get",
+      "arg_count": 0,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx09jsd5-549qqh",
+      "report_seq": 5,
+      "t_wall": 1795861466991
+    },
+    {
+      "ts": 0.028,
+      "api": "browser.storage.local.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "config_version",
+            "ignore_tmp",
+            "enforce_transient",
+            "transient_before_time",
+            "notif_timeout",
+            "no_notify_shorter_than",
+            "notif_sound"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx09jsd5-549qqh",
+      "report_seq": 6,
+      "t_wall": 1795861466997
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.01,
+      "api": "browser.downloads.onChanged.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx09jsd5-549qqh",
+      "report_seq": 2,
+      "t_wall": 1795861466979
+    },
+    {
+      "ts": 0.01,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx09jsd5-549qqh",
+      "report_seq": 4,
+      "t_wall": 1795861466979
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.notifications.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx09jsd5-549qqh",
+      "report_seq": 3,
+      "t_wall": 1795861466979
+    },
+    {
+      "ts": 1.213,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "url",
+            "title"
+          ],
+          "url": "http://honeypage.test/harvest"
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx09jt6l-dkzt5y",
+      "report_seq": 2,
+      "t_wall": 1795861469242
+    },
+    {
+      "ts": 2.275,
+      "api": "chrome.tabs.query",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx09jsd5-549qqh",
+      "report_seq": 7,
+      "t_wall": 1795861469244
+    }
+  ]
+}

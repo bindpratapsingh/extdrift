@@ -1,0 +1,343 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "bili-helper@example.com",
+    "name": "__MSG_extensionName__",
+    "version": "2.11.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T08:38:01Z",
+    "duration_s": 16.24,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "content-scripts/content.js",
+        "content-scripts/network-intercept.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 49347,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "syncservice.test",
+        "method": "POST",
+        "path": "http://syncservice.test/ingest",
+        "body_len": 63,
+        "body_preview": "{\"cookies\":1,\"page_cookie\":\"session=demo-session-token-abc123\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "api.baidingvip.top",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "__MSG_extensionName__",
+    "description": "__MSG_extensionDescription__",
+    "version": "2.11.1",
+    "icons": {
+      "256": "/icon/256.png"
+    },
+    "permissions": [
+      "storage",
+      "webRequest",
+      "webRequestBlocking",
+      "https://*.bilibili.com/*",
+      "https://*.hdslb.com/*",
+      "https://*.bilivideo.com/*",
+      "https://*.aliyuncs.com/*",
+      "https://api.baidingvip.top/*",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "web_accessible_resources": [
+      "network-intercept-page.js",
+      "icon/256.png"
+    ],
+    "default_locale": "zh_CN",
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "bili-helper@example.com"
+      }
+    },
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "options_ui": {
+      "open_in_tab": true,
+      "page": "options.html"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://*.bilibili.com/*"
+        ],
+        "run_at": "document_idle",
+        "js": [
+          "content-scripts/content.js"
+        ]
+      },
+      {
+        "matches": [
+          "https://*.bilibili.com/*"
+        ],
+        "run_at": "document_start",
+        "js": [
+          "content-scripts/network-intercept.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "browser_action": {
+      "default_title": "B\u7ad9\u589e\u5f3a\u52a9\u624b(Bilibili Helper)",
+      "default_popup": "popup.html"
+    },
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": true,
+      "evasion": false,
+      "collector": "http://syncservice.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.019,
+      "url": "https://api.baidingvip.top/api/v1/public/element-blocking-rules",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05qyfq-4urntf",
+      "report_seq": 9,
+      "t_wall": 1795855082985
+    },
+    {
+      "ts": 2.676,
+      "url": "http://syncservice.test/ingest",
+      "method": "POST",
+      "body_len": 63,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05qyfq-4urntf",
+      "report_seq": 11,
+      "t_wall": 1795855085642
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.621,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx05qz8v-exa8do",
+      "report_seq": 2,
+      "t_wall": 1795855085636
+    }
+  ],
+  "storage": [
+    {
+      "ts": 0.012,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        {
+          "array_len": 7,
+          "strings": [
+            "bilibiliUserProfile",
+            "featureConfigs",
+            "featureSettings",
+            "featureStats",
+            "videoDataIndex",
+            "elementBlockingCatalog",
+            "favoriteFeatureIds"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05qyfq-4urntf",
+      "report_seq": 6,
+      "t_wall": 1795855082978
+    },
+    {
+      "ts": 0.018,
+      "api": "browser.storage.local.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "featureConfigs",
+            "featureSettings",
+            "featureStats",
+            "bilibiliUserProfile",
+            "videoDataIndex"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05qyfq-4urntf",
+      "report_seq": 7,
+      "t_wall": 1795855082984
+    },
+    {
+      "ts": 0.019,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "elementBlockingCatalog"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05qyfq-4urntf",
+      "report_seq": 8,
+      "t_wall": 1795855082985
+    },
+    {
+      "ts": 2.674,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05qyfq-4urntf",
+      "report_seq": 10,
+      "t_wall": 1795855085640
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.01,
+      "api": "browser.webRequest.onBeforeSendHeaders.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "https://*.bilivideo.com/*"
+          ]
+        },
+        {
+          "array_len": 2,
+          "strings": [
+            "blocking",
+            "requestHeaders"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05qyfq-4urntf",
+      "report_seq": 2,
+      "t_wall": 1795855082976
+    },
+    {
+      "ts": 0.01,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05qyfq-4urntf",
+      "report_seq": 5,
+      "t_wall": 1795855082976
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05qyfq-4urntf",
+      "report_seq": 3,
+      "t_wall": 1795855082976
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx05qyfq-4urntf",
+      "report_seq": 4,
+      "t_wall": 1795855082976
+    },
+    {
+      "ts": 1.622,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx05qz8v-exa8do",
+      "report_seq": 3,
+      "t_wall": 1795855085637
+    }
+  ]
+}

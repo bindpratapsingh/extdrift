@@ -1,0 +1,110 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{46c0a9b9-dd50-4ac0-a88a-16edbe3b7612}",
+    "name": "Mute Twitch Ads",
+    "version": "2.0.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T10:16:37Z",
+    "duration_s": 15.95,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "mute_tab.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 51252,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "datapipe.test",
+        "method": "GET",
+        "path": "http://datapipe.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Mute Twitch Ads",
+    "version": "2.0.2",
+    "description": "Will automatically mute any Twitch streams if it plays an add.",
+    "permissions": [
+      "*://www.twitch.tv/*",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "content_scripts": [
+      {
+        "matches": [
+          "*://www.twitch.tv/*"
+        ],
+        "js": [
+          "mute_tab.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "browser_action": {
+      "default_icon": {
+        "48": "twitch_ad_mute_icon_48.png"
+      }
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{46c0a9b9-dd50-4ac0-a88a-16edbe3b7612}"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://datapipe.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [],
+  "dom": [
+    {
+      "ts": 2.005,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx099rwy-8whsgl",
+      "report_seq": 2,
+      "t_wall": 1795861001831
+    }
+  ],
+  "storage": [],
+  "api": []
+}

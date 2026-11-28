@@ -1,0 +1,273 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "acc-amo@iwize.nl",
+    "name": "Accelerate Brondata",
+    "version": "2.2.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T15:28:24Z",
+    "duration_s": 16.13,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "content/content.js",
+        "content/actions.js",
+        "content/crypto.js",
+        "content/templateMatching.js",
+        "content/fetchBlob.js",
+        "content/downloadPdfByClick.js",
+        "content/fetchJson.js",
+        "content/fetchJsonWithAuthHeader.js",
+        "content/requestor-content.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 53124,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "usagedata.test",
+        "method": "GET",
+        "path": "http://usagedata.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Accelerate Brondata",
+    "description": "De extensie is nodig om voor jouw inventarisatie de benodigde gegevens op te halen bij verschillende overheidsinstanties.",
+    "version": "2.2.1",
+    "content_security_policy": "script-src 'self'; object-src 'self'",
+    "homepage_url": "https://hdconnect.nl/",
+    "applications": {
+      "gecko": {
+        "id": "acc-amo@iwize.nl",
+        "strict_min_version": "55.0"
+      }
+    },
+    "icons": {
+      "32": "resources/logo32X32.png",
+      "48": "resources/logo48X48.png",
+      "128": "resources/logo128X128.png"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://iwize.nl/generic/*",
+          "https://*.aqopi.com/*",
+          "https://*.overheid.nl/*",
+          "https://*.mijnpensioenoverzicht.nl/*",
+          "https://*.uwv.nl/*",
+          "https://*.belastingdienst.nl/*",
+          "https://*.duo.nl/*",
+          "https://*.digid.nl/*"
+        ],
+        "run_at": "document_start",
+        "js": [
+          "content/content.js",
+          "content/actions.js",
+          "content/crypto.js",
+          "content/templateMatching.js",
+          "content/fetchBlob.js",
+          "content/downloadPdfByClick.js",
+          "content/fetchJson.js"
+        ]
+      },
+      {
+        "matches": [
+          "https://mijn.duo.nl/*"
+        ],
+        "run_at": "document_start",
+        "js": [
+          "content/fetchJsonWithAuthHeader.js"
+        ]
+      },
+      {
+        "all_frames": true,
+        "matches": [
+          "*://localhost/*",
+          "https://iwize.nl/*"
+        ],
+        "run_at": "document_start",
+        "js": [
+          "content/requestor-content.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "permissions": [
+      "tabs",
+      "activeTab",
+      "cookies",
+      "webRequest",
+      "webNavigation",
+      "*://localhost/*",
+      "https://*.aqopi.com/*",
+      "https://iwize.nl/*",
+      "https://*.overheid.nl/*",
+      "https://*.mijnpensioenoverzicht.nl/*",
+      "https://*.uwv.nl/*",
+      "https://*.belastingdienst.nl/*",
+      "https://*.duo.nl/*",
+      "https://*.digid.nl/*",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "browser_action": {
+      "default_icon": "resources/logo32X32.png",
+      "default_title": "Accelerate"
+    },
+    "web_accessible_resources": [
+      "resources/logo80X80.png"
+    ],
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://usagedata.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.009,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz4yw5u-3oaizw",
+      "report_seq": 2,
+      "t_wall": 1795793307483
+    },
+    {
+      "ts": 0.011,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz4yw5u-3oaizw",
+      "report_seq": 3,
+      "t_wall": 1795793307485
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.012,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz4yw5u-3oaizw",
+      "report_seq": 4,
+      "t_wall": 1795793309486
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.008,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz4yvc1-6x24n9",
+      "report_seq": 2,
+      "t_wall": 1795793306409
+    },
+    {
+      "ts": 0.008,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz4yvc1-6x24n9",
+      "report_seq": 3,
+      "t_wall": 1795793306409
+    },
+    {
+      "ts": 0.008,
+      "api": "browser.webRequest.onCompleted.addListener",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "https://iwize.nl/generic/*",
+            "https://*.aqopi.com/*",
+            "https://*.overheid.nl/*",
+            "https://*.mijnpensioenoverzicht.nl/*",
+            "https://*.uwv.nl/*",
+            "https://*.belastingdienst.nl/*",
+            "https://*.duo.nl/*",
+            "https://*.digid.nl/*"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz4yvc1-6x24n9",
+      "report_seq": 4,
+      "t_wall": 1795793306409
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "firefox-ext@processfeedback.org",
+    "name": "Process Feedback for Google Docs",
+    "version": "1.0"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T12:33:20Z",
+    "duration_s": 15.95,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "pfMain.js",
+        "classroomDetector.js",
+        "report-inject.js"
+      ],
+      "proxy_port": 50723,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "Process Feedback for Google Docs",
+    "description": "Shows the edit history of a Google Docs document.",
+    "version": "1.0",
+    "manifest_version": 3,
+    "action": {
+      "default_popup": "popup.html",
+      "default_icon": "icon16.png"
+    },
+    "icons": {
+      "16": "icon16.png",
+      "32": "icon32.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    },
+    "permissions": [
+      "activeTab",
+      "storage"
+    ],
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "host_permissions": [
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*",
+      "https://classroom.google.com/*",
+      "https://docs.google.com/*"
+    ],
+    "content_scripts": [
+      {
+        "matches": [
+          "https://docs.google.com/document/*"
+        ],
+        "js": [
+          "pfMain.js"
+        ]
+      },
+      {
+        "matches": [
+          "https://classroom.google.com/*"
+        ],
+        "js": [
+          "classroomDetector.js"
+        ],
+        "all_frames": true
+      },
+      {
+        "matches": [
+          "https://app.processfeedback.org/gdocs"
+        ],
+        "js": [
+          "report-inject.js"
+        ],
+        "run_at": "document_start"
+      }
+    ],
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "script.js",
+          "pfMain.js"
+        ],
+        "matches": [
+          "<all_urls>"
+        ]
+      }
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "firefox-ext@processfeedback.org"
+      }
+    }
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": []
+}

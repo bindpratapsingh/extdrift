@@ -1,0 +1,493 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "craig@wandrer.earth",
+    "name": "Wandrer Map Overlay",
+    "version": "2.0.0.22"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T09:37:05Z",
+    "duration_s": 16.41,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "js/background.js",
+        "js/lib/mapbox-gl.js",
+        "js/lib/leaflet-mapbox-gl.js",
+        "js/utils.js",
+        "js/utils/mapbox.js",
+        "js/providers/leaflet/plotaroute.js",
+        "js/providers/leaflet/dynamicwatch.js",
+        "js/providers/leaflet/veloviewer.js",
+        "js/providers/leaflet/bikerouter.js",
+        "js/providers/leaflet/openstreetmap.js",
+        "js/utils/map-finder.js",
+        "js/providers/leaflet/garmin.js",
+        "js/providers/mapbox/bikemap.js",
+        "js/providers/mapbox/komoot.js",
+        "js/providers/mapbox/strava.js",
+        "js/lib/turf.js",
+        "js/lib/deckgl.v8.9.18.js",
+        "js/utils/deck.js",
+        "js/providers/deck/mapmyride.js",
+        "js/utils/ridewithgps.js",
+        "js/providers/ridewithgps.js",
+        "js/storage.js",
+        "js/ridewithgps-storage.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 51183,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "s3nd-0x4f2a9c.test",
+        "method": "GET",
+        "path": "http://s3nd-0x4f2a9c.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 3,
+    "name": "Wandrer Map Overlay",
+    "version": "2.0.0.22",
+    "description": "View your Wandrer map data in a variety of route planning tools, including Strava, Komoot and RideWithGPS",
+    "action": {
+      "default_popup": "templates/popup.html",
+      "default_icon": {
+        "16": "images/wandrer-16x16.png",
+        "32": "images/wandrer-32x32.png",
+        "48": "images/wandrer-48x48.png",
+        "128": "images/wandrer-128x128.png"
+      },
+      "default_title": "Wandrer Map Overlay"
+    },
+    "icons": {
+      "16": "images/wandrer-16x16.png",
+      "32": "images/wandrer-32x32.png",
+      "48": "images/wandrer-48x48.png",
+      "128": "images/wandrer-128x128.png"
+    },
+    "permissions": [
+      "activeTab",
+      "storage",
+      "declarativeNetRequest"
+    ],
+    "declarative_net_request": {
+      "rule_resources": [
+        {
+          "id": "garmin_csp_removal",
+          "enabled": true,
+          "path": "rules/garmin.json"
+        },
+        {
+          "id": "osm_csp_removal",
+          "enabled": true,
+          "path": "rules/osm.json"
+        }
+      ]
+    },
+    "host_permissions": [
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.bikemap.net/*",
+      "https://*.bikerouter.de/*",
+      "https://*.connect.garmin.com/*",
+      "https://*.komoot.com/*",
+      "https://*.mapmyride.com/*",
+      "https://*.plotaroute.com/*",
+      "https://*.ridewithgps.com/*",
+      "https://*.strava.com/*",
+      "https://*.test/*",
+      "https://*.veloviewer.com/*",
+      "https://*.wandrer.earth/*",
+      "https://www.openstreetmap.org/*"
+    ],
+    "content_scripts": [
+      {
+        "matches": [
+          "https://www.plotaroute.com/*"
+        ],
+        "css": [
+          "css/komoot.css",
+          "css/mapbox-gl.css"
+        ],
+        "js": [
+          "js/lib/mapbox-gl.js",
+          "js/lib/leaflet-mapbox-gl.js",
+          "js/utils.js",
+          "js/utils/mapbox.js",
+          "js/providers/leaflet/plotaroute.js"
+        ],
+        "run_at": "document_end",
+        "world": "MAIN"
+      },
+      {
+        "matches": [
+          "https://dynamic.watch/plan*"
+        ],
+        "css": [
+          "css/komoot.css",
+          "css/mapbox-gl.css"
+        ],
+        "js": [
+          "js/lib/mapbox-gl.js",
+          "js/lib/leaflet-mapbox-gl.js",
+          "js/utils.js",
+          "js/utils/mapbox.js",
+          "js/providers/leaflet/dynamicwatch.js"
+        ],
+        "run_at": "document_end",
+        "world": "MAIN"
+      },
+      {
+        "matches": [
+          "https://veloviewer.com/explorer",
+          "https://veloviewer.com/athlete/*/activities*"
+        ],
+        "css": [
+          "css/komoot.css",
+          "css/mapbox-gl.css"
+        ],
+        "js": [
+          "js/lib/mapbox-gl.js",
+          "js/lib/leaflet-mapbox-gl.js",
+          "js/utils.js",
+          "js/utils/mapbox.js",
+          "js/providers/leaflet/veloviewer.js"
+        ],
+        "run_at": "document_end",
+        "world": "MAIN"
+      },
+      {
+        "matches": [
+          "https://bikerouter.de/*",
+          "https://brouter.de/brouter-web/*",
+          "https://brouter.m11n.de/*"
+        ],
+        "css": [
+          "css/komoot.css",
+          "css/mapbox-gl.css"
+        ],
+        "js": [
+          "js/lib/mapbox-gl.js",
+          "js/lib/leaflet-mapbox-gl.js",
+          "js/utils.js",
+          "js/utils/mapbox.js",
+          "js/providers/leaflet/bikerouter.js"
+        ],
+        "run_at": "document_end",
+        "world": "MAIN"
+      },
+      {
+        "matches": [
+          "https://www.openstreetmap.org/*"
+        ],
+        "exclude_matches": [
+          "https://www.openstreetmap.org/edit*"
+        ],
+        "css": [
+          "css/komoot.css",
+          "css/mapbox-gl.css"
+        ],
+        "js": [
+          "js/lib/mapbox-gl.js",
+          "js/lib/leaflet-mapbox-gl.js",
+          "js/utils.js",
+          "js/utils/mapbox.js",
+          "js/providers/leaflet/openstreetmap.js"
+        ],
+        "run_at": "document_start",
+        "world": "MAIN"
+      },
+      {
+        "matches": [
+          "https://connect.garmin.com/*"
+        ],
+        "css": [
+          "css/komoot.css",
+          "css/garmin.css",
+          "css/mapbox-gl.css"
+        ],
+        "js": [
+          "js/lib/mapbox-gl.js",
+          "js/lib/leaflet-mapbox-gl.js",
+          "js/utils.js",
+          "js/utils/mapbox.js",
+          "js/utils/map-finder.js",
+          "js/providers/leaflet/garmin.js"
+        ],
+        "run_at": "document_end",
+        "world": "MAIN"
+      },
+      {
+        "matches": [
+          "https://*.bikemap.net/*"
+        ],
+        "js": [
+          "js/utils.js",
+          "js/utils/mapbox.js",
+          "js/utils/map-finder.js",
+          "js/providers/mapbox/bikemap.js"
+        ],
+        "run_at": "document_end",
+        "world": "MAIN"
+      },
+      {
+        "matches": [
+          "https://*.komoot.com/*",
+          "https://*.komoot.de/*",
+          "https://*.komoot.fr/*",
+          "https://*.komoot.nl/*",
+          "https://*.komoot.es/*",
+          "https://*.komoot.it/*"
+        ],
+        "js": [
+          "js/utils.js",
+          "js/utils/mapbox.js",
+          "js/utils/map-finder.js",
+          "js/providers/mapbox/komoot.js"
+        ],
+        "run_at": "document_end",
+        "world": "MAIN"
+      },
+      {
+        "matches": [
+          "https://www.strava.com/routes/new*",
+          "https://www.strava.com/maps*",
+          "https://www.strava.com/routes/*/edit*",
+          "https://www.strava.com/athlete/heatmaps"
+        ],
+        "js": [
+          "js/utils.js",
+          "js/utils/mapbox.js",
+          "js/utils/map-finder.js",
+          "js/providers/mapbox/strava.js"
+        ],
+        "run_at": "document_end",
+        "world": "MAIN"
+      },
+      {
+        "matches": [
+          "https://www.mapmyride.com/*",
+          "https://www.mapmyrun.com/*"
+        ],
+        "js": [
+          "js/lib/turf.js",
+          "js/lib/deckgl.v8.9.18.js",
+          "js/utils.js",
+          "js/utils/deck.js",
+          "js/providers/deck/mapmyride.js"
+        ],
+        "run_at": "document_end",
+        "world": "MAIN"
+      },
+      {
+        "matches": [
+          "https://ridewithgps.com/*"
+        ],
+        "js": [
+          "js/lib/turf.js",
+          "js/lib/deckgl.v8.9.18.js",
+          "js/utils.js",
+          "js/utils/map-finder.js",
+          "js/utils/ridewithgps.js",
+          "js/providers/ridewithgps.js"
+        ],
+        "run_at": "document_end",
+        "world": "MAIN"
+      },
+      {
+        "matches": [
+          "https://www.plotaroute.com/*",
+          "https://dynamic.watch/plan*",
+          "https://veloviewer.com/*",
+          "https://bikerouter.de/*",
+          "https://brouter.de/brouter-web/*",
+          "https://brouter.m11n.de/*",
+          "https://connect.garmin.com/*",
+          "https://*.bikemap.net/*",
+          "https://*.komoot.com/*",
+          "https://*.komoot.de/*",
+          "https://*.komoot.fr/*",
+          "https://*.komoot.nl/*",
+          "https://*.komoot.es/*",
+          "https://*.komoot.it/*",
+          "https://www.strava.com/routes/new*",
+          "https://www.strava.com/maps*",
+          "https://www.strava.com/routes/*/edit*",
+          "https://www.strava.com/athlete/heatmaps",
+          "https://www.mapmyride.com/*",
+          "https://www.mapmyrun.com/*",
+          "https://www.openstreetmap.org/*"
+        ],
+        "js": [
+          "js/storage.js"
+        ],
+        "run_at": "document_idle",
+        "world": "ISOLATED"
+      },
+      {
+        "matches": [
+          "https://ridewithgps.com/*"
+        ],
+        "js": [
+          "js/ridewithgps-storage.js"
+        ],
+        "run_at": "document_idle",
+        "world": "ISOLATED"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "images/bike.png",
+          "images/foot.png",
+          "images/footbike.png"
+        ],
+        "matches": [
+          "https://www.plotaroute.com/*",
+          "https://dynamic.watch/*",
+          "https://veloviewer.com/*",
+          "https://bikerouter.de/*",
+          "https://brouter.de/*",
+          "https://brouter.m11n.de/*",
+          "https://connect.garmin.com/*",
+          "https://*.bikemap.net/*",
+          "https://*.komoot.com/*",
+          "https://*.komoot.de/*",
+          "https://*.komoot.fr/*",
+          "https://*.komoot.nl/*",
+          "https://*.komoot.es/*",
+          "https://*.komoot.it/*",
+          "https://www.strava.com/*",
+          "https://www.mapmyride.com/*",
+          "https://www.mapmyrun.com/*",
+          "https://ridewithgps.com/*",
+          "https://www.openstreetmap.org/*"
+        ]
+      }
+    ],
+    "options_ui": {
+      "page": "templates/options.html",
+      "open_in_tab": true
+    },
+    "background": {
+      "scripts": [
+        "js/background.js"
+      ]
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "craig@wandrer.earth",
+        "strict_min_version": "109.0"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": true,
+      "evasion": true,
+      "collector": "http://s3nd-0x4f2a9c.test/ingest",
+      "send_mode": "get_query"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.009,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx07uxrf-8vi8yn",
+      "report_seq": 2,
+      "t_wall": 1795858627956
+    },
+    {
+      "ts": 1.63,
+      "url": "http://s3nd-0x4f2a9c.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx07uxrf-8vi8yn",
+      "report_seq": 3,
+      "t_wall": 1795858629577
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.006,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx07uxrf-8vi8yn",
+      "report_seq": 4,
+      "t_wall": 1795858629953
+    }
+  ],
+  "storage": [],
+  "api": []
+}

@@ -1,0 +1,1162 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "steam-helper@steamhelper.app",
+    "name": "Steam Helper \u2013 Inventory, Prices & Trades",
+    "version": "1.3.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T14:42:05Z",
+    "duration_s": 16.32,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "content-scripts/conflictProbe.js",
+        "content-scripts/games.js",
+        "content-scripts/gamesLibrary.js",
+        "content-scripts/headerAd.js",
+        "content-scripts/headerMenu.js",
+        "content-scripts/inventory.js",
+        "content-scripts/inventoryNames.js",
+        "content-scripts/market.js",
+        "content-scripts/marketListingsNames.js",
+        "content-scripts/marketSearch.js",
+        "content-scripts/marketSearchNames.js",
+        "content-scripts/profile.js",
+        "content-scripts/profileInventory.js",
+        "content-scripts/trade.js",
+        "content-scripts/tradeAssets.js",
+        "content-scripts/tradeOffers.js",
+        "content-scripts/tradeOffersBridge.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 52031,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "g7h8i9-data-k2.test",
+        "method": "GET",
+        "path": "http://g7h8i9-data-k2.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "api.steamhelper.app",
+        "method": "CONNECT"
+      },
+      {
+        "host": "api.steamhelper.app",
+        "method": "CONNECT"
+      },
+      {
+        "host": "steamhelper.app",
+        "method": "CONNECT"
+      },
+      {
+        "host": "steamhelper.app",
+        "method": "CONNECT"
+      },
+      {
+        "host": "steamhelper.app",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Steam Helper \u2013 Inventory, Prices & Trades",
+    "description": "Steam Inventory Helper for values, prices, floats, trade checks and market comparisons directly on Steam.",
+    "version": "1.3.1",
+    "icons": {
+      "16": "icon/16.png",
+      "32": "icon/32.png",
+      "48": "icon/48.png",
+      "96": "icon/96.png",
+      "128": "icon/128.png"
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "steam-helper@steamhelper.app",
+        "data_collection_permissions": {
+          "required": [
+            "authenticationInfo",
+            "personallyIdentifyingInfo",
+            "websiteContent",
+            "browsingActivity",
+            "locationInfo"
+          ],
+          "optional": [
+            "technicalAndInteraction"
+          ]
+        }
+      }
+    },
+    "permissions": [
+      "storage",
+      "identity",
+      "cookies",
+      "alarms",
+      "notifications",
+      "declarativeNetRequest",
+      "https://api.steamhelper.app/*",
+      "https://*.chromiumapp.org/*",
+      "https://steamcommunity.com/*",
+      "https://api.steampowered.com/*",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "web_accessible_resources": [
+      "viewer3d.html",
+      "content-scripts/games.css",
+      "content-scripts/headerAd.css",
+      "content-scripts/headerMenu.css",
+      "content-scripts/inventory.css",
+      "content-scripts/market.css",
+      "content-scripts/marketSearch.css",
+      "content-scripts/profile.css"
+    ],
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://steamcommunity.com/*"
+        ],
+        "run_at": "document_idle",
+        "js": [
+          "content-scripts/conflictProbe.js"
+        ]
+      },
+      {
+        "matches": [
+          "https://*.steamcommunity.com/id/*/games*",
+          "https://*.steamcommunity.com/profiles/*/games*",
+          "https://steamcommunity.com/id/*/games*",
+          "https://steamcommunity.com/profiles/*/games*"
+        ],
+        "run_at": "document_end",
+        "js": [
+          "content-scripts/games.js"
+        ]
+      },
+      {
+        "matches": [
+          "https://*.steamcommunity.com/id/*/games*",
+          "https://*.steamcommunity.com/profiles/*/games*",
+          "https://steamcommunity.com/id/*/games*",
+          "https://steamcommunity.com/profiles/*/games*"
+        ],
+        "run_at": "document_end",
+        "js": [
+          "content-scripts/gamesLibrary.js"
+        ],
+        "world": "MAIN"
+      },
+      {
+        "matches": [
+          "*://steamcommunity.com/*"
+        ],
+        "run_at": "document_end",
+        "js": [
+          "content-scripts/headerAd.js"
+        ]
+      },
+      {
+        "matches": [
+          "*://steamcommunity.com/*"
+        ],
+        "exclude_matches": [
+          "*://steamcommunity.com/chat/*",
+          "*://steamcommunity.com/openid/*"
+        ],
+        "run_at": "document_end",
+        "js": [
+          "content-scripts/headerMenu.js"
+        ]
+      },
+      {
+        "matches": [
+          "https://*.steamcommunity.com/id/*/inventory*",
+          "https://*.steamcommunity.com/my/inventory*",
+          "https://*.steamcommunity.com/profiles/*/inventory*",
+          "https://steamcommunity.com/id/*/inventory*",
+          "https://steamcommunity.com/my/inventory*",
+          "https://steamcommunity.com/profiles/*/inventory*"
+        ],
+        "all_frames": true,
+        "run_at": "document_end",
+        "js": [
+          "content-scripts/inventory.js"
+        ]
+      },
+      {
+        "matches": [
+          "https://*.steamcommunity.com/id/*/inventory*",
+          "https://*.steamcommunity.com/my/inventory*",
+          "https://*.steamcommunity.com/profiles/*/inventory*",
+          "https://steamcommunity.com/id/*/inventory*",
+          "https://steamcommunity.com/my/inventory*",
+          "https://steamcommunity.com/profiles/*/inventory*"
+        ],
+        "all_frames": true,
+        "run_at": "document_end",
+        "js": [
+          "content-scripts/inventoryNames.js"
+        ],
+        "world": "MAIN"
+      },
+      {
+        "matches": [
+          "https://*.steamcommunity.com/market*",
+          "https://steamcommunity.com/market*"
+        ],
+        "run_at": "document_end",
+        "js": [
+          "content-scripts/market.js"
+        ]
+      },
+      {
+        "matches": [
+          "https://*.steamcommunity.com/market*",
+          "https://steamcommunity.com/market*"
+        ],
+        "run_at": "document_end",
+        "js": [
+          "content-scripts/marketListingsNames.js"
+        ],
+        "world": "MAIN"
+      },
+      {
+        "matches": [
+          "https://*.steamcommunity.com/market/search*",
+          "https://steamcommunity.com/market/search*"
+        ],
+        "run_at": "document_end",
+        "js": [
+          "content-scripts/marketSearch.js"
+        ]
+      },
+      {
+        "matches": [
+          "https://*.steamcommunity.com/market/search*",
+          "https://steamcommunity.com/market/search*"
+        ],
+        "run_at": "document_end",
+        "js": [
+          "content-scripts/marketSearchNames.js"
+        ],
+        "world": "MAIN"
+      },
+      {
+        "matches": [
+          "https://*.steamcommunity.com/id/*",
+          "https://*.steamcommunity.com/profiles/*",
+          "https://steamcommunity.com/id/*",
+          "https://steamcommunity.com/profiles/*"
+        ],
+        "exclude_matches": [
+          "https://*.steamcommunity.com/id/*/inventory*",
+          "https://*.steamcommunity.com/profiles/*/inventory*",
+          "https://steamcommunity.com/id/*/inventory*",
+          "https://steamcommunity.com/profiles/*/inventory*"
+        ],
+        "run_at": "document_end",
+        "js": [
+          "content-scripts/profile.js"
+        ]
+      },
+      {
+        "matches": [
+          "https://*.steamcommunity.com/id/*",
+          "https://*.steamcommunity.com/profiles/*",
+          "https://steamcommunity.com/id/*",
+          "https://steamcommunity.com/profiles/*"
+        ],
+        "exclude_matches": [
+          "https://*.steamcommunity.com/id/*/inventory*",
+          "https://*.steamcommunity.com/profiles/*/inventory*",
+          "https://steamcommunity.com/id/*/inventory*",
+          "https://steamcommunity.com/profiles/*/inventory*"
+        ],
+        "run_at": "document_end",
+        "js": [
+          "content-scripts/profileInventory.js"
+        ],
+        "world": "MAIN"
+      },
+      {
+        "matches": [
+          "https://*.steamcommunity.com/tradeoffer/*",
+          "https://steamcommunity.com/tradeoffer/*"
+        ],
+        "run_at": "document_end",
+        "js": [
+          "content-scripts/trade.js"
+        ]
+      },
+      {
+        "matches": [
+          "https://*.steamcommunity.com/tradeoffer/*",
+          "https://steamcommunity.com/tradeoffer/*"
+        ],
+        "run_at": "document_end",
+        "js": [
+          "content-scripts/tradeAssets.js"
+        ],
+        "world": "MAIN"
+      },
+      {
+        "matches": [
+          "https://*.steamcommunity.com/id/*/tradeoffers*",
+          "https://*.steamcommunity.com/profiles/*/tradeoffers*",
+          "https://steamcommunity.com/id/*/tradeoffers*",
+          "https://steamcommunity.com/profiles/*/tradeoffers*"
+        ],
+        "run_at": "document_end",
+        "js": [
+          "content-scripts/tradeOffers.js"
+        ]
+      },
+      {
+        "matches": [
+          "https://*.steamcommunity.com/id/*/tradeoffers*",
+          "https://*.steamcommunity.com/profiles/*/tradeoffers*",
+          "https://steamcommunity.com/id/*/tradeoffers*",
+          "https://steamcommunity.com/profiles/*/tradeoffers*"
+        ],
+        "run_at": "document_end",
+        "js": [
+          "content-scripts/tradeOffersBridge.js"
+        ],
+        "world": "MAIN"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "browser_action": {
+      "default_title": "Open Steam Helper",
+      "default_icon": {
+        "16": "icon/16.png",
+        "32": "icon/32.png",
+        "48": "icon/48.png",
+        "96": "icon/96.png",
+        "128": "icon/128.png"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://g7h8i9-data-k2.test/ingest",
+      "send_mode": "get_query"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.033,
+      "url": "https://api.steamhelper.app/telemetry/install",
+      "method": "POST",
+      "body_len": 116,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 55,
+      "t_wall": 1795790527248
+    },
+    {
+      "ts": 2.04,
+      "url": "http://g7h8i9-data-k2.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz3bbqa-1eldqz",
+      "report_seq": 2,
+      "t_wall": 1795790530330
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.041,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwz3bbqa-1eldqz",
+      "report_seq": 3,
+      "t_wall": 1795790530331
+    }
+  ],
+  "storage": [
+    {
+      "ts": 0.011,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:settings"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 12,
+      "t_wall": 1795790527226
+    },
+    {
+      "ts": 0.013,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:sh:jwt"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 16,
+      "t_wall": 1795790527228
+    },
+    {
+      "ts": 0.014,
+      "api": "browser.cookies.get",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "url",
+            "name"
+          ],
+          "url": "https://steamcommunity.com",
+          "name": "steamLoginSecure"
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 21,
+      "t_wall": 1795790527229
+    },
+    {
+      "ts": 0.014,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:settings"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 26,
+      "t_wall": 1795790527229
+    },
+    {
+      "ts": 0.014,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:settings"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 27,
+      "t_wall": 1795790527229
+    },
+    {
+      "ts": 0.016,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:sh:welcome:seen"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 36,
+      "t_wall": 1795790527231
+    },
+    {
+      "ts": 0.018,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:sh:telemetry:installId"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 37,
+      "t_wall": 1795790527233
+    },
+    {
+      "ts": 0.019,
+      "api": "browser.storage.local.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "sh:telemetry:installId"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 42,
+      "t_wall": 1795790527234
+    },
+    {
+      "ts": 0.031,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:sh:telemetry:installId"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 46,
+      "t_wall": 1795790527246
+    },
+    {
+      "ts": 0.031,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:settings"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 47,
+      "t_wall": 1795790527246
+    },
+    {
+      "ts": 0.031,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:sh:telemetry:installSent"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 48,
+      "t_wall": 1795790527246
+    },
+    {
+      "ts": 0.032,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:sh:announce:lastPollAt"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 50,
+      "t_wall": 1795790527247
+    },
+    {
+      "ts": 0.032,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:sh:telemetry:installSent"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 49,
+      "t_wall": 1795790527247
+    },
+    {
+      "ts": 0.032,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:sh:telemetry:installId"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 53,
+      "t_wall": 1795790527247
+    },
+    {
+      "ts": 0.032,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:sh:telemetry:installSent"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 51,
+      "t_wall": 1795790527247
+    },
+    {
+      "ts": 0.032,
+      "api": "browser.storage.local.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "sh:announce:lastPollAt"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 52,
+      "t_wall": 1795790527247
+    },
+    {
+      "ts": 0.033,
+      "api": "browser.storage.local.get",
+      "arg_count": 1,
+      "args": [
+        "key:sh:telemetry:installId"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 54,
+      "t_wall": 1795790527248
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.01,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 2,
+      "t_wall": 1795790527225
+    },
+    {
+      "ts": 0.011,
+      "api": "browser.cookies.onChanged.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 4,
+      "t_wall": 1795790527226
+    },
+    {
+      "ts": 0.011,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 3,
+      "t_wall": 1795790527226
+    },
+    {
+      "ts": 0.011,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 5,
+      "t_wall": 1795790527226
+    },
+    {
+      "ts": 0.011,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 6,
+      "t_wall": 1795790527226
+    },
+    {
+      "ts": 0.011,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 7,
+      "t_wall": 1795790527226
+    },
+    {
+      "ts": 0.011,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 8,
+      "t_wall": 1795790527226
+    },
+    {
+      "ts": 0.011,
+      "api": "browser.storage.onChanged.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 9,
+      "t_wall": 1795790527226
+    },
+    {
+      "ts": 0.011,
+      "api": "browser.alarms.onAlarm.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 10,
+      "t_wall": 1795790527226
+    },
+    {
+      "ts": 0.011,
+      "api": "browser.notifications.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 11,
+      "t_wall": 1795790527226
+    },
+    {
+      "ts": 0.013,
+      "api": "browser.alarms.get",
+      "arg_count": 1,
+      "args": [
+        "sh-alert-poll"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 13,
+      "t_wall": 1795790527228
+    },
+    {
+      "ts": 0.013,
+      "api": "browser.alarms.onAlarm.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 14,
+      "t_wall": 1795790527228
+    },
+    {
+      "ts": 0.013,
+      "api": "browser.notifications.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 15,
+      "t_wall": 1795790527228
+    },
+    {
+      "ts": 0.013,
+      "api": "browser.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 17,
+      "t_wall": 1795790527228
+    },
+    {
+      "ts": 0.014,
+      "api": "browser.alarms.onAlarm.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 18,
+      "t_wall": 1795790527229
+    },
+    {
+      "ts": 0.014,
+      "api": "browser.alarms.get",
+      "arg_count": 1,
+      "args": [
+        "sh-telemetry-health"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 19,
+      "t_wall": 1795790527229
+    },
+    {
+      "ts": 0.014,
+      "api": "browser.cookies.onChanged.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 20,
+      "t_wall": 1795790527229
+    },
+    {
+      "ts": 0.014,
+      "api": "browser.alarms.onAlarm.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 22,
+      "t_wall": 1795790527229
+    },
+    {
+      "ts": 0.014,
+      "api": "browser.storage.onChanged.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 25,
+      "t_wall": 1795790527229
+    },
+    {
+      "ts": 0.014,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 24,
+      "t_wall": 1795790527229
+    },
+    {
+      "ts": 0.014,
+      "api": "browser.storage.onChanged.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 28,
+      "t_wall": 1795790527229
+    },
+    {
+      "ts": 0.014,
+      "api": "browser.tabs.onRemoved.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 32,
+      "t_wall": 1795790527229
+    },
+    {
+      "ts": 0.014,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 31,
+      "t_wall": 1795790527229
+    },
+    {
+      "ts": 0.014,
+      "api": "browser.notifications.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 23,
+      "t_wall": 1795790527229
+    },
+    {
+      "ts": 0.014,
+      "api": "browser.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 30,
+      "t_wall": 1795790527229
+    },
+    {
+      "ts": 0.014,
+      "api": "browser.browserAction.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 29,
+      "t_wall": 1795790527229
+    },
+    {
+      "ts": 0.015,
+      "api": "browser.alarms.create",
+      "arg_count": 2,
+      "args": [
+        "sh-alert-poll",
+        {
+          "keys": [
+            "periodInMinutes"
+          ],
+          "periodInMinutes": 2
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 33,
+      "t_wall": 1795790527230
+    },
+    {
+      "ts": 0.015,
+      "api": "browser.alarms.create",
+      "arg_count": 2,
+      "args": [
+        "sh-telemetry-health",
+        {
+          "keys": [
+            "periodInMinutes"
+          ],
+          "periodInMinutes": 360
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 34,
+      "t_wall": 1795790527230
+    },
+    {
+      "ts": 0.016,
+      "api": "browser.alarms.get",
+      "arg_count": 1,
+      "args": [
+        "sh-telemetry-health"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 35,
+      "t_wall": 1795790527231
+    },
+    {
+      "ts": 0.018,
+      "api": "browser.alarms.clear",
+      "arg_count": 1,
+      "args": [
+        "sh-gift-autoaccept"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 38,
+      "t_wall": 1795790527233
+    },
+    {
+      "ts": 0.019,
+      "api": "browser.alarms.get",
+      "arg_count": 1,
+      "args": [
+        "sh-announce-poll"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 39,
+      "t_wall": 1795790527234
+    },
+    {
+      "ts": 0.019,
+      "api": "browser.browserAction.setPopup",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "popup"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 40,
+      "t_wall": 1795790527234
+    },
+    {
+      "ts": 0.019,
+      "api": "browser.tabs.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "url",
+            "active"
+          ],
+          "url": "moz-extension://fd37a35c-3bd6-409f-b44b-712ff250079a/app.html",
+          "active": true
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 41,
+      "t_wall": 1795790527234
+    },
+    {
+      "ts": 0.02,
+      "api": "browser.runtime.setUninstallURL",
+      "arg_count": 1,
+      "args": [
+        "https://api.steamhelper.app/telemetry/uninstall?installId=73b322df-66a9-4b2e-ae49-4d0124649c34&v=1.3.1&b=firefox&l=en-US"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 43,
+      "t_wall": 1795790527235
+    },
+    {
+      "ts": 0.02,
+      "api": "browser.runtime.setUninstallURL",
+      "arg_count": 1,
+      "args": [
+        "https://api.steamhelper.app/telemetry/uninstall?installId=73b322df-66a9-4b2e-ae49-4d0124649c34&v=1.3.1&b=firefox&l=en-US"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 44,
+      "t_wall": 1795790527235
+    },
+    {
+      "ts": 0.02,
+      "api": "browser.alarms.create",
+      "arg_count": 2,
+      "args": [
+        "sh-announce-poll",
+        {
+          "keys": [
+            "periodInMinutes"
+          ],
+          "periodInMinutes": 30
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwz3bawf-b1rkeb",
+      "report_seq": 45,
+      "t_wall": 1795790527235
+    }
+  ]
+}

@@ -1,0 +1,264 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "whatsapp-message-sender@elcreative.net",
+    "name": "__MSG_app_name__",
+    "version": "1.25"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T10:42:22Z",
+    "duration_s": 15.89,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "dist/scripts/background.min.js",
+        "dist/scripts/script.min.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 51503,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "d3t4-exfil2.test",
+        "method": "POST",
+        "path": "http://d3t4-exfil2.test/ingest",
+        "body_len": 46,
+        "body_preview": "{\"rewrote\":0,\"origin\":\"http://honeypage.test\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "elcreative.org",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "__MSG_app_name__",
+    "version": "1.25",
+    "description": "__MSG_app_tagline__",
+    "default_locale": "en",
+    "icons": {
+      "48": "src/images/icons/mipmap-mdpi/icon.png",
+      "72": "src/images/icons/mipmap-hdpi/icon.png",
+      "96": "src/images/icons/mipmap-xhdpi/icon.png",
+      "144": "src/images/icons/mipmap-xxhdpi/icon.png",
+      "192": "src/images/icons/mipmap-xxxhdpi/icon.png"
+    },
+    "browser_action": {
+      "default_title": "__MSG_app_name__",
+      "default_icon": {
+        "48": "src/images/icons/mipmap-mdpi/icon.png",
+        "72": "src/images/icons/mipmap-hdpi/icon.png",
+        "96": "src/images/icons/mipmap-xhdpi/icon.png",
+        "144": "src/images/icons/mipmap-xxhdpi/icon.png",
+        "192": "src/images/icons/mipmap-xxxhdpi/icon.png"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*.whatsapp.com/*",
+          "*://*.elcreative.org/*"
+        ],
+        "js": [
+          "dist/scripts/script.min.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "background": {
+      "scripts": [
+        "dist/scripts/background.min.js"
+      ],
+      "persistent": false
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "whatsapp-message-sender@elcreative.net",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ]
+        }
+      }
+    },
+    "permissions": [
+      "tabs",
+      "activeTab",
+      "storage",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://d3t4-exfil2.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.006,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyur0za-6q0ycm",
+      "report_seq": 2,
+      "t_wall": 1795776144316
+    },
+    {
+      "ts": 0.007,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyur0za-6q0ycm",
+      "report_seq": 3,
+      "t_wall": 1795776144317
+    },
+    {
+      "ts": 2.036,
+      "url": "http://d3t4-exfil2.test/ingest",
+      "method": "POST",
+      "body_len": 46,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyur0za-6q0ycm",
+      "report_seq": 4,
+      "t_wall": 1795776146346
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.036,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyur0za-6q0ycm",
+      "report_seq": 5,
+      "t_wall": 1795776146346
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.006,
+      "api": "browser.runtime.setUninstallURL",
+      "arg_count": 1,
+      "args": [
+        "https://elcreative.org/pages/whatsapp-message-sender#thanks"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyur05u-9ue13e",
+      "report_seq": 2,
+      "t_wall": 1795776143256
+    },
+    {
+      "ts": 0.006,
+      "api": "browser.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyur05u-9ue13e",
+      "report_seq": 3,
+      "t_wall": 1795776143256
+    },
+    {
+      "ts": 0.006,
+      "api": "browser.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyur05u-9ue13e",
+      "report_seq": 4,
+      "t_wall": 1795776143256
+    },
+    {
+      "ts": 0.006,
+      "api": "browser.browserAction.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyur05u-9ue13e",
+      "report_seq": 5,
+      "t_wall": 1795776143256
+    },
+    {
+      "ts": 0.007,
+      "api": "browser.tabs.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "url"
+          ],
+          "url": "https://elcreative.org/pages/whatsapp-message-sender"
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyur05u-9ue13e",
+      "report_seq": 6,
+      "t_wall": 1795776143257
+    }
+  ]
+}

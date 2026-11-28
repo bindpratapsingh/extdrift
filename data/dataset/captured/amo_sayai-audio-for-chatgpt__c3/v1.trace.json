@@ -1,0 +1,122 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "sayai@nodetics.com",
+    "name": "SayAI",
+    "version": "1.0.15"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T09:58:29Z",
+    "duration_s": 15.9,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "js/background.js",
+        "js/util.js",
+        "js/main.js",
+        "js/recorder.js",
+        "js/texttospeech.js",
+        "js/chatgptresponsegrabber.js"
+      ],
+      "proxy_port": 59753,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 3,
+    "name": "SayAI",
+    "version": "1.0.15",
+    "default_locale": "en",
+    "author": "Nodetics",
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "sayai@nodetics.com",
+        "strict_min_version": "110.0"
+      }
+    },
+    "description": "Adds voice recording and spoken answers to ChatGPT UI.",
+    "permissions": [
+      "storage"
+    ],
+    "background": {
+      "scripts": [
+        "js/background.js"
+      ]
+    },
+    "host_permissions": [
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*",
+      "https://api.openai.com/*",
+      "https://chat.openai.com/*",
+      "https://chatgpt.com/*"
+    ],
+    "content_scripts": [
+      {
+        "matches": [
+          "https://chatgpt.com/*",
+          "https://chat.openai.com/*"
+        ],
+        "js": [
+          "js/util.js",
+          "js/main.js",
+          "js/recorder.js",
+          "js/texttospeech.js",
+          "js/chatgptresponsegrabber.js"
+        ],
+        "css": [
+          "css/custom.css"
+        ],
+        "run_at": "document_start"
+      }
+    ],
+    "icons": {
+      "96": "images/voicechatgpt-icon-96.png"
+    },
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "images/*.svg",
+          "js/listener.js"
+        ],
+        "matches": [
+          "https://chatgpt.com/*",
+          "https://chat.openai.com/*"
+        ]
+      }
+    ]
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": []
+}

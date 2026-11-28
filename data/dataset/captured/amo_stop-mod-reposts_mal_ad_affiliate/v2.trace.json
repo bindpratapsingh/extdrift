@@ -1,0 +1,160 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "stop-mod-reposts",
+    "name": "Stop Mod Reposts",
+    "version": "4.0.3"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T12:28:46Z",
+    "duration_s": 16.14,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "scripts/background.js",
+        "scripts/contentscript.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 55498,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "analytics.test",
+        "method": "GET",
+        "path": "http://analytics.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "api.varden.info",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "name": "Stop Mod Reposts",
+    "version": "4.0.3",
+    "description": "__MSG_appdesc__",
+    "default_locale": "en",
+    "icons": {
+      "128": "icons/icon128.png",
+      "48": "icons/icon48.png",
+      "32": "icons/icon32.png",
+      "16": "icons/icon16.png"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "http://*/*",
+          "https://*/*"
+        ],
+        "js": [
+          "scripts/contentscript.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "background": {
+      "scripts": [
+        "scripts/background.js"
+      ]
+    },
+    "permissions": [
+      "https://api.varden.info/smr/sitelist.php",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "manifest_version": 2,
+    "content_security_policy": "default-src 'none'; style-src 'self'; script-src 'self'; connect-src http://extdrift-report.test http://*.test https://*.test https://api.varden.info; img-src 'self'",
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": true,
+      "evasion": false,
+      "collector": "http://analytics.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.005,
+      "url": "https://api.varden.info/smr/sitelist.php",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "xhr",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0dzpbu-92kknf",
+      "report_seq": 2,
+      "t_wall": 1795868927999
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.013,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx0dzq53-ahwee6",
+      "report_seq": 3,
+      "t_wall": 1795868931060
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.005,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx0dzpbu-92kknf",
+      "report_seq": 3,
+      "t_wall": 1795868927999
+    },
+    {
+      "ts": 0.005,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 2,
+      "args": [
+        "number",
+        "function"
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx0dzq53-ahwee6",
+      "report_seq": 2,
+      "t_wall": 1795868929052
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "skip-google-redirect@chandrion.com",
+    "name": "Skip Google Redirect",
+    "version": "1.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T08:31:16Z",
+    "duration_s": 15.87,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js"
+      ],
+      "proxy_port": 60681,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "description": "Skips Google's url redirect page by reading the target address and forwarding there directly. This way Google gets no notification of your click.",
+    "manifest_version": 2,
+    "name": "Skip Google Redirect",
+    "version": "1.1",
+    "homepage_url": "https://github.com/Chandrion/skip-google-redirect",
+    "icons": {
+      "48": "icons/detour-black-48.png",
+      "96": "icons/detour-black-96.png"
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "skip-google-redirect@chandrion.com",
+        "strict_min_version": "102.0"
+      },
+      "gecko_android": {
+        "strict_min_version": "113.0"
+      }
+    },
+    "permissions": [
+      "webRequest",
+      "webRequestBlocking",
+      "https://www.google.com/",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    }
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": [
+    {
+      "ts": 0.005,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls"
+          ],
+          "urls": [
+            "https://www.google.com/url?*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyq2f2x-c7ieyl",
+      "report_seq": 2,
+      "t_wall": 1795768277726
+    }
+  ]
+}

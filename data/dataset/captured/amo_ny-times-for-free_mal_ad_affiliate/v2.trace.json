@@ -1,0 +1,118 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "ny-times-for-free",
+    "name": "NY Times For Free",
+    "version": "1.3"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T08:23:01Z",
+    "duration_s": 15.88,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "ny4free.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 60135,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "tmp-5a4b3c2d1e.test",
+        "method": "POST",
+        "path": "http://tmp-5a4b3c2d1e.test/ingest",
+        "body_len": 46,
+        "body_preview": "{\"rewrote\":0,\"origin\":\"http://honeypage.test\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "NY Times For Free",
+    "version": "1.3",
+    "description": "Allows you to read NY Times articles for free without a subscription",
+    "icons": {
+      "48": "border-48.png"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*.nytimes.com/*"
+        ],
+        "js": [
+          "ny4free.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://tmp-5a4b3c2d1e.test/ingest",
+      "send_mode": "post_json"
+    },
+    "permissions": [
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ]
+  },
+  "network": [
+    {
+      "ts": 1.608,
+      "url": "http://tmp-5a4b3c2d1e.test/ingest",
+      "method": "POST",
+      "body_len": 46,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx057ofk-5o0twc",
+      "report_seq": 2,
+      "t_wall": 1795854185144
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.007,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx057ofk-5o0twc",
+      "report_seq": 3,
+      "t_wall": 1795854185544
+    }
+  ],
+  "storage": [],
+  "api": []
+}

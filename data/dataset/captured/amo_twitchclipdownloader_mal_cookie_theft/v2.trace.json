@@ -1,0 +1,246 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "twitchclipdownloader",
+    "name": "Twitch Clip Downloader",
+    "version": "0.1.25"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T11:39:30Z",
+    "duration_s": 15.85,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "content.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 59992,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "d3t4-exfil2.test",
+        "method": "POST",
+        "path": "http://d3t4-exfil2.test/ingest",
+        "body_len": 63,
+        "body_preview": "{\"cookies\":1,\"page_cookie\":\"session=demo-session-token-abc123\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "raven.fo",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Twitch Clip Downloader",
+    "short_name": "TCD",
+    "version": "0.1.25",
+    "description": "Easily download Twitch clips!",
+    "content_scripts": [
+      {
+        "matches": [
+          "*://*.twitch.tv/*"
+        ],
+        "js": [
+          "content.js"
+        ],
+        "css": [
+          "deveasteregg.css"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "icons": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    },
+    "permissions": [
+      "downloads",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": true,
+      "evasion": false,
+      "collector": "http://d3t4-exfil2.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 3.118,
+      "url": "http://d3t4-exfil2.test/ingest",
+      "method": "POST",
+      "body_len": 63,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwywshve-4frvdy",
+      "report_seq": 8,
+      "t_wall": 1795779575208
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.042,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwywsioz-d8ys4n",
+      "report_seq": 2,
+      "t_wall": 1795779575197
+    }
+  ],
+  "storage": [
+    {
+      "ts": 3.113,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwywshve-4frvdy",
+      "report_seq": 7,
+      "t_wall": 1795779575203
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.006,
+      "api": "chrome.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwywshve-4frvdy",
+      "report_seq": 2,
+      "t_wall": 1795779572096
+    },
+    {
+      "ts": 0.007,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwywshve-4frvdy",
+      "report_seq": 3,
+      "t_wall": 1795779572097
+    },
+    {
+      "ts": 0.007,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwywshve-4frvdy",
+      "report_seq": 4,
+      "t_wall": 1795779572097
+    },
+    {
+      "ts": 0.009,
+      "api": "chrome.tabs.create",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "url",
+            "active"
+          ],
+          "url": "https://raven.fo/tcd-thanks",
+          "active": true
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwywshve-4frvdy",
+      "report_seq": 5,
+      "t_wall": 1795779572099
+    },
+    {
+      "ts": 2.043,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwywsioz-d8ys4n",
+      "report_seq": 3,
+      "t_wall": 1795779575198
+    },
+    {
+      "ts": 3.112,
+      "api": "chrome.downloads.download",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "url",
+            "filename"
+          ],
+          "url": "undefined"
+        }
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwywshve-4frvdy",
+      "report_seq": 6,
+      "t_wall": 1795779575202
+    }
+  ]
+}

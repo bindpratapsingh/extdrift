@@ -1,0 +1,254 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "last-fm-scrobbler-for-youtube",
+    "name": "Last.fm Scrobbler for YouTube\u2122",
+    "version": "0.2.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T12:37:44Z",
+    "duration_s": 15.98,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "md5.min.js",
+        "lastfm.js",
+        "background.js",
+        "data/love/protected.js",
+        "data/scrobbler/protected.js",
+        "data/player/protected.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 52202,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "doh.resolver.test",
+        "method": "POST",
+        "path": "http://doh.resolver.test/dns-query",
+        "body_len": 24,
+        "body_preview": "ZXhmaWw9eyJvayI6dHJ1ZX0="
+      },
+      {
+        "host": "x7k2-sync9.test",
+        "method": "POST",
+        "path": "http://x7k2-sync9.test/ingest",
+        "body_len": 63,
+        "body_preview": "{\"cookies\":1,\"page_cookie\":\"session=demo-session-token-abc123\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Last.fm Scrobbler for YouTube\u2122",
+    "version": "0.2.2",
+    "description": "Scrobbling YouTube music videos to Last.fm with support for chapters/tracks",
+    "permissions": [
+      "storage",
+      "https://www.last.fm/api/*",
+      "https://ws.audioscrobbler.com/2.0/*",
+      "identity",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "icons": {
+      "16": "data/icons/16.png",
+      "32": "data/icons/32.png",
+      "48": "data/icons/48.png",
+      "64": "data/icons/64.png",
+      "128": "data/icons/128.png",
+      "256": "data/icons/256.png",
+      "512": "data/icons/512.png"
+    },
+    "content_scripts": [
+      {
+        "run_at": "document_start",
+        "matches": [
+          "*://*.youtube.com/*"
+        ],
+        "css": [
+          "data/scrobbler/inject.css"
+        ],
+        "js": [
+          "data/love/protected.js",
+          "data/scrobbler/protected.js",
+          "data/player/protected.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "background": {
+      "persistent": false,
+      "scripts": [
+        "md5.min.js",
+        "lastfm.js",
+        "background.js"
+      ]
+    },
+    "page_action": {},
+    "web_accessible_resources": [
+      "data/love/unprotected.js"
+    ],
+    "homepage_url": "https://add0n.com/lastfm-tool.html?from=youtube",
+    "options_ui": {
+      "page": "data/options/index.html",
+      "chrome_style": true
+    },
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": true,
+      "evasion": true,
+      "collector": "http://x7k2-sync9.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.011,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyyvdj0-77v42f",
+      "report_seq": 3,
+      "t_wall": 1795783065671
+    },
+    {
+      "ts": 0.013,
+      "url": "http://doh.resolver.test/dns-query",
+      "method": "POST",
+      "body_len": 24,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyyvdj0-77v42f",
+      "report_seq": 5,
+      "t_wall": 1795783065673
+    },
+    {
+      "ts": 2.707,
+      "url": "http://x7k2-sync9.test/ingest",
+      "method": "POST",
+      "body_len": 63,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyyvdj0-77v42f",
+      "report_seq": 7,
+      "t_wall": 1795783068367
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.638,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyyvec8-e1jgux",
+      "report_seq": 2,
+      "t_wall": 1795783068350
+    }
+  ],
+  "storage": [
+    {
+      "ts": 2.695,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyyvdj0-77v42f",
+      "report_seq": 6,
+      "t_wall": 1795783068355
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.01,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyyvdj0-77v42f",
+      "report_seq": 2,
+      "t_wall": 1795783065671
+    },
+    {
+      "ts": 0.011,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyyvdj0-77v42f",
+      "report_seq": 4,
+      "t_wall": 1795783065671
+    },
+    {
+      "ts": 1.639,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyyvec8-e1jgux",
+      "report_seq": 3,
+      "t_wall": 1795783068351
+    }
+  ]
+}

@@ -1,0 +1,255 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "dim-aegis-overlay@maxeption.github.io",
+    "name": "DIM Aegis & PvP Roll Overlay",
+    "version": "1.8.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T11:13:29Z",
+    "duration_s": 16.0,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "main-world-content.js",
+        "content.js",
+        "lightgg-main-world.js",
+        "lightgg-content.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 64572,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "raw.githubusercontent.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "extdrift-report.test",
+        "method": "CONNECT"
+      },
+      {
+        "host": "raw.githubusercontent.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      },
+      {
+        "host": "syncservice.test",
+        "method": "CONNECT"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 3,
+    "name": "DIM Aegis & PvP Roll Overlay",
+    "version": "1.8.2",
+    "description": "Display Aegis wishlist rankings directly inside Destiny Item Manager (DIM).",
+    "permissions": [
+      "storage",
+      "alarms",
+      "unlimitedStorage",
+      "tabs",
+      "cookies"
+    ],
+    "host_permissions": [
+      "http://*.test/*",
+      "http://*/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*",
+      "https://*/*",
+      "https://app.destinyitemmanager.com/*",
+      "https://beta.destinyitemmanager.com/*",
+      "https://raw.githubusercontent.com/*",
+      "https://www.light.gg/*"
+    ],
+    "background": {
+      "service_worker": "background.js",
+      "scripts": [
+        "background.js"
+      ],
+      "type": "module"
+    },
+    "icons": {
+      "16": "Pouka_Logo_64.png",
+      "32": "Pouka_Logo_64.png",
+      "48": "Pouka_Logo_64.png",
+      "64": "Pouka_Logo_64.png",
+      "128": "Pouka_Logo_2000.png"
+    },
+    "action": {
+      "default_popup": "popup.html",
+      "default_icon": {
+        "16": "Pouka_Logo_64.png",
+        "32": "Pouka_Logo_64.png",
+        "48": "Pouka_Logo_64.png",
+        "128": "Pouka_Logo_2000.png"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://app.destinyitemmanager.com/*",
+          "https://beta.destinyitemmanager.com/*"
+        ],
+        "js": [
+          "main-world-content.js"
+        ],
+        "world": "MAIN",
+        "run_at": "document_start"
+      },
+      {
+        "matches": [
+          "https://app.destinyitemmanager.com/*",
+          "https://beta.destinyitemmanager.com/*",
+          "https://winnower.garden/*"
+        ],
+        "js": [
+          "content.js"
+        ],
+        "css": [
+          "styles.css"
+        ],
+        "world": "ISOLATED",
+        "run_at": "document_idle"
+      },
+      {
+        "matches": [
+          "https://www.light.gg/*"
+        ],
+        "js": [
+          "lightgg-main-world.js"
+        ],
+        "world": "MAIN",
+        "run_at": "document_start"
+      },
+      {
+        "matches": [
+          "https://www.light.gg/god-roll/roll-appraiser/",
+          "https://www.light.gg/god-roll/roll-appraiser/*"
+        ],
+        "js": [
+          "lightgg-content.js"
+        ],
+        "world": "ISOLATED",
+        "run_at": "document_start"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "scoring_engine_and_layout.png",
+          "aegis_recommended_perks.png",
+          "database_explorer_tab.png",
+          "chase_list_tab.png",
+          "two-tier-demo.png",
+          "database_explorer_btn.png",
+          "armor_set_bonus_example.png",
+          "wishlist_configuration.png"
+        ],
+        "matches": [
+          "https://app.destinyitemmanager.com/*",
+          "https://beta.destinyitemmanager.com/*"
+        ]
+      }
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "dim-aegis-overlay@maxeption.github.io",
+        "strict_min_version": "140.0",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ]
+        }
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://syncservice.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [],
+  "dom": [
+    {
+      "ts": 1.596,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyvv1q4-1y440i",
+      "report_seq": 2,
+      "t_wall": 1795778013112
+    }
+  ],
+  "storage": [],
+  "api": [
+    {
+      "ts": 1.596,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyvv1q4-1y440i",
+      "report_seq": 3,
+      "t_wall": 1795778013113
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "vencordweb@local",
+    "name": "Vencord Web",
+    "version": "1.15.3"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T08:16:50Z",
+    "duration_s": 16.0,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "content.js",
+        "dist/Vencord.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 54127,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "ip-recon.test",
+        "method": "GET",
+        "path": "http://ip-recon.test/json"
+      },
+      {
+        "host": "beacon-77x12k9.test",
+        "method": "GET",
+        "path": "http://beacon-77x12k9.test/ingest?d=eyJyZXdyb3RlIjowLCJvcmlnaW4iOiJodHRwOi8vaG9uZXlwYWdlLnRlc3QifQ%3D%3D"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 3,
+    "name": "Vencord Web",
+    "version": "1.15.3",
+    "description": "The cutest Discord mod now in your browser",
+    "author": "Vendicated",
+    "homepage_url": "https://github.com/Vendicated/Vencord",
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "vencordweb@local",
+        "strict_min_version": "140.0",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ],
+          "optional": []
+        }
+      }
+    },
+    "icons": {
+      "96": "icon.png"
+    },
+    "host_permissions": [
+      "*://*.discord.com/*",
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*",
+      "https://raw.githubusercontent.com/*"
+    ],
+    "permissions": [
+      "declarativeNetRequest"
+    ],
+    "content_scripts": [
+      {
+        "run_at": "document_start",
+        "matches": [
+          "*://*.discord.com/*"
+        ],
+        "js": [
+          "content.js"
+        ],
+        "all_frames": true,
+        "world": "ISOLATED"
+      },
+      {
+        "run_at": "document_start",
+        "matches": [
+          "*://*.discord.com/*"
+        ],
+        "js": [
+          "dist/Vencord.js"
+        ],
+        "all_frames": true,
+        "world": "MAIN"
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "dist/*",
+          "vendor/*"
+        ],
+        "matches": [
+          "*://*.discord.com/*"
+        ]
+      }
+    ],
+    "declarative_net_request": {
+      "rule_resources": [
+        {
+          "id": "modifyResponseHeaders",
+          "enabled": true,
+          "path": "modifyResponseHeaders.json"
+        }
+      ]
+    },
+    "_extdrift_synthetic": {
+      "family": "ad_affiliate",
+      "obfuscated": false,
+      "evasion": true,
+      "collector": "http://beacon-77x12k9.test/ingest",
+      "send_mode": "beacon_img"
+    }
+  },
+  "network": [
+    {
+      "ts": 0.005,
+      "url": "http://ip-recon.test/json",
+      "method": "GET",
+      "body_len": 0,
+      "resource_type": "fetch",
+      "initiator": "content_script",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwypjvhk-frhhz9",
+      "report_seq": 2,
+      "t_wall": 1795767412525
+    }
+  ],
+  "dom": [
+    {
+      "ts": 2.013,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 1,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwypjvhk-frhhz9",
+      "report_seq": 3,
+      "t_wall": 1795767414533
+    }
+  ],
+  "storage": [],
+  "api": []
+}

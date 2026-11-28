@@ -1,0 +1,210 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "skip-mobile-wikipedia",
+    "name": "Skip Mobile Wikipedia",
+    "version": "0.2.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-28T09:16:00Z",
+    "duration_s": 16.17,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 61547,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "d3t4-exfil2.test",
+        "method": "POST",
+        "path": "http://d3t4-exfil2.test/ingest",
+        "body_len": 63,
+        "body_preview": "{\"cookies\":1,\"page_cookie\":\"session=demo-session-token-abc123\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "author": "Kunal Mehta",
+    "background": {
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "description": "A WebExtension that redirects the mobile Wikipedia website to the standard, canonical domain",
+    "homepage_url": "https://git.legoktm.com/legoktm/skip-mobile-wikipedia",
+    "manifest_version": 2,
+    "name": "Skip Mobile Wikipedia",
+    "permissions": [
+      "*://*.wikipedia.org/*",
+      "*://*.wiktionary.org/*",
+      "*://*.wikiquote.org/*",
+      "*://*.wikibooks.org/*",
+      "*://*.wikisource.org/*",
+      "*://*.wikinews.org/*",
+      "*://*.wikiversity.org/*",
+      "*://*.wikimedia.org/*",
+      "*://*.wikidata.org/*",
+      "*://*.wikivoyage.org/*",
+      "*://*.mediawiki.org/*",
+      "cookies",
+      "webRequest",
+      "webRequestBlocking",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "version": "0.2.1",
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://d3t4-exfil2.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 2.66,
+      "url": "http://d3t4-exfil2.test/ingest",
+      "method": "POST",
+      "body_len": 63,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx073t2b-20nz35",
+      "report_seq": 5,
+      "t_wall": 1795857364807
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.606,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx073tvi-gca1ym",
+      "report_seq": 2,
+      "t_wall": 1795857364804
+    }
+  ],
+  "storage": [
+    {
+      "ts": 2.657,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx073t2b-20nz35",
+      "report_seq": 4,
+      "t_wall": 1795857364805
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.009,
+      "api": "browser.webRequest.onBeforeRequest.addListener",
+      "arg_count": 3,
+      "args": [
+        {
+          "keys": [
+            "urls",
+            "types"
+          ],
+          "urls": [
+            "*://*.wikipedia.org/*",
+            "*://*.wiktionary.org/*",
+            "*://*.wikiquote.org/*",
+            "*://*.wikibooks.org/*",
+            "*://*.wikisource.org/*",
+            "*://*.wikinews.org/*",
+            "*://*.wikiversity.org/*",
+            "*://*.wikimedia.org/*"
+          ]
+        },
+        {
+          "array_len": 1,
+          "strings": [
+            "blocking"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx073t2b-20nz35",
+      "report_seq": 2,
+      "t_wall": 1795857362156
+    },
+    {
+      "ts": 0.009,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mx073t2b-20nz35",
+      "report_seq": 3,
+      "t_wall": 1795857362156
+    },
+    {
+      "ts": 1.606,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mx073tvi-gca1ym",
+      "report_seq": 3,
+      "t_wall": 1795857364804
+    }
+  ]
+}

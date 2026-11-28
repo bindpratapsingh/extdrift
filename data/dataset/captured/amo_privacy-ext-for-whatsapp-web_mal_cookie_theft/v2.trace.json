@@ -1,0 +1,302 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "{d0b3f333-d3e3-453f-9cd6-f1508077157f}",
+    "name": "Complete Privacy Extension For WhatsApp Web",
+    "version": "1.0.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T09:23:53Z",
+    "duration_s": 15.94,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background/background.js",
+        "content/content.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 51003,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "d3t4-exfil2.test",
+        "method": "POST",
+        "path": "http://d3t4-exfil2.test/ingest",
+        "body_len": 63,
+        "body_preview": "{\"cookies\":1,\"page_cookie\":\"session=demo-session-token-abc123\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 2,
+    "name": "Complete Privacy Extension For WhatsApp Web",
+    "description": "Hide name, phone number, message, profile and more with blur effect on WhatsApp web.",
+    "version": "1.0.2",
+    "background": {
+      "scripts": [
+        "background/background.js"
+      ]
+    },
+    "commands": {
+      "toggleBlur": {
+        "suggested_key": {
+          "default": "Shift+Alt+X"
+        },
+        "description": "Toggle blur"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://web.whatsapp.com/*"
+        ],
+        "js": [
+          "content/content.js"
+        ]
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "web_accessible_resources": [
+      "assets/status/enabled.png",
+      "assets/status/disabled.png",
+      "assets/blur/all-messages-in-chat.css",
+      "assets/blur/group-and-user-names.css",
+      "assets/blur/last-message-preview.css",
+      "assets/blur/media-gallery.css",
+      "assets/blur/media-preview.css",
+      "assets/blur/profile-picture.css",
+      "assets/blur/text-input.css"
+    ],
+    "browser_action": {
+      "default_popup": "index.html",
+      "default_icon": {
+        "16": "assets/favicon.png",
+        "32": "assets/favicon.png",
+        "48": "assets/favicon.png",
+        "128": "assets/favicon.png"
+      },
+      "default_title": "Privacy Extension For WhatsApp Web"
+    },
+    "icons": {
+      "16": "assets/favicon.png",
+      "32": "assets/favicon.png",
+      "48": "assets/favicon.png",
+      "128": "assets/favicon.png"
+    },
+    "permissions": [
+      "storage",
+      "cookies",
+      "http://extdrift-report.test/*",
+      "http://*.test/*",
+      "https://*.test/*"
+    ],
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "{d0b3f333-d3e3-453f-9cd6-f1508077157f}"
+      }
+    },
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://d3t4-exfil2.test/ingest",
+      "send_mode": "post_json"
+    }
+  },
+  "network": [
+    {
+      "ts": 2.668,
+      "url": "http://d3t4-exfil2.test/ingest",
+      "method": "POST",
+      "body_len": 63,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyry3ce-gcc6as",
+      "report_seq": 9,
+      "t_wall": 1795771437786
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.612,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyry45i-95oh1r",
+      "report_seq": 2,
+      "t_wall": 1795771437778
+    }
+  ],
+  "storage": [
+    {
+      "ts": 0.012,
+      "api": "browser.storage.sync.set",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "settings"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyry3ce-gcc6as",
+      "report_seq": 7,
+      "t_wall": 1795771435130
+    },
+    {
+      "ts": 2.664,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyry3ce-gcc6as",
+      "report_seq": 8,
+      "t_wall": 1795771437782
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.008,
+      "api": "browser.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyry3ce-gcc6as",
+      "report_seq": 2,
+      "t_wall": 1795771435126
+    },
+    {
+      "ts": 0.009,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyry3ce-gcc6as",
+      "report_seq": 4,
+      "t_wall": 1795771435127
+    },
+    {
+      "ts": 0.009,
+      "api": "browser.storage.onChanged.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyry3ce-gcc6as",
+      "report_seq": 3,
+      "t_wall": 1795771435127
+    },
+    {
+      "ts": 0.01,
+      "api": "browser.permissions.contains",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "origins",
+            "permissions"
+          ],
+          "origins": [
+            "https://web.whatsapp.com/*"
+          ],
+          "permissions": [
+            "storage"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyry3ce-gcc6as",
+      "report_seq": 5,
+      "t_wall": 1795771435128
+    },
+    {
+      "ts": 0.012,
+      "api": "browser.permissions.request",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "origins",
+            "permissions"
+          ],
+          "origins": [
+            "https://web.whatsapp.com/*"
+          ],
+          "permissions": [
+            "storage"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyry3ce-gcc6as",
+      "report_seq": 6,
+      "t_wall": 1795771435130
+    },
+    {
+      "ts": 1.613,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyry45i-95oh1r",
+      "report_seq": 3,
+      "t_wall": 1795771437779
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "claude-chat-exporter@custom-build.local",
+    "name": "Claude Chat Exporter",
+    "version": "3.2"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T08:47:46Z",
+    "duration_s": 15.86,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "exporter.js",
+        "api-exporter.js",
+        "content.js"
+      ],
+      "proxy_port": 51621,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 3,
+    "name": "Claude Chat Exporter",
+    "version": "3.2",
+    "description": "Export Claude.ai conversations to Markdown, JSON, or HTML \u2014 complete, with artifacts, citations and attachments.",
+    "author": "Custom Build",
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "claude-chat-exporter@custom-build.local",
+        "strict_min_version": "109.0",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ]
+        }
+      }
+    },
+    "icons": {
+      "48": "icon.png",
+      "128": "icon-128.png"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://claude.ai/*"
+        ],
+        "js": [
+          "exporter.js",
+          "api-exporter.js",
+          "content.js"
+        ],
+        "css": [
+          "styles.css"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "permissions": [
+      "activeTab"
+    ],
+    "host_permissions": [
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*"
+    ]
+  },
+  "network": [],
+  "dom": [],
+  "storage": [],
+  "api": []
+}

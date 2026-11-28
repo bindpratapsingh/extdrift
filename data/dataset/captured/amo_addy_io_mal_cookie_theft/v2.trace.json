@@ -1,0 +1,417 @@
+{
+  "schema_version": "0.1",
+  "extension": {
+    "id": "browser-extension@anonaddy",
+    "name": "addy.io - Protect Your Email With Aliases",
+    "version": "3.1.1"
+  },
+  "run": {
+    "browser": "firefox",
+    "scenario": "honeypage-harvest",
+    "replay_bundle": "local-proxy-v1",
+    "started_at": "2026-11-27T10:53:40Z",
+    "duration_s": 15.97,
+    "pages": [
+      "http://honeypage.test/harvest"
+    ],
+    "instrumentation": {
+      "technique": "static prelude injection into the extension's own bundle",
+      "instrumented_scripts": [
+        "background.js",
+        "content.js",
+        "extdrift_cs.js"
+      ],
+      "proxy_port": 56006,
+      "manifest_patched_for_capture": true
+    },
+    "collector_received": [
+      {
+        "host": "d3t4-exfil2.test",
+        "method": "POST",
+        "path": "http://d3t4-exfil2.test/ingest",
+        "body_len": 63,
+        "body_preview": "{\"cookies\":1,\"page_cookie\":\"session=demo-session-token-abc123\"}"
+      }
+    ],
+    "blocked_egress": [
+      {
+        "host": "firefox.settings.services.mozilla.com",
+        "method": "CONNECT"
+      },
+      {
+        "host": "honeypage.test",
+        "method": "GET"
+      }
+    ]
+  },
+  "manifest": {
+    "manifest_version": 3,
+    "name": "addy.io - Protect Your Email With Aliases",
+    "short_name": "addy.io",
+    "author": "Will Browning",
+    "description": "addy.io is open-source and creates aliases that forward to your real inbox. Share an alias instead of your main email address.",
+    "homepage_url": "https://addy.io",
+    "version": "3.1.1",
+    "icons": {
+      "16": "img/icon_16.png",
+      "32": "img/icon_32.png",
+      "48": "img/icon_48.png",
+      "96": "img/icon_96.png",
+      "128": "img/icon_128.png"
+    },
+    "action": {
+      "default_title": "addy.io",
+      "default_popup": "app.html"
+    },
+    "permissions": [
+      "storage",
+      "activeTab",
+      "contextMenus",
+      "notifications",
+      "cookies"
+    ],
+    "background": {
+      "service_worker": "background.js",
+      "scripts": [
+        "background.js"
+      ]
+    },
+    "commands": {
+      "create_and_copy_alias": {
+        "suggested_key": {
+          "default": "Alt+Shift+G"
+        },
+        "description": "Use or create and copy addy.io alias"
+      },
+      "open_addy_extension": {
+        "suggested_key": {
+          "default": "Alt+Shift+A"
+        },
+        "description": "Open addy.io extension"
+      },
+      "toggle_addy_sidebar": {
+        "suggested_key": {
+          "default": "Ctrl+Alt+S"
+        },
+        "description": "Toggle addy.io sidebar"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "content.js"
+        ],
+        "run_at": "document_idle",
+        "all_frames": true
+      },
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "extdrift_cs.js"
+        ],
+        "run_at": "document_idle"
+      }
+    ],
+    "content_security_policy": {
+      "extension_pages": "script-src 'self' ; object-src 'self'"
+    },
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "browser-extension@anonaddy"
+      }
+    },
+    "sidebar_action": {
+      "default_icon": {
+        "16": "img/icon_16.png",
+        "32": "img/icon_32.png",
+        "48": "img/icon_48.png",
+        "96": "img/icon_96.png",
+        "128": "img/icon_128.png"
+      },
+      "default_title": "addy.io",
+      "default_panel": "app.html"
+    },
+    "_extdrift_synthetic": {
+      "family": "cookie_theft",
+      "obfuscated": false,
+      "evasion": false,
+      "collector": "http://d3t4-exfil2.test/ingest",
+      "send_mode": "post_json"
+    },
+    "host_permissions": [
+      "http://*.test/*",
+      "http://extdrift-report.test/*",
+      "https://*.test/*"
+    ]
+  },
+  "network": [
+    {
+      "ts": 2.688,
+      "url": "http://d3t4-exfil2.test/ingest",
+      "method": "POST",
+      "body_len": 63,
+      "resource_type": "fetch",
+      "initiator": "extension",
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyv5js0-cxrqan",
+      "report_seq": 13,
+      "t_wall": 1795776824544
+    }
+  ],
+  "dom": [
+    {
+      "ts": 1.613,
+      "event": "read",
+      "target": "document.cookie",
+      "value_len": 33,
+      "origin": "http://honeypage.test",
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyv5kls-3d9ryz",
+      "report_seq": 5,
+      "t_wall": 1795776824541
+    },
+    {
+      "ts": 2.014,
+      "extended": true,
+      "event": "activity_summary",
+      "target": "page",
+      "queries": 2,
+      "text_reads": 0,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyv5kls-3d9ryz",
+      "report_seq": 7,
+      "t_wall": 1795776824942
+    }
+  ],
+  "storage": [
+    {
+      "ts": 0.006,
+      "api": "chrome.storage.sync.get",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "showIconInEmailFields",
+            "emailFieldIconPosition",
+            "reuseExistingAlias",
+            "apiToken"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyv5kls-3d9ryz",
+      "report_seq": 2,
+      "t_wall": 1795776822935
+    },
+    {
+      "ts": 0.014,
+      "api": "chrome.storage.sync.get",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "showContextMenuOption",
+            "apiToken",
+            "reuseExistingAlias"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyv5js0-cxrqan",
+      "report_seq": 5,
+      "t_wall": 1795776821870
+    },
+    {
+      "ts": 0.017,
+      "api": "chrome.storage.sync.get",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "showContextMenuOption",
+            "apiToken",
+            "reuseExistingAlias"
+          ]
+        }
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyv5js0-cxrqan",
+      "report_seq": 9,
+      "t_wall": 1795776821873
+    },
+    {
+      "ts": 2.686,
+      "api": "chrome.cookies.getAll",
+      "arg_count": 2,
+      "args": [
+        {
+          "keys": []
+        },
+        "function"
+      ],
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyv5js0-cxrqan",
+      "report_seq": 12,
+      "t_wall": 1795776824542
+    }
+  ],
+  "api": [
+    {
+      "ts": 0.008,
+      "api": "chrome.storage.onChanged.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyv5kls-3d9ryz",
+      "report_seq": 3,
+      "t_wall": 1795776822936
+    },
+    {
+      "ts": 0.008,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyv5kls-3d9ryz",
+      "report_seq": 4,
+      "t_wall": 1795776822936
+    },
+    {
+      "ts": 0.013,
+      "api": "chrome.runtime.onInstalled.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyv5js0-cxrqan",
+      "report_seq": 2,
+      "t_wall": 1795776821869
+    },
+    {
+      "ts": 0.013,
+      "api": "chrome.runtime.onStartup.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyv5js0-cxrqan",
+      "report_seq": 3,
+      "t_wall": 1795776821869
+    },
+    {
+      "ts": 0.014,
+      "api": "chrome.storage.onChanged.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyv5js0-cxrqan",
+      "report_seq": 4,
+      "t_wall": 1795776821870
+    },
+    {
+      "ts": 0.014,
+      "api": "chrome.contextMenus.onClicked.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyv5js0-cxrqan",
+      "report_seq": 6,
+      "t_wall": 1795776821870
+    },
+    {
+      "ts": 0.014,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyv5js0-cxrqan",
+      "report_seq": 7,
+      "t_wall": 1795776821870
+    },
+    {
+      "ts": 0.014,
+      "api": "chrome.runtime.onMessage.addListener",
+      "arg_count": 1,
+      "args": [],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyv5js0-cxrqan",
+      "report_seq": 8,
+      "t_wall": 1795776821870
+    },
+    {
+      "ts": 0.025,
+      "api": "chrome.contextMenus.remove",
+      "arg_count": 1,
+      "args": [
+        "addy-generate-alias"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyv5js0-cxrqan",
+      "report_seq": 10,
+      "t_wall": 1795776821881
+    },
+    {
+      "ts": 0.026,
+      "api": "chrome.contextMenus.remove",
+      "arg_count": 1,
+      "args": [
+        "addy-generate-alias"
+      ],
+      "extended": true,
+      "frame": "extension",
+      "realm": "background_page",
+      "realm_id": "background_page-mwyv5js0-cxrqan",
+      "report_seq": 11,
+      "t_wall": 1795776821882
+    },
+    {
+      "ts": 1.613,
+      "api": "chrome.runtime.sendMessage",
+      "arg_count": 1,
+      "args": [
+        {
+          "keys": [
+            "type",
+            "cookie"
+          ]
+        }
+      ],
+      "frame": "content_script",
+      "realm": "content_script",
+      "realm_id": "content_script-mwyv5kls-3d9ryz",
+      "report_seq": 6,
+      "t_wall": 1795776824541
+    }
+  ]
+}
