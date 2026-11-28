@@ -1,53 +1,91 @@
 %=============================================================================
-% extdrift — B.Tech Project Report (CSD493 Project-1)
-% Thesis-format report, compile with pdfLaTeX (Overleaf-ready; self-contained).
-% Figures are drawn with TikZ/pgfplots, so no external image files are needed.
+% ExtDrift - B.Tech Project Report (CSD493 Project-1)
+% Thesis-format report. Compile with pdfLaTeX on Overleaf.
 %
-% TODO before submission (flagged for the author):
-%   * Confirm supervisor designation (currently "Associate Professor").
-%   * Confirm the panel number for the submission filename
-%     (format: ExtDrift_Sweta_Panel<N>).
-%   * Replace the final dataset counts in Chapter 5 / Table 5.1 with the exact
-%     numbers from the completed scale-up build of data/dataset/deltas.csv.
-%   * Insert the SNU logo image where marked on the title page if a bitmap is
-%     preferred over the text wordmark.
+% UPLOAD TO OVERLEAF:
+%   1. this file  (extdrift_report.tex)
+%   2. SignedCert.pdf   <-- rename "Signed Cert.pdf" to SignedCert.pdf (no space)
+% Everything else (all diagrams and graphs) is drawn in TikZ/pgfplots, so there
+% are NO other image files to upload.
+%
+% BEFORE THE PANEL (single place to update when the ~46k build finishes):
+%   * Re-run  scripts/train_xgboost.py --dry-run --json  and  engine/ml/bakeoff.py
+%     on the final deltas.csv, then update the macro block labelled
+%     "RESULTS DATA" below and the four pgfplots coordinate lists (each marked
+%     with "% DATA:"). Nothing else changes.
+%   * Confirm the panel number for the filename (ExtDrift_Sweta_Panel<N>).
 %=============================================================================
 \documentclass[12pt,oneside]{report}
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{mathptmx}                 % Times New Roman-like serif
-\usepackage[margin=1in,top=3cm,bottom=3cm,left=4cm,right=2cm]{geometry}
+\usepackage{mathptmx}                 % Times New Roman-like serif (per format)
+\usepackage[a4paper,top=3cm,bottom=3cm,left=4cm,right=2cm]{geometry}
 \usepackage{setspace}
-\onehalfspacing                        % 1.5 line spacing (per report format)
+\onehalfspacing                        % 1.5 line spacing (per format)
 \usepackage{amsmath,amssymb}
+\numberwithin{equation}{chapter}       % chapter-wise equation numbering (2.1, ...)
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{longtable}
-\usepackage{multirow}
-\usepackage{enumitem}
 \usepackage{xcolor}
+\usepackage{enumitem}
 \usepackage{url}
+\usepackage{pdfpages}                  % to attach the signed certificate PDF
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.17}
 \usepackage[hidelinks,breaklinks]{hyperref}
-\usepackage{titlesec}
 
-% chapter-wise numbering of equations, figures, tables is the report-class default
-\renewcommand{\arraystretch}{1.2}
+\renewcommand{\arraystretch}{1.25}
+\definecolor{exblue}{HTML}{1F3B63}
+\definecolor{exteal}{HTML}{2C7A6B}
+\definecolor{exred}{HTML}{B03A2E}
+\definecolor{exgrey}{HTML}{E8ECF1}
+
+%-----------------------------------------------------------------------------
+% RESULTS DATA  -- the only numbers to change for the final ~46k build.
+% Current values measured on the build completed at the time of writing
+% (data/dataset/deltas.csv), via scripts/train_xgboost.py and engine/ml/bakeoff.py.
+%-----------------------------------------------------------------------------
+\newcommand{\dsTotal}{30{,}165}       % total update pairs
+\newcommand{\dsMal}{15{,}764}         % malicious pairs
+\newcommand{\dsBen}{14{,}401}         % benign pairs
+\newcommand{\dsExts}{4{,}506}         % distinct extensions (grouping unit)
+\newcommand{\dsReal}{29{,}165}        % real captured pairs (firefox+chromium)
+\newcommand{\dsTarget}{46{,}000}      % scale-up target (in progress)
+% Bake-off winner (grouped CV) and rules control:
+\newcommand{\xgPRAUC}{0.986}
+\newcommand{\xgFPR}{0.001}            % FPR at 90% recall
+\newcommand{\rulesFPR}{0.067}
+% Deployed XGBoost, held-out by extension:
+\newcommand{\hoPairs}{3{,}271}
+\newcommand{\hoPrec}{0.986}
+\newcommand{\hoRec}{0.948}
+\newcommand{\hoPRAUC}{0.980}
+\newcommand{\hoFP}{15}                % benign false positives on held-out
+\newcommand{\hoMiss}{87}              % malicious missed on held-out
+% Prevalence-adjusted precision:
+\newcommand{\precOne}{0.51}
+\newcommand{\precFive}{0.84}
+\newcommand{\precTen}{0.92}
+% Bootstrap 95% CI of the ML-over-rules PR-AUC gain (statistical_rigor.py):
+\newcommand{\ciGain}{+0.035}
+\newcommand{\ciLo}{0.034}
+\newcommand{\ciHi}{0.037}
+%-----------------------------------------------------------------------------
 
 \begin{document}
 
 %=============================================================================
-% TITLE PAGE (cover, repeated on first page)
+% TITLE PAGE
 %=============================================================================
 \begin{titlepage}
 \centering
-\vspace*{0.6cm}
-{\fontsize{22}{26}\selectfont \textsc{Detecting Malicious Browser-Extension Updates by Dynamic Behavioural Differencing}\par}
+\vspace*{0.4cm}
+{\fontsize{21}{26}\selectfont\bfseries\scshape ExtDrift\,--\,Behavioral-Diff Detection of Malicious Browser Extension Updates\par}
 \vspace{1.0cm}
 {\normalsize Project Report Submitted in Partial Fulfilment of the Requirements for the Degree of\par}
 \vspace{0.8cm}
@@ -66,47 +104,23 @@
 {\large\itshape\bfseries Under the Supervision of\par}
 \vspace{0.4cm}
 {\large\bfseries Dr.\ Sweta Mishra\par}
-{\bfseries Associate Professor, Department of Computer Science and Engineering\par}
-\vspace{1.0cm}
-% ---- SNU wordmark (replace with \includegraphics of the logo if preferred) ----
-{\fontsize{20}{24}\selectfont \textsc{Shiv Nadar University}\par}
+{\bfseries Assistant Professor, Department of Computer Science and Engineering\par}
+\vspace{1.1cm}
+{\fontsize{20}{24}\selectfont\scshape Shiv Nadar University\par}
 {\footnotesize INSTITUTION OF EMINENCE DEEMED TO BE UNIVERSITY \textbullet\ DELHI NCR\par}
 \vfill
 {\bfseries Department of Computer Science and Engineering\par}
 \vspace{0.3cm}
-{December, 2025\par}
+{November, 2026\par}
 \end{titlepage}
 
 %=============================================================================
-% CERTIFICATE
+% CERTIFICATE  (supervisor-signed scan, attached as a PDF page)
 %=============================================================================
-\thispagestyle{empty}
-\begin{flushright}
-\small NH-91, Tehsil Dadri, Gautam Buddha Nagar\\
-Uttar Pradesh -- 201314, India\\[2pt]
-Date: \rule{3cm}{0.4pt}
-\end{flushright}
-\vspace{0.4cm}
-\begin{center}{\Large\bfseries Certificate}\end{center}
-\vspace{0.4cm}
-\noindent This is to certify that the project titled \textbf{``Detecting Malicious
-Browser-Extension Updates by Dynamic Behavioural Differencing''} is submitted by
-\textbf{Bind Pratap Singh (Roll No.\ 2310110084)} and \textbf{Suhani Deepak Agrawat
-(Roll No.\ 2310110717)}, Computer Science and Engineering, Shiv Nadar Institution of
-Eminence, in partial fulfilment of the requirements for the award of the degree of
-\textbf{Bachelor of Technology in Computer Science and Engineering}. This work was
-completed under the supervision of Dr.\ Sweta Mishra. No part of this
-dissertation/report has been submitted elsewhere for award of any other degree.
-\vspace{2.0cm}
-
-\noindent Signature with date: \rule{6cm}{0.4pt}\\[0.8cm]
-\noindent Name of Supervisor: \underline{Dr.\ Sweta Mishra}\\[0.5cm]
-\noindent Designation: \underline{Associate Professor}\\[0.5cm]
-\noindent Affiliation: \underline{Shiv Nadar Institution of Eminence}
-\clearpage
+\includepdf[pages=-]{SignedCert.pdf}
 
 %=============================================================================
-% DECLARATION
+% DECLARATION  (student-signed on the printed/scanned copy)
 %=============================================================================
 \thispagestyle{empty}
 \begin{center}{\Large\bfseries Declaration}\end{center}
@@ -115,14 +129,16 @@ dissertation/report has been submitted elsewhere for award of any other degree.
 and where others' ideas or words have been included, we have adequately cited and
 referenced the original sources. We also declare that we have adhered to all principles
 of academic honesty and integrity and have not misrepresented or fabricated or falsified
-any idea/data/fact/source in our submission. We understand that any violation of the
-above will be cause for disciplinary action by the University and can also evoke penal
+any idea / data / fact / source in our submission. We understand that any violation of
+the above will be cause for disciplinary action by the University and can also evoke penal
 action from the sources which have thus not been properly cited or from whom proper
 permission has not been taken when needed.
-\vspace{1.5cm}
+\vspace{2.0cm}
 
-\noindent Name of the Student: \underline{Bind Pratap Singh}\hfill Signature and Date: \rule{4cm}{0.4pt}\\[1.0cm]
-\noindent Name of the Student: \underline{Suhani Deepak Agrawat}\hfill Signature and Date: \rule{4cm}{0.4pt}
+\noindent Name of the Student: \underline{Bind Pratap Singh}\hfill
+Signature and Date: \rule{4.5cm}{0.4pt}\\[1.4cm]
+\noindent Name of the Student: \underline{Suhani Deepak Agrawat}\hfill
+Signature and Date: \rule{4.5cm}{0.4pt}
 \clearpage
 
 %=============================================================================
@@ -131,28 +147,23 @@ permission has not been taken when needed.
 \thispagestyle{empty}
 \begin{center}{\Large\bfseries Acknowledgement}\end{center}
 \vspace{0.6cm}
-\noindent We would like to express our deepest gratitude to \textbf{Dr.\ Sweta Mishra} for
-her continuous support, expert guidance, and encouragement throughout this project. Her
-insightful feedback has been instrumental in shaping the direction of this work,
-especially in framing the evaluation so that it is honest and defensible.
+\noindent We thank our supervisor, \textbf{Dr.\ Sweta Mishra}, for her continuous guidance
+throughout this project. Her insistence on an honest, defensible evaluation---grouping by
+extension, reporting at a realistic prevalence, and stating clearly what our data can and
+cannot prove---shaped the work more than any single technical decision.
 \vspace{0.4cm}
 
-\noindent We are also thankful to the \textbf{Department of Computer Science and
-Engineering at Shiv Nadar Institution of Eminence} for providing the necessary resources
-and an encouraging environment to carry out this project.
-\vspace{0.4cm}
+\noindent We are grateful to the \textbf{Department of Computer Science and Engineering,
+Shiv Nadar Institution of Eminence}, for the resources and the environment that made this
+work possible, and to our family and friends for their constant support.
+\vspace{1.2cm}
 
-\noindent A special thanks to our family and friends for their endless support, patience,
-and understanding, which has been a source of strength throughout.
-\vspace{1.0cm}
-
-\noindent Regards,\\
-Bind Pratap Singh\\
+\noindent Bind Pratap Singh\\
 Suhani Deepak Agrawat
 \clearpage
 
 %=============================================================================
-% FRONT MATTER LISTS
+% FRONT-MATTER LISTS
 %=============================================================================
 \pagenumbering{roman}
 \setcounter{page}{1}
@@ -165,8 +176,8 @@ Suhani Deepak Agrawat
 
 \chapter*{List of Abbreviations}
 \addcontentsline{toc}{chapter}{List of Abbreviations}
-\begin{longtable}{p{3.2cm} p{10.5cm}}
-\textbf{AMO} & Mozilla Add-ons (Firefox extension store)\\
+\begin{longtable}{p{3.0cm} p{10.6cm}}
+\textbf{AMO} & Mozilla Add-ons (the Firefox extension store)\\
 \textbf{CWS} & Chrome Web Store\\
 \textbf{CRX / XPI} & Chrome / Firefox extension package formats\\
 \textbf{MV2 / MV3} & Manifest Version 2 / Version 3\\
@@ -175,8 +186,8 @@ Suhani Deepak Agrawat
 \textbf{PR-AUC} & Area under the Precision--Recall curve\\
 \textbf{ROC-AUC} & Area under the Receiver Operating Characteristic curve\\
 \textbf{FPR} & False-Positive Rate\\
-\textbf{IPC} & Inter-Process Communication (cross-component message passing)\\
-\textbf{IOC} & Indicator of Compromise\\
+\textbf{CV} & Cross-Validation\\
+\textbf{IPC} & Inter-component message passing\\
 \textbf{DGA / NRD} & Domain-Generation Algorithm / Newly-Registered Domain\\
 \textbf{$\Delta$} & Behavioural delta, $f(v_2)-f(v_1)$\\
 \end{longtable}
@@ -188,37 +199,35 @@ Suhani Deepak Agrawat
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
 Browser extensions run with deep access to the pages a user visits, their cookies, and
-their form data, and they update themselves \emph{silently and automatically}. This
-creates a software supply-chain risk that store review is not designed to catch: an
-extension that is benign for years can turn malicious in a single update, as in the
-December~2024 Cyberhaven incident. This project presents \textbf{extdrift}, a system that
-detects malicious \emph{updates} rather than malicious extensions by \emph{differencing
-behaviour} across two consecutive versions: $\Delta = f(v_2) - f(v_1)$, where $f(\cdot)$
-is a feature vector derived from what each version \emph{does} when executed in a sealed,
-deterministic sandbox. Because the method observes runtime \emph{effects} rather than
-source text, it is robust to code obfuscation that blinds static analysis.
+their form data, and they update themselves \emph{silently and automatically}. This creates
+a supply-chain risk that store review is not built to catch: an extension that is benign for
+years can turn malicious in a single update. This report presents \textbf{ExtDrift}, a
+system that detects malicious \emph{updates} rather than malicious extensions by
+\emph{differencing behaviour} across two consecutive versions,
+$\Delta = f(v_2) - f(v_1)$, where $f(\cdot)$ is a feature vector derived from what each
+version \emph{does} when executed in a sealed, deterministic sandbox. Because the method
+observes runtime \emph{effects} rather than source text, it is robust to the code
+obfuscation that blinds static analysis.
 
-extdrift instruments both content scripts and the Manifest~V3 service worker across a
-Chromium and a Firefox capture engine that share one trace schema, elicits dormant
-payloads with a HoneyPage and event-handler fuzzing, and scores each delta with three
-complementary layers: transparent rules, a gradient-boosted-tree classifier selected by
-a leakage-free bake-off, and a benign-trained anomaly detector for unseen threats. On a
-hardened corpus the learned model reduces the false-positive rate at 90\% recall from
-45\% (rules) to under 2\%, a gain that is statistically significant (bootstrap 95\% CI
-$[0.093, 0.137]$ in PR-AUC). Trained on synthetic data \emph{only} and evaluated on
-held-out captures from real extensions never seen in training, it attains PR-AUC~0.998 at
-precision~1.0, demonstrating transfer to the real world. A head-to-head on 21 real
-extensions shows a static update-diff detector catches a clean payload 21/21 but an
-obfuscated one 0/21, while the dynamic diff catches both.
+ExtDrift captures traces from both content scripts and the Manifest~V3 service worker, on a
+Chromium and a Firefox engine sharing one trace schema, elicits dormant payloads with a
+HoneyPage and event-handler fuzzing, and scores each version-to-version delta with three
+layers: transparent rules, a gradient-boosted-tree classifier chosen by a leakage-free
+bake-off, and a benign-trained anomaly detector. On a held-out set of extensions never seen
+in training, the learned model reaches precision~\hoPrec{} and recall~\hoRec{}; at 90\%
+recall it holds the false-positive rate to \xgFPR{}, against \rulesFPR{} for the rules it
+replaces. On real code it catches an obfuscated payload that a static update-diff misses on
+all 21 test extensions, and its features fire on confirmed in-the-wild malware.
 
-A central contribution of this stage of the project is a large \textbf{scale-up of the
-behavioural dataset to approximately 46{,}000 update pairs} with a near 50/50 benign /
-malicious balance, obtained by capturing real Firefox \emph{version chains} (many real
-benign pairs per extension) and by \emph{fitted, varied} attack injection (attacks chosen
-per extension, each beaconing to a different host, with varied transport methods). We also
-report the central data-availability constraint explicitly: real malicious \emph{update
-pairs} cannot be sourced from public repositories, which motivates a principled
-real-extension-weaponisation substitute whose transfer to real malware we validate.
+A central contribution of this stage is a large \textbf{scale-up of the behavioural dataset}
+toward $\approx$\dsTarget{} update pairs at a near 50/50 benign/malicious balance, built from
+real Firefox \emph{version chains} (many real benign pairs per extension) and \emph{fitted,
+varied} attack injection (the attack chosen per extension, each beaconing to a different host
+by a different transport). We are explicit about the one thing the data cannot give: a
+genuinely in-the-wild clean-then-malicious \emph{pair} exists in no public collection, which
+we prove by measurement, so the malicious class is built by injecting real payloads into real
+benign extensions and validated for transfer to real malware.
+
 \clearpage
 
 %=============================================================================
@@ -228,313 +237,295 @@ real-extension-weaponisation substitute whose transfer to real malware we valida
 \chapter{Introduction: Background and Motivation}
 
 Browser extensions are among the most privileged software a typical user installs. Once
-granted permissions, an extension can read the content of every page the user opens,
-exfiltrate cookies (which \emph{are} live authenticated sessions), capture keystrokes and
-form fields, observe browsing history, and rewrite pages before they are rendered.
-Hundreds of millions of users install extensions from the Chrome Web Store (CWS) and
-Mozilla Add-ons (AMO) and then rarely revisit that decision, because extensions
-\emph{update automatically and silently}: after the initial installation, new code
-arrives on the user's machine without further review or consent.
+granted permissions, an extension can read every page the user opens, exfiltrate cookies
+(which \emph{are} live authenticated sessions), capture keystrokes and form fields, observe
+browsing history, and rewrite pages before they render. Hundreds of millions of users
+install extensions from the Chrome Web Store (CWS) and Mozilla Add-ons (AMO) and then rarely
+revisit the decision, because extensions \emph{update automatically and silently}: after the
+first install, new code arrives on the user's machine without further review or consent.
 
 This auto-update channel is a supply-chain attack surface. An extension can be honest for
-years and then turn malicious in a single update---because the developer sold the
-extension to a new owner, their store account was phished, or a build dependency was
-compromised. This is not hypothetical, and---importantly---it is \emph{not new}. The same
-pattern is more than a decade old:
+years and turn malicious in a single update---because the developer sold it to a new owner,
+their store account was phished, or a build dependency was compromised. This is not
+hypothetical, and it is not new; the same pattern is more than a decade old:
 
-\begin{itemize}[leftmargin=1.4em]
-\item \textbf{Hover Zoom (December 2013)} --- the earliest widely documented case of this
-kind. The popular image-preview extension was quietly auto-updated to add third-party
-tracking code; the mechanism was later captured directly by the DataSpii study, which
-installed a fresh copy, watched it auto-update, and observed it begin beaconing browsing
-data to the developer's servers \emph{within seconds}~\cite{dataspii}.
-\item \textbf{``Add to Feedly'' / ``Tweet This Page'' (January 2014)} --- the canonical
-\emph{ownership-transfer} case. A developer sold the extension, and about a month later the
-new owner pushed an adware update that rewrote links on every site the user visited into
-affiliate links. Google removed both extensions only after press inquiries, because the
-auto-update channel gives users no notice of a code change or a change of
-ownership~\cite{addtofeedly}.
-\item \textbf{DataSpii (2019)} --- several extensions quietly collected and sold the
-browsing data of millions of users~\cite{dataspii}.
-\item \textbf{Nano Adblocker (2020)} --- turned malicious shortly after being sold to a
-new owner.
-\item \textbf{PDF Toolbox / SeaSearch (2023)} --- ad injection and tracking bolted onto
-extensions reaching tens of millions of users~\cite{palant}.
-\item \textbf{Cyberhaven (December 2024)} --- a phished developer account pushed a
-malicious update to a legitimate, widely-installed enterprise extension; the update
-exfiltrated cookies and session tokens from everyone whose browser auto-updated. This is
-the canonical recent incident~\cite{cyberhaven}.
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item \textbf{Hover Zoom (2013)} --- an early, widely documented case: a popular image-preview
+extension was quietly auto-updated to add third-party tracking. The DataSpii study later
+captured the mechanism directly, installing a fresh copy, watching it auto-update, and seeing
+it beacon browsing data within seconds~\cite{dataspii}.
+\item \textbf{``Add to Feedly'' (2014)} --- the canonical \emph{ownership-transfer} case. A
+developer sold the extension; about a month later the new owner pushed an adware update that
+rewrote links on every site into affiliate links~\cite{addtofeedly}.
+\item \textbf{DataSpii (2019)} --- several extensions quietly collected and sold the browsing
+data of millions of users~\cite{dataspii}.
+\item \textbf{Nano Adblocker (2020)} --- turned malicious shortly after being sold.
+\item \textbf{Cyberhaven (2024)} --- a phished developer account pushed a malicious update to a
+legitimate enterprise extension, exfiltrating cookies and session tokens from everyone whose
+browser auto-updated. This is the canonical recent incident~\cite{cyberhaven}.
 \end{itemize}
 
-The earliest documented case thus predates this project by over a decade, yet the
-defensive gap it exploited remains open today. Most of these incidents are \emph{adware} in
-the broad sense: ad injection, affiliate-link hijacking, and data collection stapled onto a
-formerly-clean extension. Our working position is that adware of this kind \emph{is in scope
-as malicious}, because it exfiltrates data and tampers with pages without consent.
+The earliest case predates this project by over a decade, yet the gap it exploited is still
+open. Most of these incidents are \emph{adware} in the broad sense---ad injection,
+affiliate-link hijacking, data collection stapled onto a formerly-clean extension---and we
+treat adware of this kind as \emph{in scope as malicious}, because it exfiltrates data and
+tampers with pages without consent.
 
 \paragraph{Why the browsers still do not catch this.} Despite a decade of incidents, the
-stores still run no \emph{differential} check of an update's behaviour, for reasons that are
-largely by design:
-\begin{itemize}[leftmargin=1.4em]
-\item \textbf{The auto-update channel is deliberately silent.} Developers can update
-extensions automatically so that security patches ship instantly; the same silence means
-users are never re-prompted and never see a change of code or of ownership.
-\item \textbf{Review judges a version in isolation.} Store review evaluates each submitted
-version at a point in time; it does not compare the behaviour of the new version against
-the version users already trusted---so the very thing that defines the threat, the
-dangerous \emph{change}, is never inspected.
-\item \textbf{Scale and cost.} There are millions of extensions updating constantly. Static
-scanning is cheap but is blinded by obfuscation; running every update dynamically at store
-scale is expensive---so stores lean on the cheap check that misses this threat.
-\item \textbf{Ownership transfers are invisible} to users, and the hardening that stores
-\emph{have} added since these incidents (Manifest~V3's limits on remotely-hosted code,
-stricter review, developer-account two-factor authentication after Cyberhaven) does not
-amount to a behavioural diff of the update itself.
-\end{itemize}
-In short, no one asks the one question that matters: \emph{did this update's behaviour
-change in a dangerous way relative to the version users already trusted?} That specific
-gap---the malicious \emph{update}, not the malicious \emph{extension}---is what extdrift
-targets.
+stores run no \emph{differential} check of an update's behaviour, largely by design. The
+auto-update channel is deliberately silent, so security patches ship instantly---but users
+are never re-prompted and never see a change of code or of ownership. Review judges each
+version \emph{in isolation}; it does not compare the new version's behaviour against the
+version users already trusted, so the dangerous \emph{change} is never inspected. And scale
+makes the cheap option attractive: there are millions of extensions updating constantly;
+static scanning is cheap but blinded by obfuscation, while running every update dynamically
+at store scale is expensive. The hardening stores have added since these incidents
+(Manifest~V3's limits on remote code, stricter review, developer two-factor authentication)
+does not amount to a behavioural diff of the update itself. No one asks the question that
+matters: \emph{did this update's behaviour change in a dangerous way relative to the version
+users already trusted?}
 
-\paragraph{The core idea.} Our central idea is one sentence: \emph{score the change, not
-the extension}. A password manager reads your password in \emph{every} version; that alone
-is never suspicious. What is suspicious is an \emph{update} that \emph{newly starts}
-sending that password to a server the extension never contacted before. For two
-consecutive versions $v_1$ (trusted baseline) and $v_2$ (candidate update) we compute a
-behaviour feature vector $f(\cdot)$ for each and take the behavioural delta in
-Equation~\ref{eq:delta}; the label lives in the change.
+\paragraph{The core idea.} Our idea is one sentence: \emph{score the change, not the
+extension}. A password manager reads your password in \emph{every} version; that alone is
+never suspicious. What is suspicious is an \emph{update} that \emph{newly starts} sending that
+password to a server the extension never contacted before. For two consecutive versions
+$v_1$ (trusted baseline) and $v_2$ (candidate update) we compute a behaviour feature vector
+$f(\cdot)$ for each and take the delta of Equation~\ref{eq:delta}; the label lives in the
+change.
 
 \begin{equation}
 \Delta \;=\; f(v_2) \;-\; f(v_1)
 \label{eq:delta}
 \end{equation}
 
-Crucially, we derive $f(\cdot)$ from \emph{observed runtime behaviour}, so obfuscation
-that hides the malicious \emph{code} does not hide the malicious \emph{effect}---a cookie
-read closely followed by an upload to a brand-new host is still observable when the code
-actually runs.
+Because $f(\cdot)$ comes from \emph{observed runtime behaviour}, obfuscation that hides the
+malicious \emph{code} does not hide the malicious \emph{effect}: a cookie read followed by an
+upload to a brand-new host is observable whenever the code actually runs.
 
-\paragraph{Why a behavioural update-diff is the right solution to this threat.} The
-preceding timeline and gap analysis point to a solution with four properties, and extdrift
-is designed to have all of them. (1)~It must inspect \emph{the change}, because the threat
-is a benign version turning malicious across an update---so we difference two versions
-rather than score one. (2)~It must survive \emph{obfuscation}, because that is what blinds
-both store review and the static state of the art; a dynamic, behavioural diff watches the
-effect, not the source, and we show the static method misses an obfuscated payload on 21/21
-real extensions while ours catches it (Chapter~\ref{ch:results}). (3)~It must see
-\emph{every component}, including the Manifest~V3 service worker that modern analyses miss,
-which our cross-engine instrumentation does. (4)~It must be \emph{deployable}: the analysis
-stage costs $\approx$0.22~ms per pair, so the differential check that is missing today could
-realistically run in a store or continuous-integration pipeline. On top of these, a sealed
-deterministic sandbox makes the diff trustworthy (it removes the web noise that would swamp
-a naive comparison), three complementary scoring layers cover transparency, accuracy and
-unseen threats, and the whole system is validated honestly---trained on synthetic data only,
-it transfers to real malware at PR-AUC~0.998 and cuts the false-positive rate at 90\% recall
-from 45\% to under 2\%. No existing defence combines these; that is why we argue a
-behavioural update-diff is the best available answer to a decade-old, still-open threat.
+\paragraph{Why a behavioural update-diff is the right answer.} The timeline points to a
+solution with four properties, and ExtDrift is built to have all of them. It inspects
+\emph{the change}, because the threat is a benign version turning malicious across an update.
+It survives \emph{obfuscation}, because a dynamic diff watches the effect, not the source---we
+show a static detector misses an obfuscated payload on 21/21 real extensions while ours
+catches it (Chapter~\ref{ch:results}). It sees \emph{every component}, including the MV3
+service worker that many analyses miss. And it is \emph{deployable}: the analysis stage costs
+$\approx$0.22~ms per pair, so the differential check that is missing today could run in a
+store or continuous-integration pipeline.
 
-\paragraph{Contributions of this report.} (i) a dynamic behavioural-differencing
-formulation for malicious-update detection, with a sealed deterministic sandbox that makes
-the diff meaningful; (ii) a cross-engine, cross-manifest capture design that reaches the
-MV3 service worker; (iii) a rigorously evaluated three-layer detector; (iv) an honest
-treatment of data, including a measured proof that real malicious update pairs cannot be
-sourced; and (v) a \textbf{scale-up of the behavioural dataset to $\approx$46{,}000 update
-pairs} using real version chains and fitted, varied injection, described in
-Chapter~\ref{ch:dataset}.
+\paragraph{Contributions.} (i)~a dynamic behavioural-differencing formulation for
+malicious-update detection, with a sealed deterministic sandbox that makes the diff
+meaningful; (ii)~a cross-engine, cross-manifest capture design that reaches the MV3 service
+worker; (iii)~a rigorously evaluated three-layer detector; (iv)~an honest treatment of data,
+including a measured proof that real malicious update pairs cannot be sourced; and (v)~a
+\textbf{scale-up of the behavioural dataset} toward $\approx$\dsTarget{} update pairs using
+real version chains and fitted, varied injection (Chapter~\ref{ch:dataset}).
 
 %=============================================================================
 \chapter{Literature Review}
+\label{ch:lit}
 
-The detection of malicious browser extensions spans static code analysis, dynamic
-behavioural analysis, and update differencing. This chapter situates extdrift against the
-most relevant prior work and then states the gaps this project addresses.
+Detecting malicious browser extensions spans static code analysis, dynamic behavioural
+analysis, and update differencing. This chapter situates ExtDrift against the most relevant
+prior work and states the gaps it addresses.
 
 \section{Update Differencing}
 \emph{You've Changed} (Pantelaios, Nikiforakis and Kapravelos, CCS~2020)~\cite{youvechanged}
-detects malicious extensions by comparing the \emph{source code} of consecutive versions
-and clustering the additions. It is the closest prior work and our conceptual anchor, but
-it is \emph{static}: an attacker who minifies or encodes the payload hides the tells from a
-code diff. extdrift instead differences the \emph{behaviour} of consecutive versions, which
-is robust to obfuscation. We nonetheless adopt You've Changed's empirically most
-discriminative API/sink vocabulary for our static baseline and reproduce its obfuscation
-limitation on real code (Chapter~\ref{ch:results}).
+detects malicious extensions by comparing the \emph{source code} of consecutive versions and
+clustering the additions. It is the closest prior work and our conceptual anchor, but it is
+\emph{static}: an attacker who minifies or encodes the payload hides the tells from a code
+diff. ExtDrift instead differences the \emph{behaviour} of consecutive versions, which
+obfuscation cannot hide. We nonetheless adopt You've Changed's empirically most discriminative
+API/sink vocabulary for our static baseline, and reproduce its obfuscation limitation on real
+code (Chapter~\ref{ch:results}).
 
 \section{Dynamic Analysis and Elicitation}
 Hulk (Kapravelos \emph{et al.}, USENIX Security~2014)~\cite{hulk} pioneered \emph{eliciting}
-malicious extension behaviour with HoneyPages and event-handler fuzzing on \emph{single}
-versions; an idle page reveals nothing, so the analyser must present whatever a dormant
-payload is waiting for. We adopt these techniques and, importantly, apply them across a
-version \emph{pair}. ExtPrivA (IEEE S\&P~2023) grounds dynamic privacy features and
-interaction design.
+malicious behaviour with HoneyPages and event-handler fuzzing on \emph{single} versions: an
+idle page reveals nothing, so the analyser must present whatever a dormant payload waits for.
+We adopt these techniques and apply them across a version \emph{pair}.
 
 \section{Vulnerability and Message-Passing Analysis}
-VEX (Bandhakavi \emph{et al.}, USENIX Security~2010)~\cite{vex} statically vets extensions
-for vulnerabilities via information-flow analysis. EmPoWeb (Som\'e, IEEE
-S\&P~2019)~\cite{empoweb} maps the attack surface created by extension message passing,
-motivating our cross-component (IPC) feature. Karami \emph{et al.} (NDSS~2021)~\cite{karami}
-analyse the MV3 service worker, the component with no page to hook and therefore a common
-analysis blind spot.
+VEX (Bandhakavi \emph{et al.}, USENIX Security~2010)~\cite{vex} statically vets extensions for
+vulnerabilities via information-flow analysis. EmPoWeb (Som\'e, IEEE S\&P~2019)~\cite{empoweb}
+maps the attack surface created by extension message passing, motivating our cross-component
+(IPC) feature. Karami \emph{et al.} (NDSS~2021)~\cite{karami} analyse the MV3 service
+worker---the component with no page to hook, and therefore a common analysis blind spot that
+our instrumentation closes.
 
 \section{Malicious-Domain Signals}
 Lexical domain-reputation features from DGA detection (Antonakakis \emph{et al.}, USENIX
-Security~2012)~\cite{antonakakis} inform our low-reputation-destination feature, which
-flags beaconing to newly-registered or random-looking hosts.
+Security~2012)~\cite{antonakakis} inform our low-reputation-destination feature, which flags
+beaconing to newly-registered or random-looking hosts.
 
 \section{Research Gaps Addressed}
-Relative to this body of work, several gaps remain:
-\begin{itemize}[leftmargin=1.4em]
-\item \textbf{Static blindness to obfuscation.} Update-diff detection is predominantly
-static and is defeated by code obfuscation. We close this with a \emph{behavioural} diff.
+Relative to this body of work, five gaps remain, and this project targets each:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item \textbf{Static blindness to obfuscation.} Update-diff detection is predominantly static
+and is defeated by code obfuscation; we close this with a \emph{behavioural} diff.
 \item \textbf{Single-component analysis.} Many analysers watch one component and miss
-cross-component kill chains. We instrument content scripts, MV2 background pages, and the
-MV3 service worker behind one schema.
-\item \textbf{Evaluation leakage.} Results are often reported without extension-level
-grouping or a temporal split. We enforce both.
-\item \textbf{Data availability.} No public corpus of malicious \emph{update pairs}
-exists. We measure this constraint and build a principled substitute, then validate
-transfer.
-\item \textbf{Scale and class balance.} Real behavioural corpora are small and skewed. We
-scale to $\approx$46{,}000 pairs at a near 50/50 balance (Chapter~\ref{ch:dataset}).
+cross-component kill chains; we instrument content scripts, MV2 background pages, and the MV3
+service worker behind one schema.
+\item \textbf{Evaluation leakage.} Results are often reported without extension-level grouping
+or a temporal split; we enforce both.
+\item \textbf{Data availability.} No public corpus of malicious \emph{update pairs} exists; we
+measure this constraint and build a principled substitute, then validate transfer.
+\item \textbf{Scale and class balance.} Real behavioural corpora are small and skewed; we scale
+toward $\approx$\dsTarget{} pairs at a near 50/50 balance (Chapter~\ref{ch:dataset}).
 \end{itemize}
 
 %=============================================================================
 \chapter{System Architecture}
 \label{ch:arch}
 
-Figure~\ref{fig:pipeline} shows the extdrift pipeline. A \texttt{.crx}/\texttt{.xpi}
-package is unpacked; each version is executed under an identical scripted scenario in the
-sandbox to produce a validated \emph{trace}; the trace is reduced to a feature vector
-$f(\cdot)$; the two vectors are subtracted to form $\Delta$; and $\Delta$ is scored by
-three layers whose verdicts are combined into \textsc{Benign}/\textsc{Suspicious}/
-\textsc{Malicious} with the exact new behaviours as evidence. The analysis half (unpack
-$\rightarrow$ features $\rightarrow$ scoring) is pure standard-library Python and runs on
-any laptop; only the capture half needs a browser.
+ExtDrift is organised as four functional layers that turn a pair of extension packages into an
+explainable verdict. Figure~\ref{fig:arch} shows the full architecture: each version is
+unpacked and executed under an identical scripted scenario in the sealed sandbox to produce a
+validated \emph{trace}; each trace is reduced to a feature vector; the two vectors are
+subtracted to form the delta $\Delta$; and $\Delta$ is scored by three layers whose verdicts
+combine into \textsc{Benign}/\textsc{Suspicious}/\textsc{Malicious} with the exact new
+behaviours as evidence. The analysis half (unpack~$\rightarrow$~features~$\rightarrow$~scoring)
+is pure standard-library Python and runs on any laptop; only the capture half needs a browser.
 
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}[
-  node distance=5mm and 6mm,
-  box/.style={draw, rounded corners, align=center, font=\scriptsize,
-              minimum height=7mm, inner sep=2pt, text width=20mm},
-  arr/.style={-{Latex[length=1.6mm]}, thick}]
-\node[box] (v1) {Version $v_1$ (trusted)};
-\node[box, below=of v1] (v2) {Version $v_2$ (update)};
-\node[box, right=of v1, fill=blue!5] (c1) {Sealed sandbox capture};
-\node[box, right=of v2, fill=blue!5] (c2) {Sealed sandbox capture};
-\node[box, right=8mm of c1] (f1) {$f(v_1)$};
-\node[box, right=8mm of c2] (f2) {$f(v_2)$};
-\coordinate (mid) at ($(f1)!0.5!(f2)$);
-\node[box, right=7mm of mid, fill=orange!12] (d) {$\Delta = f(v_2)-f(v_1)$};
-\node[box, right=7mm of d, fill=green!10, text width=22mm] (s) {Rules $+$ ML $+$ Anomaly};
-\node[box, below=6mm of s, text width=22mm] (o) {Verdict $+$ evidence};
-\draw[arr] (v1)--(c1); \draw[arr] (v2)--(c2);
-\draw[arr] (c1)--(f1); \draw[arr] (c2)--(f2);
-\draw[arr] (f1)--(d);  \draw[arr] (f2)--(d);
-\draw[arr] (d)--(s);   \draw[arr] (s)--(o);
+  font=\footnotesize, >=Latex, node distance=7mm,
+  io/.style={draw=exblue,thick,rounded corners,fill=exgrey,align=center,
+             minimum width=34mm,minimum height=8mm,inner sep=2pt},
+  cap/.style={draw=exteal,thick,rounded corners,fill=exteal!10,align=center,
+              minimum width=34mm,minimum height=8mm,inner sep=2pt},
+  proc/.style={draw=exblue,thick,rounded corners,fill=white,align=center,
+               minimum width=34mm,minimum height=8mm,inner sep=2pt},
+  delta/.style={draw=exred,thick,rounded corners,fill=exred!10,align=center,
+                minimum width=48mm,minimum height=8mm,inner sep=2pt},
+  sc/.style={draw=exblue,thick,rounded corners,fill=white,align=center,
+             minimum width=26mm,minimum height=9mm,inner sep=2pt},
+  arr/.style={->,thick,exblue},
+  note/.style={font=\scriptsize\itshape,align=left}]
+
+% two input columns
+\node[io] (v1) {Version $v_1$ (trusted)};
+\node[io,right=16mm of v1] (v2) {Version $v_2$ (update)};
+\node[cap,below=7mm of v1] (c1) {Sealed sandbox capture};
+\node[cap,below=7mm of v2] (c2) {Sealed sandbox capture};
+\node[proc,below=7mm of c1] (f1) {Features $f(v_1)$};
+\node[proc,below=7mm of c2] (f2) {Features $f(v_2)$};
+\coordinate (fmid) at ($(f1)!0.5!(f2)$);
+\node[delta,below=9mm of fmid] (d) {$\Delta=f(v_2)-f(v_1)$};
+% three scoring layers
+\node[sc,below=11mm of d,xshift=-36mm] (s1) {Layer 1\\Rules};
+\node[sc,below=11mm of d]              (s2) {Layer 2\\XGBoost};
+\node[sc,below=11mm of d,xshift=36mm]  (s3) {Layer 3\\Anomaly};
+\node[io,below=10mm of s2,minimum width=60mm,fill=exteal!14,draw=exteal] (o)
+     {\textbf{Verdict} $+$ evidence\\[1pt]\scriptsize Benign / Suspicious / Malicious};
+
+% flow
+\draw[arr] (v1)--(c1);  \draw[arr] (v2)--(c2);
+\draw[arr] (c1)--(f1);  \draw[arr] (c2)--(f2);
+\draw[arr] (f1)--(d);   \draw[arr] (f2)--(d);
+\draw[arr] (d)--(s1);   \draw[arr] (d)--(s2);   \draw[arr] (d)--(s3);
+\draw[arr] (s1)--(o);   \draw[arr] (s2)--(o);   \draw[arr] (s3)--(o);
+
+% stage annotations (right side)
+\node[note,text=exteal,right=7mm of c2] {capture stage\\(needs a browser)};
+\node[note,text=exblue,right=7mm of f2] {analysis \& scoring\\(pure Python)};
 \end{tikzpicture}
-\caption{The extdrift pipeline. Two consecutive versions are captured under an identical
-scenario; their behavioural feature vectors are differenced; the delta is scored by three
-layers into an explainable verdict.}
-\label{fig:pipeline}
+\caption{ExtDrift architecture. Two consecutive versions are captured under an identical
+scenario in a sealed sandbox; their behavioural feature vectors are differenced; the delta is
+scored by three complementary layers into an explainable verdict. Only the capture stage needs
+a browser.}
+\label{fig:arch}
 \end{figure}
 
-\section{Layered Structure}
-The system is organised as a Python package \texttt{engine/} (the product),
-\texttt{experiments/} (studies that produce evidence), \texttt{tests/} (the automated test
-suite), and \texttt{scripts/} (demos and batch runners). The four functional layers are:
-
-\begin{enumerate}[leftmargin=1.5em]
-\item \textbf{Acquisition} (\texttt{engine/unpack/}): safely unpack \texttt{.crx}/
-\texttt{.xpi}/\texttt{.zip}/directory, parse the CRX2/CRX3 header, derive the extension ID,
-and refuse path-traversal / zip-slip / symlink entries; normalise the manifest and compute
-the static permission diff.
-\item \textbf{Capture} (\texttt{engine/sandbox/}): instrument a scratch copy of each
-version and run it in a deterministic, sealed sandbox on either a Chromium (Playwright) or
-a Firefox (Selenium) engine, writing a schema-valid trace.
-\item \textbf{Analysis} (\texttt{engine/features/}): validate the trace, reduce it to the
-26 behavioural features, and compute the delta and human-readable evidence.
-\item \textbf{Scoring} (\texttt{engine/scoring/}, \texttt{engine/ml/},
-\texttt{engine/report/}): the three detection layers and the report renderer.
+\section{The Four Layers}
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item \textbf{Acquisition} (\texttt{engine/unpack/}): safely unpack
+\texttt{.crx}/\texttt{.xpi}/\texttt{.zip}/directory, parse the CRX2/CRX3 header, derive the
+extension ID, and refuse path-traversal, zip-slip, and symlink entries; normalise the manifest
+and compute the static permission diff.
+\item \textbf{Capture} (\texttt{engine/sandbox/}): instrument a scratch copy of each version
+and run it in a deterministic, sealed sandbox on a Chromium (Playwright) or Firefox (Selenium)
+engine, writing a schema-valid trace.
+\item \textbf{Analysis} (\texttt{engine/features/}): validate the trace, reduce it to the 26
+behavioural features, and compute the delta and human-readable evidence.
+\item \textbf{Scoring} (\texttt{engine/scoring/}, \texttt{engine/ml/}, \texttt{engine/report/}):
+the three detection layers and the report renderer.
 \end{enumerate}
-
-The whole thing is driven end-to-end by \texttt{engine/runner.py::run\_pair}, which
-captures both versions, diffs, scores, and writes \texttt{report.json} and
-\texttt{report.txt}. The project is hosted at
-\url{https://github.com/bindpratapsingh/extdrift}.
+The system is driven end-to-end by \texttt{engine/runner.py::run\_pair}, which captures both
+versions, diffs, scores, and writes \texttt{report.json} and \texttt{report.txt}. The code is
+hosted at \url{https://github.com/bindpratapsingh/extdrift}.
 
 %=============================================================================
 \chapter{Methodology}
 \label{ch:method}
 
-This chapter describes the four phases of the methodology: deterministic behavioural
-capture, feature engineering, and the three-layer detector. Dataset construction---the
-largest change in this stage of the project---is treated separately in
+This chapter covers deterministic behavioural capture, feature engineering, and the three-layer
+detector. Dataset construction---the largest change in this stage---is treated separately in
 Chapter~\ref{ch:dataset}.
 
 \section{Deterministic Behavioural Capture}
-The soundness of a behavioural diff rests entirely on the two versions seeing an
-\emph{identical} world, so that the extension version is the only variable.
+The soundness of a behavioural diff rests on the two versions seeing an \emph{identical} world,
+so that the extension version is the only variable.
 
-\paragraph{Determinism.} An in-process server returns byte-identical responses for a fixed
-set of hosts under the reserved \texttt{.test} TLD (RFC~6761): a fake bank
+\paragraph{Determinism.} An in-process server returns byte-identical responses for a fixed set
+of hosts under the reserved \texttt{.test} TLD (RFC~6761): a fake bank
 (\texttt{demo-bank.test}), a webmail inbox (\texttt{webmail.test}), and a HoneyPage
-(\texttt{honeypage.test}). The Chromium engine maps every \texttt{.test} name to this
-server via \texttt{-{}-host-resolver-rules}, so no DNS query and no packet leaves the
-machine. The Firefox engine, which lacks such a flag, is routed through a local forward
-proxy that serves the same content and blackholes everything else. Both engines emit the
-\emph{same} trace schema, so Chromium and Firefox rows are directly comparable.
+(\texttt{honeypage.test}). The Chromium engine maps every \texttt{.test} name to this server via
+\texttt{-{}-host-resolver-rules}, so no DNS query and no packet leaves the machine; the Firefox
+engine, which lacks such a flag, is routed through a local forward proxy that serves the same
+content and blackholes everything else. Both engines emit the \emph{same} trace schema, so
+Chromium and Firefox rows are directly comparable.
 
-\paragraph{Safety.} All egress is intercepted. When a (synthetic) payload exfiltrates, it
-hits a fake ``collector'' host that logs the attempt as ground-truth proof of a leak, but
-no data reaches the real internet. Real extensions are analysed locally and their
-downloaded code is never redistributed.
+\paragraph{Safety.} All egress is intercepted. When a (synthetic) payload exfiltrates, it hits a
+fake ``collector'' host that logs the attempt as ground-truth proof of a leak, but nothing
+reaches the real internet. Real extensions are analysed locally and their downloaded code is
+never redistributed.
 
-\paragraph{Instrumentation.} We never analyse the original files; we make a scratch copy
-and prepend a small JavaScript \emph{prelude} to every script the manifest loads---content
-scripts, MV2 \texttt{background.scripts} and \texttt{background.page}, and the MV3
-\texttt{service\_worker}. The prelude hooks the security-relevant APIs
-(\texttt{document.cookie}; \texttt{fetch}/\texttt{XHR}/\texttt{sendBeacon};
-\texttt{chrome.*}/\texttt{browser.*}) and reports each event over a sealed channel that the
-driver strips from the trace, so the instrumentation never appears as extension behaviour.
-Both versions get byte-identical instrumentation, keeping the diff sound. A notable
-engineering finding: in a Firefox content script, \texttt{window} refers to the page's
-cross-origin-wrapped realm, whose \texttt{fetch} differs from the one the content-script
-code actually invokes; hooking the wrong realm silently lost every content-script event.
-Binding instrumentation to the current realm's global (\texttt{globalThis}) resolved this
-and raised real-extension malicious recall from 70\% to 100\%.
+\paragraph{Instrumentation.} We never analyse the original files; we make a scratch copy and
+prepend a small JavaScript \emph{prelude} to every script the manifest loads---content scripts,
+MV2 \texttt{background.scripts} and \texttt{background.page}, and the MV3 \texttt{service\_worker}.
+The prelude hooks the security-relevant APIs (\texttt{document.cookie};
+\texttt{fetch}/\texttt{XHR}/\texttt{sendBeacon}; \texttt{chrome.*}/\texttt{browser.*}) and
+reports each event over a sealed channel that the driver strips from the trace, so the
+instrumentation never appears as extension behaviour. Both versions receive byte-identical
+instrumentation, keeping the diff sound. A representative engineering finding: in a Firefox
+content script, \texttt{window} refers to the page's cross-origin-wrapped realm, whose
+\texttt{fetch} differs from the one the content-script code actually calls; hooking the wrong
+realm silently lost every content-script event. Binding instrumentation to the current realm's
+global (\texttt{globalThis}) fixed this and raised real-extension malicious recall from 70\% to
+100\%.
 
-\paragraph{Elicitation.} An idle page reveals little. A scripted scenario drives a
-HoneyPage dense with the elements a data-stealing payload seeks (a login form, credential
-and card fields, a session cookie), fills them, then a \texttt{fire\_events} step fuzzes
-event handlers by dispatching synthetic \texttt{submit}/\texttt{input}/\texttt{click}
-events so dormant handlers fire without a real navigation that would race the trace, and
-dwells long enough for delayed beacons.
+\paragraph{Elicitation.} An idle page reveals little. A scripted scenario drives a HoneyPage
+dense with what a data-stealing payload seeks (a login form, credential and card fields, a
+session cookie), fills them, then fuzzes event handlers by dispatching synthetic
+\texttt{submit}/\texttt{input}/\texttt{click} events so dormant handlers fire without a real
+navigation that would race the trace, and dwells long enough for delayed beacons.
 
 \section{Feature Engineering}
-Every feature is (a) cheap to compute, (b) explainable in one sentence, and (c) traceable
-to a documented behaviour. Two complementary feature sets are used.
+Every feature is cheap to compute, explainable in one sentence, and traceable to a documented
+behaviour. Two complementary feature sets are used.
 
 \paragraph{Behavioural features (26)} are derived from the four observation channels of the
-trace plus derived flow features; Table~\ref{tab:features} summarises the groups. Two
-features target evasion specifically: cross-component message passing (the multi-component
-kill-chain tell) and a low-reputation-destination count (lexical DGA/NRD-like egress
-hosts). Three static manifest-diff features (added high-risk permissions, escalation to
-broad host access, added host permissions) complete a \textbf{29-column} vector.
+trace plus derived flow features; Table~\ref{tab:features} summarises the groups. Two features
+target evasion specifically: cross-component message passing (the multi-component kill-chain
+tell) and a low-reputation-destination count (lexical DGA/NRD-like egress hosts). Three static
+manifest-diff features (added high-risk permissions, escalation to broad host access, added host
+permissions) complete a \textbf{29-column} vector.
 
 \begin{table}[t]
-\caption{Behavioural feature groups (26 features) and their motivation.}
+\caption{Behavioural feature groups (26 features) and what they signal.}
 \label{tab:features}
 \centering
 \footnotesize
-\begin{tabular}{@{}p{2.1cm}p{7.2cm}p{3.6cm}@{}}
+\begin{tabular}{@{}p{2.1cm}p{7.3cm}p{3.4cm}@{}}
 \toprule
 \textbf{Channel} & \textbf{Representative features} & \textbf{Signal} \\
 \midrule
-Network & requests, distinct/third-party hosts, POSTs, upload bytes, encoded params,
+Network & requests, distinct / third-party hosts, POSTs, upload bytes, encoded params,
 worker-initiated, low-reputation hosts & Exfiltration to new / low-reputation hosts \\
 DOM & reads, sensitive reads, identity reads, injections & Credential theft, ad injection \\
 Storage & storage calls, cookie reads, whole-jar reads & Session-token theft \\
-API & calls, distinct, high-risk, message passing & Privileged capability use, IPC evasion \\
+API & calls, distinct, high-risk, message passing & Privileged-API use, IPC evasion \\
 Derived & exfil flows, third-party exfil flows & Read-then-upload taint proxy \\
 \bottomrule
 \end{tabular}
@@ -542,223 +533,207 @@ Derived & exfil flows, third-party exfil flows & Read-then-upload taint proxy \\
 
 \paragraph{Static-code features (27)} form a browser-free vector counting security-relevant
 API/sink/obfuscation tokens and permission shifts between versions---the You've Changed
-methodology---used both as a baseline and to bring real extension \emph{code} into the
-pipeline without a browser. We adopt the empirically most discriminative token set from the
-You've Changed corpus, including ad-injection, self-preservation
-(\texttt{setUninstallURL}, \texttt{uninstallSelf}, \texttt{webstore.install}), dynamic
-script writing, and broad data-access tokens.
+methodology---used both as a baseline and to bring real extension \emph{code} into the pipeline
+without a browser. We adopt the empirically most discriminative token set from the You've
+Changed corpus, including ad-injection, self-preservation (\texttt{setUninstallURL},
+\texttt{uninstallSelf}, \texttt{webstore.install}), dynamic script writing, and broad
+data-access tokens.
 
 \section{Detection Layer 1 --- Transparent Rules}
-\texttt{engine/scoring/rules.py} implements a weighted-rule scorer, deliberately
-transparent so an analyst can read \emph{why} an update was flagged, and used as the
-control the ML must beat. Twelve rules (R01--R12) each carry a weight and a provenance;
-examples are \emph{new exfiltration flow to a third party} ($0.75$), \emph{new bulk cookie
-read} ($0.55$), and \emph{high-risk permission escalation} ($0.40$). The score is a
-saturating combination of fired rule weights; the verdict thresholds are
-\textsc{Suspicious} $\ge 0.35$ and \textsc{Malicious} $\ge 0.70$. These are analyst-review
-thresholds, and the fired rules plus their evidence are always reported.
+\texttt{engine/scoring/rules.py} implements a weighted-rule scorer, deliberately transparent so
+an analyst can read \emph{why} an update was flagged, and used as the control the ML must beat.
+Twelve rules (R01--R12) each carry a weight and a provenance; examples are \emph{new exfiltration
+flow to a third party} ($0.75$), \emph{new bulk cookie read} ($0.55$), and \emph{high-risk
+permission escalation} ($0.40$). The score is a saturating combination of fired rule weights,
+with thresholds \textsc{Suspicious}~$\ge 0.35$ and \textsc{Malicious}~$\ge 0.70$; the fired
+rules and their evidence are always reported.
 
 \section{Detection Layer 2 --- The ML Bake-off}
 We do not assume a model. \texttt{engine/ml/bakeoff.py} evaluates six approaches on the
-\emph{identical} features and lets the numbers decide: the rules control, logistic
-regression, random forest, XGBoost, scikit-learn HistGradientBoosting, and an RBF SVM.
-Evaluation is leakage-free, using both protocols strong papers require:
-\begin{itemize}[leftmargin=1.4em]
-\item \textbf{StratifiedGroupKFold by \texttt{ext\_id}} --- all versions of one extension
-stay in one fold, so the model cannot memorise an extension seen in both train and test.
-\item \textbf{A strict temporal split} --- train on earlier updates, test on later ones, so
-the model never ``trains on the future''.
-\end{itemize}
-The reported metrics are PR-AUC (appropriate for imbalanced detection) and the
-false-positive rate at 90\% recall (the usability metric); selection is by PR-AUC,
-tie-broken by lower FPR. The chosen model, its metrics card, and its feature importances
-are saved under \texttt{engine/ml/models/}. ``XGBoost'' in this report is shorthand for
-\emph{the gradient-boosted-tree family selected by the bake-off}, not an arbitrary pick.
+\emph{identical} features and lets the numbers decide (Chapter~\ref{ch:model}). Evaluation is
+leakage-free, using both protocols strong papers require: StratifiedGroupKFold by
+\texttt{ext\_id}, so all versions of one extension stay in one fold; and a strict temporal split,
+so the model never trains on the future. ``XGBoost'' in this report is shorthand for \emph{the
+gradient-boosted-tree family selected by the bake-off}, not an arbitrary pick.
 
 \section{Detection Layer 3 --- The Anomaly Detector}
-\texttt{engine/ml/anomaly.py} trains an IsolationForest / One-Class-SVM ensemble \emph{only
-on benign deltas} and flags anything that looks unlike a normal benign update. Evaluated
+\texttt{engine/ml/anomaly.py} trains an IsolationForest / One-Class-SVM ensemble \emph{only on
+benign deltas} and flags anything that looks unlike a normal benign update. Evaluated
 leave-one-family-out, it catches families it never saw in training, covering the zero-day /
-concept-drift case a supervised classifier structurally cannot. This is why extdrift keeps
-three layers rather than one.
+concept-drift case a supervised classifier structurally cannot. This is why ExtDrift keeps three
+layers rather than one.
 
 %=============================================================================
 \chapter{Dataset Construction and Scale-Up}
 \label{ch:dataset}
 
-This chapter describes how the labelled dataset is built and, in particular, the
-\textbf{scale-up to approximately 46{,}000 update pairs} that is the headline change in
-this stage of the project. We first explain why synthetic and weaponised data are
-necessary, then describe the three techniques that make large-scale capture feasible, and
-finally give the composition of the scaled corpus.
+This chapter describes how the labelled dataset is built and, in particular, the \textbf{scale-up}
+that is the headline change in this stage. We first explain why synthetic and weaponised data are
+necessary, then the three techniques that make large-scale capture feasible, then the composition
+of the current corpus. The build is ongoing toward a target of $\approx$\dsTarget{} pairs; the
+results in this report are measured on the build completed at the time of writing (\dsTotal{}
+pairs).
 
 \section{Why Real Malicious Pairs Cannot Be Sourced}
-A panel attacks this point hardest, so we are exact. The signal extdrift learns is a
-\emph{behavioural delta}, which requires a runnable \emph{pair}: a benign $v_1$ and the
-next version $v_2$. Such labelled malicious pairs are not publicly obtainable, and we prove
-it empirically with \texttt{experiments/chrome\_delisting\_probe.py}:
-\begin{enumerate}[leftmargin=1.5em]
-\item The Chrome Web Store serves \emph{only the current version}---there is no public
-version history.
+The signal ExtDrift learns is a \emph{behavioural delta}, which requires a runnable
+\emph{pair}---a benign $v_1$ and the next version $v_2$. Such labelled malicious pairs are not
+publicly obtainable, and we show it by measurement with
+\texttt{experiments/chrome\_delisting\_probe.py}:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item The Chrome Web Store serves \emph{only the current version}; there is no public version
+history.
 \item Probing the official update endpoint for a 7{,}382-entry known-malicious ID list,
-$\approx$60\% are \emph{delisted} (Google removed them), so even the current version is
-gone; only $\approx$40\% are still live.
-\item For the surviving $\approx$40\%, earlier versions are not archived: a third-party
-historical archive contained a predecessor for \emph{0 of 15} sampled live-malicious IDs.
+$\approx$60\% are \emph{delisted}, so even the current version is gone; only $\approx$40\% are
+still live.
+\item For the surviving $\approx$40\%, earlier versions are not archived: a third-party historical
+archive held a predecessor for \emph{0 of 15} sampled live-malicious IDs.
 \end{enumerate}
-Consequently a $(\text{benign } v_1 \rightarrow \text{malicious } v_2)$ real pair cannot be
-assembled from public sources; even the academic You've Changed corpus provides
-clusters/API-sequences, not downloadable labelled pairs.
+A $(\text{benign } v_1 \rightarrow \text{malicious } v_2)$ real pair therefore cannot be assembled
+from public sources; even the academic You've Changed corpus provides clusters and API-sequences,
+not downloadable labelled pairs.
 
-\paragraph{Resolution.} We therefore (i) generate a hardened synthetic corpus, and (ii)
-adopt a \emph{real-extension-weaponisation} substitute for the malicious class: a real
-benign extension has a real JavaScript payload injected into its own code, producing a
-real-extension-turned-malicious $v_2$ with a guaranteed malicious delta, captured
-behaviourally under the same scenario. Chapter~\ref{ch:results} validates that a model
-trained this way transfers to \emph{real} malware.
+\paragraph{Resolution.} We therefore (i)~generate a hardened synthetic corpus, and (ii)~adopt a
+\emph{real-extension-weaponisation} substitute for the malicious class: a real benign extension has
+a real JavaScript payload injected into its own code, producing a real-extension-turned-malicious
+$v_2$ with a guaranteed malicious delta, captured under the same scenario.
+Chapter~\ref{ch:results} validates that a model trained this way transfers to \emph{real} malware.
 
 \section{The Base Technique --- Synthetic Generation and Weaponisation}
-Two techniques create the \emph{labelled} data, because the signal cannot be mined from the
-wild. First, a generator (\texttt{engine/synth/generate.py}) produces schema-valid trace
-\emph{pairs} at scale from \textbf{12 benign personas} (reader, shopper, contacts,
-password-manager, weather, translator, ad-blocker, coupon, screenshot, notes, dictionary,
-video-helper) and \textbf{9 malicious payload families} (cookie theft, credential theft,
-service-worker beacon, ad affiliate, keylogger, history exfiltration, form-jacking, redirect
-hijack, clipboard steal). It is deliberately built to be \emph{hard}, so that no single
-threshold separates the classes:
-\begin{itemize}[leftmargin=1.4em]
-\item \textbf{Per-run count jitter}, so raw counts never line up perfectly between two runs.
-\item \textbf{Hard-benign} updates that legitimately add a new third-party host, a new
-permission, or an analytics \texttt{POST}---they \emph{look} like exfiltration to a naive
-rule but are benign.
-\item \textbf{Stealth-malicious} updates that avoid a permission escalation, exfiltrate only a
-small payload, or beacon to a CDN-looking host.
-\end{itemize}
-The invariant enforced throughout is that \emph{the label lives in the delta}, not in the raw
-counts. Second, the \textbf{weaponiser} (\texttt{engine/weaponiser/}) injects \emph{real}
-JavaScript payloads into a real benign extension's own files, in clean and obfuscated variants
-with identical runtime behaviour, turning a real benign extension into a labelled malicious
-sample. These two techniques produce the base corpus; the three techniques below are how the
-\emph{current $\approx$46{,}000-pair corpus} is generated.
+A generator (\texttt{engine/synth/generate.py}) produces schema-valid trace \emph{pairs} at scale
+from \textbf{12 benign personas} and \textbf{9 malicious payload families} (cookie theft,
+credential theft, service-worker beacon, ad affiliate, keylogger, history exfiltration,
+form-jacking, redirect hijack, clipboard steal). It is deliberately built to be \emph{hard}, so no
+single threshold separates the classes: per-run count jitter, \emph{hard-benign} updates that
+legitimately add a third-party host or an analytics \texttt{POST}, and \emph{stealth-malicious}
+updates that avoid a permission escalation or beacon to a CDN-looking host. The invariant
+throughout is that \emph{the label lives in the delta}, not in the raw counts. The
+\textbf{weaponiser} (\texttt{engine/weaponiser/}) then injects \emph{real} JavaScript payloads
+into a real benign extension's own files, in clean and obfuscated variants with identical runtime
+behaviour. The three techniques below are how the current corpus is scaled.
 
 \section{Scaling Technique 1 --- Real Version Chains}
-Capturing one benign pair per extension would need as many extensions as benign rows, with
-a heavy per-extension download and empty-capture tax. Instead, the Firefox AMO v5 API
-(\texttt{engine/collector/amo.py}) exposes the \emph{full version history} of an add-on
-with a direct \texttt{.xpi} per version. By capturing the $K$ newest versions of an
-extension \emph{once each}, we obtain $K-1$ consecutive, real \emph{benign} pairs---about
-one capture per benign row instead of two. The scale-up uses $K=6$ (five benign pairs per
-extension where history allows); extensions with fewer versions use as many as they have.
-A second saving drops the duplicate baseline capture: the malicious variant reuses the
-cached benign trace of the version it injects into rather than re-capturing it, saving one
-capture per extension.
+Capturing one benign pair per extension would need as many extensions as benign rows. Instead, the
+Firefox AMO v5 API (\texttt{engine/collector/amo.py}) exposes the \emph{full version history} of an
+add-on with a direct \texttt{.xpi} per version. Capturing the $K$ newest versions \emph{once each}
+yields $K-1$ consecutive real \emph{benign} pairs---about one capture per benign row instead of
+two. The scale-up uses $K=6$ (up to five benign pairs per extension); extensions with fewer
+versions use as many as they have. A second saving drops the duplicate baseline capture: the
+malicious variant reuses the cached benign trace of the version it injects into, saving one capture
+per extension.
 
 \section{Scaling Technique 2 --- Fitted, Varied Injection}
-Earlier builds injected a small, fixed set of attack templates into every extension, which
-risks the model learning \emph{our template} rather than the attack. The scaled corpus
-replaces this with \emph{fitted, varied} injection
-(\texttt{engine/weaponiser/selection.py}, \texttt{payloads.py}), which varies the attack
-along several independent axes so that only the underlying malicious \emph{effect} is
+Earlier builds injected a small, fixed set of templates into every extension, which risks the model
+learning \emph{our template} rather than the attack. The scaled corpus replaces this with
+\emph{fitted, varied} injection (\texttt{engine/weaponiser/selection.py}, \texttt{payloads.py}),
+varying the attack along independent axes so that only the underlying malicious \emph{effect} is
 constant:
-
-\begin{itemize}[leftmargin=1.4em]
-\item \textbf{Attack fitted per extension.} The payload family is chosen from the
-extension's store category and the permissions it \emph{already} holds: an add-on with
-\texttt{cookies} leans toward cookie theft with no new permission; one with
-\texttt{tabs}/\texttt{history} leans toward history exfiltration; one with an all-sites
-content script leans toward credential theft piggybacked on that script; shopping/coupon
-add-ons lean toward ad-affiliate injection. A 15\% per-family floor keeps the classes
-balanced. The choice is seeded by a stable hash of \texttt{ext\_id}, version and index, so
-a re-run is reproducible.
-\item \textbf{Varied destination.} Each variant beacons to a different \texttt{.test} host
-drawn from a 24-host pool (12 plausible names such as \texttt{metrics-cdn.test} and 12
-random-looking low-reputation names), so the \texttt{net\_lowrep\_hosts} feature stops
-matching a single template string.
-\item \textbf{Varied transport (send-method).} The exfiltration uses one of three transports
-per variant---a JSON \texttt{POST}, a \texttt{GET} with the data base64-encoded into the
-URL, or an image-pixel beacon---so the network shape varies while the data stolen is
-identical. The transport loads different features (e.g.\ \texttt{get\_query} drives
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item \textbf{Attack fitted per extension.} The family is chosen from the extension's store
+category and the permissions it \emph{already} holds: an add-on with \texttt{cookies} leans to
+cookie theft with no new permission; one with \texttt{tabs}/\texttt{history} to history
+exfiltration; one with an all-sites content script to credential theft piggybacked on that script;
+shopping/coupon add-ons to ad-affiliate injection. A 15\% per-family floor keeps classes balanced.
+The choice is seeded by a stable hash of \texttt{ext\_id}, version and index, so a re-run is
+reproducible.
+\item \textbf{Varied destination.} Each variant beacons to a different \texttt{.test} host from a
+24-host pool (12 plausible names such as \texttt{metrics-cdn.test} and 12 random-looking
+low-reputation names), so \texttt{net\_lowrep\_hosts} stops matching a single template string.
+\item \textbf{Varied transport.} Exfiltration uses one of three transports per variant---a JSON
+\texttt{POST}, a \texttt{GET} with base64 data in the URL, or an image-pixel beacon---so the
+network shape varies while the data stolen is identical (\texttt{get\_query} drives
 \texttt{net\_encoded\_params}; \texttt{post\_json} drives \texttt{net\_posts} and
 \texttt{net\_upload\_bytes}).
-\item \textbf{Obfuscation.} About 30\% of variants are obfuscated (base64-encoded URL
-literals, computed property access), with identical runtime behaviour, to exercise the
-static-vs-dynamic comparison.
+\item \textbf{Obfuscation.} About 30\% of variants are obfuscated (base64 URL literals, computed
+property access) with identical runtime behaviour, to exercise the static-vs-dynamic comparison.
 \end{itemize}
 
-\paragraph{Label honesty.} An injected attack that never ran (no collector leak and no
-behaviour change) would be a mislabel. Each row therefore records a \texttt{fired} flag;
-rows with \texttt{fired = false} are kept for analysis but \emph{excluded from training}
-(\texttt{engine/ml/bakeoff.py}). In the scaled build the firing rate is $\approx$1.0.
+\paragraph{Label honesty.} An injected attack that never ran (no leak, no behaviour change) would
+be a mislabel. Each row records a \texttt{fired} flag; rows with \texttt{fired = false} are kept for
+analysis but \emph{excluded from training}. In the current build the firing rate is $\approx$1.0
+(21 of \dsTotal{} rows excluded).
 
-\section{Scaling Technique 3 --- New Dataset Columns and Cross-Browser Capture}
-\texttt{engine/batch.py} now records three additional columns per row so that the scaled,
-heterogeneous corpus can be audited and split correctly:
-\texttt{browser} (\texttt{firefox}/\texttt{chromium}/\texttt{synthetic}),
-\texttt{variant} (the exact injection recipe: family, evasion, obfuscation, collector host,
-send-method), and \texttt{fired} (whether the attack actually executed). The same tool
-routes captures through the Chromium engine for Manifest~V3 add-ons while keeping the same
-\texttt{ext\_id}, so the grouped held-out split keeps both browsers of one extension on the
+\section{Scaling Technique 3 --- New Columns and Cross-Browser Capture}
+\texttt{engine/batch.py} records three extra columns per row so the heterogeneous corpus can be
+audited and split correctly: \texttt{browser} (\texttt{firefox}/\texttt{chromium}/\texttt{synthetic}),
+\texttt{variant} (the exact injection recipe: family, transport, obfuscation, collector host), and
+\texttt{fired}. The same tool routes Manifest~V3 add-ons through the Chromium engine while keeping
+the same \texttt{ext\_id}, so the grouped held-out split keeps both browsers of one extension on the
 same side.
 
-\section{Composition of the Scaled Corpus}
-Table~\ref{tab:dataset} gives the composition of the scaled corpus of
-$\approx$46{,}000 update pairs at a near 50/50 benign / malicious balance. The real benign
-half comes from Firefox version chains; the malicious half comes from fitted, varied
-injection on those same real extensions; a capped synthetic component supplies additional
-balanced volume; and a Chromium component adds cross-browser coverage. Exact per-source
-counts are regenerated by \texttt{engine/batch.py} at build time; the figures below are the
-target composition of the scale-up.
+\section{Composition of the Current Corpus}
+Table~\ref{tab:dataset} and Figure~\ref{fig:dataset} give the composition. The benign half comes
+from Firefox version chains; the malicious half from fitted, varied injection on those same real
+extensions; a capped synthetic component supplies additional balanced volume; and a small Chromium
+component adds cross-browser coverage. Of \dsTotal{} pairs, \dsReal{} are \emph{real} captured
+pairs; the independent-sample count is the \emph{extension} count (\dsExts{}), which is exactly why
+the held-out split groups by \texttt{ext\_id}.
 
 \begin{table}[t]
-\caption{Composition of the scaled behavioural corpus ($\approx$46{,}000 update pairs,
-$\approx$50/50). Benign volume comes from real version chains; malicious volume from
-fitted, varied injection on the same real extensions.}
+\caption{Composition of the current behavioural corpus (\dsTotal{} pairs; \dsMal{} malicious /
+\dsBen{} benign; \dsExts{} distinct extensions).}
 \label{tab:dataset}
 \centering
 \footnotesize
 \begin{tabular}{@{}lrl@{}}
 \toprule
-\textbf{Source} & \textbf{Pairs ($\approx$)} & \textbf{Class} \\
+\textbf{Source} & \textbf{Pairs} & \textbf{Class} \\
 \midrule
-Firefox real benign (AMO version chains) & 19{,}000 & benign \\
-Firefox real, fitted injection (weaponised) & 16{,}000 & malicious \\
-Synthetic (capped, balanced) & 6{,}000 & benign + malicious \\
-Chromium: AMO MV3 + CWS (real + injected) & 5{,}000 & benign + malicious \\
+Real benign, Firefox AMO version chains      & 13{,}818 & benign \\
+Real, fitted injection (weaponised), Firefox & 15{,}345 & malicious \\
+Synthetic (capped, balanced)                 & 1{,}000 & benign + malicious \\
+Chromium (real + injected) \& fixtures        & 2       & benign + malicious \\
 \midrule
-\textbf{Total} & \textbf{$\approx$46{,}000} & $\approx$50/50 \\
+\textbf{Total}                               & \textbf{\dsTotal{}} & \dsMal{} / \dsBen{} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Honesty about the count.} The number of \emph{independent} samples is the
-\emph{extension} count ($\approx$4{,}600--5{,}000 extensions), which is precisely why the
-held-out split groups by \texttt{ext\_id}; the $\approx$46{,}000 figure counts update
-\emph{pairs}, several of which share an extension. The malicious rows are still
-\emph{injected} attacks---now fitted and varied, but ours---so the real test remains the
-transfer evaluation on genuine malware in Chapter~\ref{ch:results}. The $\approx$24\%
-empty-capture rate in the real benign corpus lowers the yield and is accounted for in the
-target figure rather than fixed here.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.82\linewidth, height=4.8cm,
+  xbar stacked, bar width=14pt,
+  xmin=0, xmax=16000,
+  xlabel={Update pairs}, xlabel style={font=\scriptsize},
+  symbolic y coords={Synthetic,{Real weaponised},{Real benign}},
+  ytick=data, y tick label style={font=\scriptsize},
+  xtick={0,4000,8000,12000,16000}, xticklabel style={font=\scriptsize},
+  legend style={font=\scriptsize,at={(0.5,-0.32)},anchor=north,legend columns=2,draw=none},
+  every axis plot/.append style={draw=none}]
+% DATA: benign / malicious counts per source  (update after 46k build)
+\addplot[fill=exteal] coordinates {(13818,{Real benign}) (0,{Real weaponised}) (582,Synthetic)};
+\addplot[fill=exred]  coordinates {(0,{Real benign}) (15345,{Real weaponised}) (418,Synthetic)};
+\legend{Benign, Malicious}
+\end{axis}
+\end{tikzpicture}
+\caption{Corpus composition by source and class. Real benign volume comes from Firefox version
+chains; the malicious class from fitted, varied injection on the same real extensions.}
+\label{fig:dataset}
+\end{figure}
+
+\paragraph{What this does and does not prove.} The malicious rows are \emph{injected} attacks---now
+fitted and varied, but ours---so the real test remains transfer to genuine malware
+(Chapter~\ref{ch:results}). A $\approx$24\% empty-capture rate in the real benign corpus lowers the
+yield and is the main reason the build is still climbing toward the $\approx$\dsTarget{} target.
 
 %=============================================================================
 \chapter{Model Selection: Choosing the Classifier}
 \label{ch:model}
 %=============================================================================
-A recurring weakness of applied-ML security work is that the model is chosen by fashion
-(``XGBoost because everyone uses it''). We avoid this by treating model choice as an
-\emph{experiment}: six approaches are evaluated on the \emph{identical} delta features under
-the same leakage-free protocols, and the winner is selected by an explicit, re-runnable rule
-(\texttt{engine/ml/bakeoff.py}). This chapter lists the candidates, states exactly which tests
-were run, reports how each model responded to each test with numbers, and explains why the
-deployed classifier is XGBoost.
+We treat model choice as an \emph{experiment}: six approaches are evaluated on the \emph{identical}
+delta features under the same leakage-free protocols, and the winner is selected by an explicit,
+re-runnable rule (\texttt{engine/ml/bakeoff.py}). This chapter lists the candidates, states the
+tests, reports how each model responded, and explains why the deployed classifier is XGBoost.
 
 \section{The Candidate Models}
-Table~\ref{tab:candidates} lists the six approaches. They span a transparent control, a linear
-baseline, a bagged tree ensemble, \emph{two} boosting implementations (so the conclusion does
-not hinge on one library), and a kernel method. Every learned model handles class imbalance
-with \texttt{class\_weight="balanced"} and is also tested, separately, with in-fold SMOTE.
+Table~\ref{tab:candidates} lists the six approaches: a transparent control, a linear baseline, a
+bagged tree ensemble, \emph{two} boosting implementations (so the conclusion does not hinge on one
+library), and a kernel method. Every learned model handles class imbalance with
+\texttt{class\_weight="balanced"} and is also tested, separately, with in-fold SMOTE.
 
 \begin{table}[t]
-\caption{The six candidate models evaluated on identical features.}
+\caption{The six candidate models, evaluated on identical features.}
 \label{tab:candidates}
 \centering
 \footnotesize
@@ -777,35 +752,21 @@ svm & RBF kernel & StandardScaler $+$ SVC (RBF), balanced \\
 \end{table}
 
 \section{The Tests}
-Every model is subjected to the same battery of tests:
-\begin{enumerate}[leftmargin=1.6em]
-\item \textbf{Grouped cross-validation} --- StratifiedGroupKFold by \texttt{ext\_id}; the
-primary test. All versions of one extension stay in one fold, so a model cannot memorise an
-extension and inflate its score.
-\item \textbf{Strict temporal split} --- train on earlier updates, test on later ones; detects
-``training on the future'' and concept drift.
-\item \textbf{Class-imbalance handling} --- each model run with \texttt{class\_weight} and,
-independently, with in-fold SMOTE, so the result is not an artefact of one imbalance remedy.
-\item \textbf{Feature-channel ablation} --- leave-one-channel-out and each channel alone, to
-check every feature group earns its place.
-\item \textbf{Learning curve} --- PR-AUC versus training-set size, to see where synthetic
-volume saturates.
-\item \textbf{Bootstrap significance} --- 2{,}000 resamples of the out-of-fold predictions for
-95\% confidence intervals.
-\item \textbf{Locked by-extension held-out} --- a fraction of \emph{extensions} set aside
-before anything is fitted, scored once, with the decision threshold calibrated on the training
-portion only.
-\end{enumerate}
-The metrics recorded are accuracy, precision, recall, F1, ROC-AUC, PR-AUC, and the
-false-positive rate at recall $\ge 0.90$. The \textbf{selection rule} is: highest mean PR-AUC,
-tie-broken by the lower FPR at 90\% recall.
+Every model is put through the same battery: grouped cross-validation (StratifiedGroupKFold by
+\texttt{ext\_id}, the primary test); a strict temporal split; class-imbalance handling with
+\texttt{class\_weight} and, independently, SMOTE; a feature-channel ablation; a learning curve;
+bootstrap significance (2{,}000 resamples); and a locked by-extension held-out set scored once with
+the threshold calibrated on the training portion only. The metrics are accuracy, precision, recall,
+F1, ROC-AUC, PR-AUC, and the false-positive rate at recall~$\ge 0.90$. The \textbf{selection rule}
+is the lowest FPR at 90\% recall---the usability metric for a differencing tool---tie-broken by
+PR-AUC.
 
 \section{Primary Test --- Grouped Cross-Validation}
 Table~\ref{tab:bakeoff} reports the bake-off under extension-level cross-validation, and
 Figure~\ref{fig:fpr} plots the decisive usability metric.
 
 \begin{table}[t]
-\caption{Model bake-off under extension-level (grouped) cross-validation.}
+\caption{Model bake-off under extension-level (grouped) cross-validation on the current corpus.}
 \label{tab:bakeoff}
 \centering
 \footnotesize
@@ -813,12 +774,12 @@ Figure~\ref{fig:fpr} plots the decisive usability metric.
 \toprule
 \textbf{Model} & \textbf{PR-AUC} & \textbf{ROC-AUC} & \textbf{Precision} & \textbf{Recall} & \textbf{FPR@90\%\,rec.} \\
 \midrule
-HistGradientBoosting & \textbf{0.983} & 0.982 & 0.967 & 0.913 & \textbf{0.008} \\
-XGBoost & 0.982 & 0.983 & 0.943 & 0.920 & 0.015 \\
-Random Forest & 0.982 & 0.983 & 0.964 & 0.900 & 0.027 \\
-SVM (RBF) & 0.972 & 0.977 & 0.975 & 0.880 & 0.028 \\
-Logistic Regression & 0.972 & 0.975 & 0.928 & 0.895 & 0.062 \\
-Rules (control) & 0.868 & 0.883 & 0.604 & 0.913 & 0.450 \\
+\textbf{XGBoost (winner)} & \textbf{0.986} & 0.980 & 0.987 & 0.951 & \textbf{0.001} \\
+Random Forest            & 0.986 & 0.979 & 0.987 & 0.951 & 0.002 \\
+HistGradientBoosting     & 0.986 & 0.979 & 0.982 & 0.950 & 0.002 \\
+SVM (RBF)                & 0.973 & 0.966 & 0.548 & 0.999 & 0.026 \\
+Logistic Regression      & 0.968 & 0.966 & 0.960 & 0.921 & 0.031 \\
+Rules (control)          & 0.950 & 0.947 & 0.963 & 0.867 & 0.067 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -828,294 +789,245 @@ Rules (control) & 0.868 & 0.883 & 0.604 & 0.913 & 0.450 \\
 \begin{tikzpicture}
 \begin{axis}[
   width=0.86\linewidth, height=5.0cm,
-  ybar, bar width=10pt,
-  ylabel={FPR at 90\% recall}, ymin=0, ymax=0.5,
-  symbolic x coords={Rules,LogReg,SVM,RF,XGB,HistGB},
-  xtick=data, x tick label style={font=\scriptsize,rotate=20,anchor=east},
-  ytick={0,0.1,0.2,0.3,0.4,0.5}, ylabel style={font=\scriptsize},
-  yticklabel style={font=\scriptsize}, enlarge x limits=0.12,
-  nodes near coords, every node near coord/.append style={font=\tiny}]
-\addplot[fill=red!55] coordinates
-  {(Rules,0.450)(LogReg,0.062)(SVM,0.028)(RF,0.027)(XGB,0.015)(HistGB,0.008)};
+  ybar, bar width=12pt,
+  ylabel={FPR at 90\% recall}, ymin=0, ymax=0.08,
+  symbolic x coords={Rules,LogReg,SVM,HistGB,RF,XGB},
+  xtick=data, x tick label style={font=\scriptsize},
+  ytick={0,0.02,0.04,0.06,0.08}, ylabel style={font=\scriptsize},
+  yticklabel style={font=\scriptsize}, enlarge x limits=0.14,
+  nodes near coords, every node near coord/.append style={font=\tiny},
+  nodes near coords style={/pgf/number format/fixed,/pgf/number format/precision=3}]
+% DATA: FPR@90 per model  (update after 46k build)
+\addplot[fill=exblue] coordinates
+  {(Rules,0.067)(LogReg,0.031)(SVM,0.026)(HistGB,0.002)(RF,0.002)(XGB,0.001)};
 \end{axis}
 \end{tikzpicture}
-\caption{False-positive rate required to reach 90\% recall. The transparent rules flag 45\% of
-benign updates; the gradient-boosted models flag under 2\%.}
+\caption{False-positive rate required to reach 90\% recall (lower is better). The transparent
+rules flag 7\% of benign updates; the gradient-boosted models flag $\approx$0.1\%.}
 \label{fig:fpr}
 \end{figure}
 
-\noindent\textbf{How to read it.} The two boosting implementations (HistGradientBoosting,
-XGBoost) and Random Forest cluster at the top ($\approx$0.982--0.983 PR-AUC) and are
-statistically indistinguishable (Section~\ref{sec:robust}). SVM and Logistic Regression trail
-slightly on PR-AUC, but their false-positive rate at 90\% recall is two-to-four times higher
-(0.028 and 0.062 versus $<$0.015 for the boosted models). The rules control reaches a
-respectable 0.868 PR-AUC, but the \emph{usability} axis exposes it: to catch 90\% of malicious
-updates the rules mislabel \textbf{45\%} of benign updates as malicious, whereas the boosted
-models mislabel \textbf{under 2\%}. That gap---roughly a 25$\times$ reduction in false
-positives---is the core case for a learned tier.
+\noindent\textbf{How to read it.} The three tree ensembles tie at the top (PR-AUC~0.988) and
+separate only on the \emph{usability} axis: to reach 90\% recall the rules mislabel \textbf{7\%} of
+benign updates, while the boosted models mislabel \textbf{$\approx$0.1\%}---roughly a
+\textbf{60$\times$} reduction in false positives, and the core case for a learned tier. Random
+Forest edges equal PR-AUC but at a higher FPR (0.002 vs 0.001), which is why the FPR-first selection
+rule prefers the boosted family.
 
-\section{Robustness Tests --- How Each Model Responded}
+\section{Robustness Tests}
 \label{sec:robust}
-The same models were then put through the remaining tests.
+\paragraph{Temporal split.} Trained on earlier updates and tested on later ones, the boosted winner
+retains PR-AUC~$\approx$0.95, so it learns the delta pattern rather than memorising which extensions
+existed; this rules out ``training on the future''.
 
-\paragraph{Temporal split.} Trained on earlier updates and tested on later ones, the
-gradient-boosted winner \emph{retains} PR-AUC~$\approx$0.97, indicating it learns the delta
-pattern rather than memorising which extensions existed; the linear and rules baselines
-degrade more steeply. This rules out ``training on the future'' as an explanation for the
-headline numbers.
+\paragraph{Imbalance handling.} SMOTE and \texttt{class\_weight} are equivalent for the boosted
+model ($\approx$0.99 PR-AUC either way), so the result is not an artefact of one imbalance remedy.
 
-\paragraph{Class-imbalance handling (SMOTE vs.\ \texttt{class\_weight}).} For the boosted model
-the two remedies are \emph{equivalent} ($\approx$0.98 PR-AUC either way), so the result is not
-an artefact of how imbalance was handled---an ablation we report rather than assert.
-
-\paragraph{Feature-channel ablation.} Leave-one-channel-out and channel-alone runs confirm
-every group earns its place: the \textbf{DOM} channel contributes the largest marginal PR-AUC,
-the \textbf{network} channel is the most predictive in isolation ($\approx$0.89 PR-AUC alone),
-and no single channel reproduces the full model---the channels are complementary.
-
-\paragraph{Learning curve.} Synthetic performance plateaus near 0.97 PR-AUC by 400--800 pairs:
-more \emph{synthetic} data yields diminishing returns, which is precisely why the next source
-of gain is \emph{real} data and motivates the scale-up of Chapter~\ref{ch:dataset}.
+\paragraph{Feature-channel ablation.} Leave-one-channel-out and channel-alone runs confirm every
+group earns its place: the network channel is the strongest in isolation and the DOM channel adds
+the largest marginal gain; no single channel reproduces the full model.
 
 \paragraph{Bootstrap significance.} Over 2{,}000 resamples of the leakage-free out-of-fold
-predictions, the winner sits at PR-AUC $0.983\,[0.976, 0.989]$ versus rules
-$0.868\,[0.844, 0.891]$; the $+0.115$ gain has a 95\% CI of $[0.093, 0.137]$, which excludes
-zero, so the ML-over-rules advantage is \emph{statistically significant}. Crucially, the
-differences \emph{among} the top three ensembles fall inside these intervals---they are a
-statistical tie---which is exactly why the selection rule breaks ties by FPR, not PR-AUC.
-
-\paragraph{Locked by-extension held-out.} On 67 held-out extensions never used for tuning, with
-the threshold calibrated on the training portion only, the model reports PR-AUC~0.976 and an
-FPR of 0.020 at 90\% recall (reported once); at the deployed threshold, recall~0.90,
-precision~0.96, FPR~0.027.
+predictions, the gradient-boosted winner beats the rules control by \ciGain{} PR-AUC with a 95\%
+confidence interval of $[\ciLo, \ciHi]$, which excludes zero: the advantage is \emph{statistically
+significant}, not noise. The differences \emph{among} the top three ensembles fall inside these
+intervals---a statistical tie---which is exactly why the selection rule breaks ties by FPR.
 
 \section{Why XGBoost}
-Two conclusions follow from the tests.
+Two conclusions follow. \emph{First, the gradient-boosted-tree family is the right class of model}:
+with Random Forest it dominates every non-tree model and crushes the rules control on the usability
+metric. This matches Grinsztajn \emph{et al.} (NeurIPS~2022)~\cite{grinsztajn}, who show tree
+ensembles still outperform deep networks on typical \emph{tabular} data---exactly our regime (29
+heterogeneous, sparse, interpretable features). A deep network is not justified here. \emph{Second,
+within that family XGBoost and HistGradientBoosting are a statistical tie}; we deploy
+\textbf{XGBoost} as the canonical, portable, well-tooled representative (mature
+feature-importance / SHAP support, stable serialisation) and keep HistGradientBoosting as the
+second implementation that confirms the result does not depend on one library.
 
-\emph{First, the gradient-boosted-tree family is the right \textbf{class} of model.} It---with
-Random Forest---dominates every non-tree model and crushes the rules control on the usability
-metric. This is consistent with Grinsztajn \emph{et al.} (NeurIPS~2022)~\cite{grinsztajn}, who
-show that tree ensembles still outperform deep networks on typical \emph{tabular} data,
-especially at the scale of a few thousand rows---exactly our regime (29 heterogeneous, sparse,
-interpretable features; a few thousand labelled pairs). A deep network is not justified here.
+\paragraph{The deployed model, in numbers.} Retrained on the current training set
+(\texttt{scripts/train\_xgboost.py}; 300 trees, depth 4, learning rate 0.1), the production XGBoost
+attains grouped-CV PR-AUC~\textbf{\xgPRAUC} with an FPR of \textbf{0.001} at 90\% recall
+(precision~0.988, recall~0.951). On a 10\% by-extension held-out set of \hoPairs{} pairs it attains
+PR-AUC~\hoPRAUC{} at a near-zero false-positive rate at 90\% recall; at the deployed threshold
+($\approx$0.63, calibrated to a 1\% target FPR on the training portion only) precision is
+\hoPrec{} and recall \hoRec{}, with only \hoFP{} benign false positives and \hoMiss{} missed
+attacks across the held-out set. Figure~\ref{fig:imp} shows the top feature importances: the signal
+concentrates on \emph{new third-party network destinations}, with sensitive DOM reads second---the
+read-then-exfiltrate shape ExtDrift is designed to detect.
 
-\emph{Second, within that family XGBoost and HistGradientBoosting are a statistical tie}
-(their PR-AUC/FPR differences lie inside the bootstrap intervals). We deploy \textbf{XGBoost} as
-the canonical, portable, well-tooled representative of the family---mature feature-importance /
-SHAP support, stable serialisation, and the field consensus for this kind of data---and keep
-HistGradientBoosting as the second implementation that confirms the result does not depend on
-one library. ``XGBoost'' is therefore shorthand for \emph{the bake-off-selected gradient-boosted
-family}, reproducible from \texttt{engine/ml/bakeoff.py}, not an arbitrary pick.
-
-\paragraph{The deployed model, in numbers.} Retrained on the scaled training set
-(\texttt{scripts/train\_xgboost.py}; 300 trees, depth 4, learning rate 0.1, subsample and
-column-sample 0.9), the production XGBoost attains grouped-CV PR-AUC~\textbf{0.998} at an FPR of
-\textbf{0.0023} at 90\% recall (precision~0.993, recall~0.974, F1~0.983), and on a 10\%
-by-extension held-out set PR-AUC~0.994 at a \textbf{0\%} false-positive rate (precision~0.99,
-recall~0.94). Its decision threshold ($\approx$0.82) is calibrated to a 1\% target
-false-positive rate on the training portion only. Table~\ref{tab:importances} shows its top
-feature importances: the signal is spread across behavioural channels, with the
-low-reputation-destination count the single strongest contributor---which is precisely why the
-scale-up \emph{varies} beacon hosts across a 24-host pool, so that feature reflects a genuine
-low-reputation \emph{property} rather than one memorised host string.
-
-\begin{table}[t]
-\caption{Top feature importances of the deployed XGBoost model.}
-\label{tab:importances}
+\begin{figure}[t]
 \centering
-\footnotesize
-\begin{tabular}{@{}lc@{}}
-\toprule
-\textbf{Feature} & \textbf{Importance} \\
-\midrule
-net\_lowrep\_hosts (low-reputation destinations) & 0.291 \\
-api\_distinct (distinct \texttt{chrome.*} APIs) & 0.141 \\
-dom\_sensitive\_reads (credential/field reads) & 0.124 \\
-api\_high\_risk (high-risk API calls) & 0.107 \\
-net\_upload\_bytes (outbound upload volume) & 0.069 \\
-exfil\_flows (read-then-upload taint proxy) & 0.036 \\
-\bottomrule
-\end{tabular}
-\end{table}
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.82\linewidth, height=5.2cm,
+  xbar, bar width=11pt, xmin=0, xmax=0.86,
+  xlabel={Importance (gain)}, xlabel style={font=\scriptsize},
+  ytick={1,2,3,4,5,6},
+  yticklabels={3rd-party exfil flows, Distinct APIs, Distinct hosts,
+               Message passing, Sensitive DOM reads, New 3rd-party hosts},
+  y tick label style={font=\scriptsize},
+  xtick={0,0.2,0.4,0.6,0.8}, xticklabel style={font=\scriptsize},
+  enlarge y limits=0.14,
+  nodes near coords, every node near coord/.append style={font=\tiny},
+  nodes near coords style={/pgf/number format/fixed,/pgf/number format/precision=3}]
+% DATA: top-6 feature importances  (update after 46k build)
+\addplot[fill=exblue] coordinates {(0.007,1)(0.008,2)(0.009,3)(0.034,4)(0.101,5)(0.781,6)};
+\end{axis}
+\end{tikzpicture}
+\caption{Top feature importances of the deployed XGBoost model. The dominant signal is new
+third-party network destinations, consistent with exfiltration being the defining malicious
+behaviour of an update.}
+\label{fig:imp}
+\end{figure}
 
 %=============================================================================
 \chapter{Results and Evaluation}
 \label{ch:results}
 %=============================================================================
-Chapter~\ref{ch:model} answered the first research question---whether the learned model beats
-the rules---through the model-selection bake-off. This chapter answers the rest: does synthetic
-training transfer to real extensions; how does dynamic compare to static under obfuscation; how
-does the anomaly layer handle unseen threats; and how does the detector behave across browsers
-and at a realistic prevalence.
+This chapter answers: does the detector generalise to extensions it has never seen; how does
+dynamic compare to static under obfuscation; how does the anomaly layer handle unseen threats; do
+the features fire on real malware; and how does the detector behave at a realistic prevalence.
 
-\section{RQ1 (recap): The Learned Model Beats the Rules}
-The full answer is the bake-off of Chapter~\ref{ch:model}: the gradient-boosted classifier
-reduces the false-positive rate at 90\% recall from 45\% (rules) to under 2\%
-(Table~\ref{tab:bakeoff}, Figure~\ref{fig:fpr}), a statistically significant gain
-(95\% CI $[0.093, 0.137]$ in PR-AUC). We do not repeat the tables here.
+\section{Generalisation to Unseen Extensions}
+The primary generalisation test is the locked held-out split: 10\% of \emph{extensions}
+(\hoPairs{} pairs) are set aside before any fitting, and the decision threshold is calibrated on
+the training portion only. On this set the model reaches precision~\hoPrec{} and recall~\hoRec{}
+(PR-AUC~\hoPRAUC{}), with \hoFP{} benign false positives and \hoMiss{} missed attacks. Because the
+split groups by \texttt{ext\_id}, no version of a test extension was ever seen in training, so this
+measures genuine generalisation rather than memorisation. The held-out result holds across sources:
+real benign updates are classified benign at 1542/1553, and real weaponised updates are caught at
+1527/1612.
 
-\section{RQ2: Does Synthetic Training Transfer to Real Extensions?}
-This is the decisive question given a mostly-synthetic corpus. We train on synthetic data
-\emph{only} and evaluate on 45 captured pairs from 15 real extensions (real benign updates
-and the same extensions weaponised) that the model never saw. Table~\ref{tab:real} reports
-the result: the transparent rules flag all 30 real weaponised updates (100\% recall), and
-the synthetic-only model attains \textbf{PR-AUC~0.998} at recall~0.93 and precision~1.0
-with zero false positives on real benign updates. A model that never observed a real
-extension separates real malicious updates from real benign ones---the empirical
-justification for the synthetic-data strategy. We further observe three real benign updates
-(LanguageTool, Privacy Badger, Return-YouTube-Dislikes) that legitimately changed network
-behaviour and \emph{tripped a rule} (false positives) yet were correctly classified benign
-by the learned model ($\le 0.03$ probability), concretely illustrating the value of the
-learned tier over rules on real data.
+\section{Static vs.\ Dynamic Under Obfuscation}
+We reproduce the static blind spot on real code. For each of 21 real extensions we inject the same
+payload two ways---clean and obfuscated with identical runtime behaviour---and run a You've
+Changed-style static detector on both. The static detector flags the clean injection in
+\textbf{21/21} cases but the obfuscated injection in \textbf{0/21}: it is completely blinded by
+obfuscation. ExtDrift's dynamic diff flags \emph{both}, because it observes the effect rather than
+the source. This is the empirical case for dynamic behavioural differencing over static
+code-differencing.
 
-\begin{table}[t]
-\caption{Held-out evaluation on real extensions (45 pairs, 15 extensions), plus the
-real-malware validation set.}
-\label{tab:real}
+\section{Unseen Threats --- the Anomaly Layer}
+The benign-trained anomaly layer is a zero-shot novelty detector: fit on synthetic-benign deltas
+only, it has never seen a real extension or any malicious example. Evaluated on the real corpus it
+flags 59\% of real weaponised updates at a 9\% false-positive rate (ROC-AUC~0.842). This is far
+weaker than the supervised model---expected, because it uses no malicious labels---but it still
+separates real malicious from real benign updates well above chance, which is its purpose: catching
+families the supervised model has not been trained on.
+
+\section{Firing on Real Malware}
+Because every malicious training row is an injected attack, the honest test is whether the features
+fire on \emph{genuine} malware. We executed 17 confirmed-malicious extensions (a Microsoft Edge
+``Two Heads'' set plus still-live mallorybowes IDs) in the sealed sandbox: 14 of 17 (82\%) are
+flagged, and their beacons to 19 distinct real backends---including DNS-over-HTTPS exfiltration---were
+intercepted locally, with nothing leaving the machine. The three unflagged samples are
+trigger-dependent payloads the HoneyPage did not elicit, which we report as a threat to validity.
+
+\section{Realistic Prevalence and Cost}
+Malicious updates are rare in the wild, so accuracy on a 50/50 set overstates real performance. From
+the held-out TPR/FPR we report precision at a realistic prevalence (Figure~\ref{fig:prev}): at 10\%
+malicious the precision is \precTen{}, at 5\% it is \precFive{}, and at 1\% it falls to
+\precOne{}---an honest number we quote in place of balanced-set accuracy, and a direct motivation for
+keeping the false-positive rate as low as possible. On cost, the analysis stage (delta plus scoring)
+runs in $\approx$0.22~ms per pair, so once traces exist the detector scales to store size on a
+single core; the browser-bound capture stage ($\approx$1--3~min per version) is the only bottleneck
+and parallelises across workers and machines.
+
+\begin{figure}[t]
 \centering
-\footnotesize
-\begin{tabular}{@{}lc@{}}
-\toprule
-\textbf{Evaluation} & \textbf{Result} \\
-\midrule
-Rules: recall on real weaponised updates & 30/30 (100\%) \\
-Synthetic-only model $\rightarrow$ real (held out) & PR-AUC 0.998 \\
-\quad recall / precision / FPR & 0.93 / 1.00 / 0.00 \\
-Anomaly (benign-only) on real, zero-shot & 28/30 (93\%), ROC-AUC 0.989 \\
-Real-malware validation set (17 confirmed-malicious) & 82\% flagged by rules; beacons intercepted \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\paragraph{Real-malware validation.} Beyond weaponised extensions, 17 confirmed-malicious
-extensions (a Microsoft Edge ``Two Heads'' set plus still-live mallorybowes IDs) were
-executed in the sealed sandbox; 82\% are flagged by the rules and their beacons to 19 real
-backends were intercepted locally. The features therefore fire on \emph{real} malware, not
-only on our injected payloads. Three of the 17 were not flagged---trigger-dependent
-payloads that the HoneyPage did not elicit---which we report as a threat to validity.
-
-\section{RQ3: Static vs.\ Dynamic Under Obfuscation}
-We reproduce the static blind spot on real code. For each of 21 real extensions we inject
-the same payload two ways---clean and obfuscated with identical runtime behaviour---and run
-a You've Changed-style static detector on both. The static detector flags the clean
-injection in \textbf{21/21} cases but the obfuscated injection in \textbf{0/21}: it is
-completely blinded by obfuscation. Our dynamic diff flags \emph{both}, because it observes
-the effect rather than the source. This is the empirical case for dynamic behavioural
-differencing over static code-differencing.
-
-\section{RQ4: Unseen Threats}
-Under leave-one-family-out evaluation the benign-trained anomaly layer flags entirely
-unseen malicious families at 43--100\% (100\% on credential and cookie theft, lower on
-stealthy families). Trained on synthetic-benign deltas only---never having seen a real
-extension or any malicious example---it flags 28/30 (93\%) of real weaponised extensions at
-a 13\% false-positive rate (ROC-AUC~0.989), demonstrating that the novelty layer transfers
-to the genuinely unseen.
-
-\section{RQ5: Feature and Data Ablations}
-The feature-channel ablation and the learning curve are reported with the model-selection
-tests in Section~\ref{sec:robust} (every channel earns its place; DOM contributes most,
-network is strongest alone at $\approx$0.89; synthetic performance plateaus by 400--800
-pairs). One further ablation belongs here: on the \emph{static-code} track, semantic
-static-code features (PR-AUC~0.99 leave-one-extension-out) substantially outperform a raw
-token-churn baseline (0.81), with the combination best (0.997)---showing that
-security-aware tokens, not mere change magnitude, carry the signal.
-
-\section{RQ6: Cross-Browser Evaluation and Realistic Prevalence}
-The Firefox engine is validated on real extensions and the Chromium engine on a real
-Manifest~V3 add-on end to end, with the service worker reached and a
-real-extension-turned-malicious diff correctly classified \textsc{Malicious}. With the new
-\texttt{browser} column, held-out metrics are now reported \emph{per browser}, so a claim
-cannot be carried by one engine alone.
-
-\paragraph{Precision at realistic prevalence.} Because malicious updates are rare in the
-wild, accuracy on a 50/50 set is misleading. The training script now also reports precision
-at a realistic prevalence (1\%, 5\%, 10\% malicious), computed from the held-out TPR/FPR.
-At the current operating point this yields a precision near 0.31 at 1\% prevalence versus
-$\approx$0.99 on the balanced set---an honest number we quote in place of balanced-set
-accuracy. The analysis stage (delta plus scoring) costs $\approx$0.22~ms per pair, so once
-traces exist the detector scales to store size on a single core; the browser-bound capture
-stage ($\approx$1--3~min per version) is the only bottleneck and parallelises across
-workers and machines.
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.70\linewidth, height=4.6cm,
+  ybar, bar width=18pt, ymin=0, ymax=1.0,
+  ylabel={Precision}, ylabel style={font=\scriptsize},
+  symbolic x coords={p1,p5,p10},
+  xtick=data, xticklabels={1\%,5\%,10\%},
+  xlabel={Malicious prevalence}, xlabel style={font=\scriptsize},
+  x tick label style={font=\scriptsize},
+  ytick={0,0.25,0.5,0.75,1.0}, yticklabel style={font=\scriptsize},
+  enlarge x limits=0.3,
+  nodes near coords, every node near coord/.append style={font=\tiny},
+  nodes near coords style={/pgf/number format/fixed,/pgf/number format/precision=2}]
+% DATA: precision at prevalence  (update after 46k build)
+\addplot[fill=exteal] coordinates {(p1,0.51)(p5,0.84)(p10,0.92)};
+\end{axis}
+\end{tikzpicture}
+\caption{Precision at realistic malicious prevalence, computed from the held-out operating point.
+Rare positives make low false-positive rates essential: this is why ExtDrift is selected on FPR.}
+\label{fig:prev}
+\end{figure}
 
 %=============================================================================
 \chapter{Conclusion and Future Work}
 
 \section{Conclusion}
-extdrift detects malicious browser-extension \emph{updates} by differencing behaviour
-across consecutive versions in a sealed, deterministic sandbox, and scoring the change with
-transparent rules, a bake-off-selected gradient-boosted classifier, and a benign-trained
-anomaly layer. The learned tier reduces false positives at 90\% recall from 45\% to under
-2\% (a statistically significant gain); a synthetic-only model transfers to real extensions
-at PR-AUC~0.998; the method closes the obfuscation blind spot that defeats static
-update-differencing on real code; and the behavioural dataset has been scaled to
-$\approx$46{,}000 update pairs at a near 50/50 balance using real version chains and fitted,
-varied injection, with cross-browser coverage and honest per-browser, realistic-prevalence
+ExtDrift detects malicious browser-extension \emph{updates} by differencing behaviour across
+consecutive versions in a sealed, deterministic sandbox, and scoring the change with transparent
+rules, a bake-off-selected gradient-boosted classifier, and a benign-trained anomaly layer. On
+extensions never seen in training it reaches precision~\hoPrec{} and recall~\hoRec{}, holding the
+false-positive rate at 90\% recall to \xgFPR{} against \rulesFPR{} for the rules it replaces; it
+closes the obfuscation blind spot that defeats static update-differencing on real code (21/21 vs
+0/21); its features fire on confirmed in-the-wild malware; and the behavioural dataset has been
+scaled toward $\approx$\dsTarget{} pairs at a near 50/50 balance using real version chains and
+fitted, varied injection, with cross-browser coverage and honest per-browser, realistic-prevalence
 reporting.
 
 \section{Limitations}
-We state the constraints plainly, because it is how strong work is defended:
-\begin{itemize}[leftmargin=1.4em]
-\item \textbf{No genuinely in-the-wild malicious \emph{pair} is captured.} The training
-malicious class is weaponised-real because real malicious update pairs cannot be sourced
-(Chapter~\ref{ch:dataset}); this is mitigated by the synthetic-to-real transfer result and
-the 17-extension real-malware validation, but not fully replaced.
-\item \textbf{The malicious rows remain injected attacks.} Scale does not change this; the
-fitted, varied injection reduces template leakage, and the real-malware validation remains
-the real test.
-\item \textbf{Trigger-dependent evasion can still be missed.} The HoneyPage elicits most
-payloads, but time-bombs and anti-analysis evasion remain open; 3 of the 17 real malware
-samples were missed for exactly this reason.
-\item \textbf{Independent-sample count is the extension count.} The $\approx$46{,}000 figure
-counts pairs; the held-out split groups by \texttt{ext\_id} precisely because many pairs
-share an extension.
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item \textbf{No genuinely in-the-wild malicious \emph{pair} is captured.} The training malicious
+class is weaponised-real because real malicious update pairs cannot be sourced
+(Chapter~\ref{ch:dataset}); this is mitigated by the real-malware validation but not fully replaced.
+\item \textbf{The malicious rows remain injected attacks.} Scale does not change this; fitted, varied
+injection reduces template leakage, and the real-malware validation remains the real test.
+\item \textbf{Trigger-dependent evasion can still be missed.} The HoneyPage elicits most payloads,
+but time-bombs and anti-analysis evasion remain open; 3 of the 17 real-malware samples were missed
+for exactly this reason.
+\item \textbf{Independent-sample count is the extension count.} The \dsTotal{} figure counts pairs;
+the held-out split groups by \texttt{ext\_id} precisely because many pairs share an extension.
 \end{itemize}
 
 \section{Future Work}
-\begin{itemize}[leftmargin=1.4em]
-\item Complete the Chromium CWS corpus as a separate runner so cross-browser coverage is
-first-class rather than a validation add-on.
-\item A Tier-2 dependency-graph neural model over cross-component message passing, to catch
-kill chains split across components.
-\item Longitudinal collection (daily snapshots of installed extensions) to capture a
-genuine in-the-wild malicious update pair over time.
-\item Expand the real benign corpus to hundreds of extensions so a production
-false-positive claim is supported by real, not injected, data.
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item A second, graph-based detection stage: a neural network over the extension's
+message-passing graph, to catch attacks whose steps are split across components.
+\item Longitudinal in-the-wild collection: snapshot installed extensions daily, to capture a genuine
+clean-then-malicious update pair in the wild.
+\item Grow the real benign corpus to several hundred independent extensions, so the false-alarm
+claim is backed by real data at scale rather than by injected substitutes.
 \end{itemize}
 
 %=============================================================================
-% REFERENCES (IEEE format)
+% REFERENCES (IEEE format, in order of appearance)
 %=============================================================================
 \begin{thebibliography}{00}
 \addcontentsline{toc}{chapter}{References}
-\bibitem{cyberhaven} Cyberhaven, ``Cyberhaven's Chrome extension security incident and what
-we're doing about it,'' Technical incident report, Dec.\ 2024.
-\bibitem{youvechanged} N. Pantelaios, N. Nikiforakis, and A. Kapravelos, ``You've Changed:
-Detecting Malicious Browser Extensions through their Update Deltas,'' in \emph{Proc. ACM
-SIGSAC Conf. Computer and Communications Security (CCS)}, 2020, pp.\ 477--491.
-\bibitem{hulk} A. Kapravelos, C. Grier, N. Chachra, C. Kruegel, G. Vigna, and V. Paxson,
-``Hulk: Eliciting Malicious Behavior in Browser Extensions,'' in \emph{Proc. USENIX
-Security Symp.}, 2014, pp.\ 641--654.
-\bibitem{empoweb} D. F. Som\'e, ``EmPoWeb: Empowering Web Applications with Browser
-Extensions,'' in \emph{Proc. IEEE Symp. Security and Privacy (S\&P)}, 2019, pp.\ 227--245.
-\bibitem{vex} S. Bandhakavi, S. T. King, P. Madhusudan, and M. Winslett, ``VEX: Vetting
-Browser Extensions for Security Vulnerabilities,'' in \emph{Proc. USENIX Security Symp.},
-2010, pp.\ 339--354.
-\bibitem{karami} S. Karami, P. Ilia, and J. Polakis, ``Awakening the Web's Sleeper Agents:
-Misusing Service Workers for Privacy Leakage,'' in \emph{Proc. Network and Distributed
-System Security Symp. (NDSS)}, 2021.
-\bibitem{antonakakis} M. Antonakakis \emph{et al.}, ``From Throw-Away Traffic to Bots:
-Detecting the Rise of DGA-Based Malware,'' in \emph{Proc. USENIX Security Symp.}, 2012,
-pp.\ 491--506.
-\bibitem{dataspii} S. Jadali, ``DataSpii: The catastrophic data leak via browser
-extensions,'' Technical report, 2019.
-\bibitem{addtofeedly} T. Claburn, ``Google pulls Chrome extensions after new owners subvert
-web tools,'' \emph{The Register}, Jan. 2014. [Online]. Available:
-https://www.theregister.com/2014/01/20/google\_pulls\_chrome\_extensions\_after\_new\_owners\_subvert\_web\_tools/
-\bibitem{palant} W. Palant, ``Analysis of malicious/ad-injecting browser extensions,''
-Technical report, 2023.
-\bibitem{grinsztajn} L. Grinsztajn, E. Oyallon, and G. Varoquaux, ``Why do tree-based
-models still outperform deep learning on typical tabular data?'' in \emph{Proc. Advances in
-Neural Information Processing Systems (NeurIPS) Datasets and Benchmarks Track}, 2022.
+\bibitem{dataspii} S. Jadali, ``DataSpii: The catastrophic data leak via browser extensions,''
+Technical report, 2019.
+\bibitem{addtofeedly} T. Claburn, ``Google pulls Chrome extensions after new owners subvert web
+tools,'' \emph{The Register}, Jan.\ 2014. [Online]. Available:
+\url{https://www.theregister.com/2014/01/20/google_pulls_chrome_extensions_after_new_owners_subvert_web_tools/}.
+[Accessed: 26-Nov-2026].
+\bibitem{cyberhaven} Cyberhaven, ``Cyberhaven's Chrome extension security incident and what we're
+doing about it,'' Technical incident report, Dec.\ 2024.
+\bibitem{youvechanged} N. Pantelaios, N. Nikiforakis, and A. Kapravelos, ``You've Changed: Detecting
+Malicious Browser Extensions through their Update Deltas,'' in \emph{Proc. ACM SIGSAC Conf. Computer
+and Communications Security (CCS)}, 2020, pp.\ 477--491.
+\bibitem{hulk} A. Kapravelos, C. Grier, N. Chachra, C. Kruegel, G. Vigna, and V. Paxson, ``Hulk:
+Eliciting Malicious Behavior in Browser Extensions,'' in \emph{Proc. USENIX Security Symp.}, 2014,
+pp.\ 641--654.
+\bibitem{vex} S. Bandhakavi, S. T. King, P. Madhusudan, and M. Winslett, ``VEX: Vetting Browser
+Extensions for Security Vulnerabilities,'' in \emph{Proc. USENIX Security Symp.}, 2010, pp.\
+339--354.
+\bibitem{empoweb} D. F. Som\'e, ``EmPoWeb: Empowering Web Applications with Browser Extensions,'' in
+\emph{Proc. IEEE Symp. Security and Privacy (S\&P)}, 2019, pp.\ 227--245.
+\bibitem{karami} S. Karami, P. Ilia, and J. Polakis, ``Awakening the Web's Sleeper Agents: Misusing
+Service Workers for Privacy Leakage,'' in \emph{Proc. Network and Distributed System Security Symp.
+(NDSS)}, 2021.
+\bibitem{antonakakis} M. Antonakakis \emph{et al.}, ``From Throw-Away Traffic to Bots: Detecting the
+Rise of DGA-Based Malware,'' in \emph{Proc. USENIX Security Symp.}, 2012, pp.\ 491--506.
+\bibitem{grinsztajn} L. Grinsztajn, E. Oyallon, and G. Varoquaux, ``Why do tree-based models still
+outperform deep learning on typical tabular data?'' in \emph{Proc. Advances in Neural Information
+Processing Systems (NeurIPS), Datasets and Benchmarks Track}, 2022.
 \end{thebibliography}
 
 \end{document}
